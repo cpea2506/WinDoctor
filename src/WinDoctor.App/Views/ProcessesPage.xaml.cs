@@ -6,7 +6,7 @@ using WinDoctor.App.ViewModels;
 
 namespace WinDoctor.App.Views;
 
-public sealed partial class ProcessesPage : Page
+public sealed partial class ProcessesPage : Page, IShowHide
 {
     public ProcessesModel Model { get; } = new(DispatcherQueue.GetForCurrentThread());
 
@@ -20,9 +20,24 @@ public sealed partial class ProcessesPage : Page
 
     private void ClearSearch_Click(object sender, RoutedEventArgs e) => Model.Filter = "";
 
-    protected override async void OnNavigatedTo(NavigationEventArgs e) => await Model.StartAsync();
+    private bool _running;
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e) => Model.Stop(); // no sampling while the page is not visible
+    // No sampling while the section is hidden; the host calls these.
+    public async void OnShown()
+    {
+        if (_running) return;
+        _running = true;
+        await Model.StartAsync();
+    }
 
+    public void OnHidden()
+    {
+        _running = false;
+        Model.Stop();
+    }
+
+    private void Reveal_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.OpenLocation(((FrameworkElement)sender).Tag as string);
+    private void CopyPath_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.Copy(((FrameworkElement)sender).Tag as string);
+    private void Properties_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.ShowProperties(((FrameworkElement)sender).Tag as string);
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await Model.RefreshAsync();
 }

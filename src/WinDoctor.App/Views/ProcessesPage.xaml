@@ -66,6 +66,19 @@
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProcessRow">
                     <Grid ColumnSpacing="12" Padding="0,4,0,4">
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Uid="L3_ProcessesPage_1" Tag="{x:Bind PathForMenu}" IsEnabled="{x:Bind HasMenuPath}" Click="Reveal_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ProcessesPage_2" Tag="{x:Bind PathForMenu}" IsEnabled="{x:Bind HasMenuPath}" Click="CopyPath_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ProcessesPage_3" Tag="{x:Bind PathForMenu}" IsEnabled="{x:Bind HasMenuPath}" Click="Properties_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="64" />

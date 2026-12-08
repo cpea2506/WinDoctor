@@ -9,7 +9,7 @@ using Windows.Foundation;
 
 namespace WinDoctor.App.Views;
 
-public sealed partial class OverviewPage : Page
+public sealed partial class OverviewPage : Page, IShowHide
 {
     private const int FreedDays = 14;
     private const double BarMaxHeight = 64;
@@ -23,15 +23,17 @@ public sealed partial class OverviewPage : Page
         Loaded += (_, _) => { if (!App.Settings.FirstRunShown) FirstRunTip.IsOpen = true; };
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    // Live data only while this section is visible. Sections stay alive when hidden, so the host calls these.
+    public void OnShown()
     {
+        Model.HistoryChanged -= DrawSparklines; // idempotent
         Model.HistoryChanged += DrawSparklines;
-        Model.StartSampling(); // live data only while this page is visible
+        Model.StartSampling();
         DrawSparklines();
         _ = LoadFreedAsync();
     }
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    public void OnHidden()
     {
         Model.HistoryChanged -= DrawSparklines;
         Model.StopSampling();

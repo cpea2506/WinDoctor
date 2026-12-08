@@ -60,7 +60,7 @@
                         <ProgressRing Width="112" Height="112" IsActive="True" IsIndeterminate="True"
                                       Visibility="{x:Bind NotVisible(Model.HasSample), Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="{x:Bind Model.ScoreText, Mode=OneWay}" FontSize="36" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="{x:Bind Model.ScoreText, Mode=OneWay}" Style="{StaticResource TitleLargeTextBlockStyle}" HorizontalAlignment="Center" />
                             <TextBlock x:Uid="L_OverviewPage_2" Style="{StaticResource SecondaryCaptionStyle}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </Grid>
@@ -268,7 +268,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:FreedBar">
-                                <Border Width="24" Height="{x:Bind Height}" VerticalAlignment="Bottom" CornerRadius="3"
+                                <Border Width="24" Height="{x:Bind Height}" VerticalAlignment="Bottom" CornerRadius="{StaticResource ControlCornerRadius}"
                                         Background="{ThemeResource AccentFillColorDefaultBrush}" ToolTipService.ToolTip="{x:Bind Tip}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

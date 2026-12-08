@@ -40,6 +40,10 @@ public sealed partial class ReviewModel : ObservableObject
     public ReviewModel(ReviewKind kind)
     {
         _kind = kind;
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IsScanning)) Platform.TaskbarButton.SetBusy(IsScanning);
+        };
         (Title, Description, ActionText) = kind switch
         {
             ReviewKind.Clean => (Strings.Get("S_fa893d87e1", "Clean"), Strings.Get("S_26410f9182", "Temporary files and caches that Windows and your apps rebuild when needed. These are deleted permanently."), Strings.Get("S_43d8dd528e", "Clean selected")),
@@ -161,6 +165,22 @@ public sealed partial class ReviewModel : ObservableObject
     public void CancelScan() => _cts?.Cancel();
 
     private IReadOnlyList<DuplicateSet> _dupSets = [];
+    private readonly List<string> _extraRoots = [];
+
+    /// <summary>Large files and duplicates can also scan a folder the user drops on the page.</summary>
+    public bool AcceptsDrops => _kind is ReviewKind.Duplicates or ReviewKind.LargeOld;
+
+    public string DropHint => AcceptsDrops ? Strings.Get("Drop_hint", "Tip: drag a folder onto this page to include it in the scan.") : "";
+
+    private IEnumerable<string> ScanRoots() => KnownFolders.PersonalFolders().Concat(_extraRoots);
+
+    /// <summary>Adds a dropped folder (reading only) and scans again. Removal still goes through the same guards, which only accept files inside your profile.</summary>
+    public async Task AddRootAsync(string folder)
+    {
+        if (!AcceptsDrops || !Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase)) return;
+        _extraRoots.Add(folder);
+        await ScanAsync();
+    }
     private string? _updateProblem;
 
     private static bool Same(AuditEntry e, UndoRecord u) =>
@@ -208,7 +228,7 @@ public sealed partial class ReviewModel : ObservableObject
         switch (_kind)
         {
             case ReviewKind.Duplicates:
-                var scan = DuplicateFinder.Find(KnownFolders.PersonalFolders(), DuplicateFinder.DefaultMinBytes, progress, ct);
+                var scan = DuplicateFinder.Find(ScanRoots(), DuplicateFinder.DefaultMinBytes, progress, ct);
                 _dupSets = scan.Sets;
                 return scan.Sets.SelectMany(s => s.Extras.Select(f => new ReviewRow
                 {
@@ -284,7 +304,7 @@ public sealed partial class ReviewModel : ObservableObject
 
             default:
                 var nowU = DateTime.UtcNow;
-                return LargeOldFiles.Scan(KnownFolders.PersonalFolders().Distinct(StringComparer.OrdinalIgnoreCase), nowU, ct: ct)
+                return LargeOldFiles.Scan(ScanRoots().Distinct(StringComparer.OrdinalIgnoreCase), nowU, ct: ct)
                     .Select(f => new ReviewRow
                     {
                         Title = f.Name,

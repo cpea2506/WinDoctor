@@ -11,6 +11,6 @@
         </Grid.RowDefinitions>
         <SelectorBar x:Uid="L_TabHostPage_1" x:Name="Bar" Margin="36,12,36,0" HorizontalAlignment="Left" SelectionChanged="Bar_SelectionChanged"
                      AutomationProperties.AutomationId="PageTabs" />
-        <Frame x:Name="Inner" Grid.Row="1" />
+        <Grid x:Name="TabContent" Grid.Row="1" />
     </Grid>
 </Page>

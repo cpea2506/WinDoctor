@@ -11,5 +11,6 @@ public static class ShortcutKeys
         virtualKey is >= 0x30 and <= 0x39      // 0-9
             or >= 0x41 and <= 0x5A             // A-Z
             or >= 0x70 and <= 0x87             // F1-F24
+            or >= 0x25 and <= 0x28     // arrow keys
             or 0x08 or 0x09 or 0x0D or 0x1B or 0x20 or 0x2E; // Back, Tab, Enter, Esc, Space, Delete
 }

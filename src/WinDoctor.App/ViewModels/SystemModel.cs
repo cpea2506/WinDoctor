@@ -79,6 +79,11 @@ public sealed partial class SystemModel : ObservableObject
         VerdictMessage = "";
         MemoryText = DiskText = UptimeText = "";
         ChecksSummary = Strings.Get("S_a545b1a04a", "Checks have not run yet.");
+        // Taskbar button shows busy while checks run.
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IsRunningChecks)) Platform.TaskbarButton.SetBusy(IsRunningChecks);
+        };
         _timer = queue.CreateTimer();
         _timer.Tick += async (_, _) => await SampleAsync();
     }
@@ -188,6 +193,10 @@ public sealed partial class SystemModel : ObservableObject
                 catch (Exception ex) { return new CheckResult(c.Id, c.Title, Severity.Skipped, Strings.Get("S_e5e796fbb7", "This check could not run."), ex.Message); }
             }));
             LastResults = results;
+            // Badge on the taskbar button: only when something needs attention.
+            var lvl = HealthScore.Compute(_liveVerdict, results).Level;
+            Platform.TaskbarButton.SetBadge(lvl == Severity.Critical ? "tray-critical.ico" : lvl == Severity.Warn ? "tray-warn.ico" : null,
+                lvl == Severity.Critical ? Strings.Get("S_a126722ec0", "Needs attention") : Strings.Get("S_828c96a933", "Something to look at"));
             App.Settings.LastScanUtc = DateTime.UtcNow;
             App.Settings.Save();
             RefreshHero();

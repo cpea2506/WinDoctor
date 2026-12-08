@@ -43,6 +43,8 @@ public sealed class TrayController
     /// <summary>Shows a Windows notification through the tray icon. Returns false when there is no tray to carry it.</summary>
     public bool Notify(string title, string message, bool warning = true)
     {
+        // A real Windows toast (with Scan and Open buttons) when the platform allows it; the tray balloon otherwise.
+        if (Platform.Toasts.Show(title, message)) return true;
         if (_tray == null) return false;
         _tray.Balloon(title, message, warning);
         return true;
@@ -67,6 +69,6 @@ public sealed class TrayController
 
         if (!App.Settings.Nudges) return;
         foreach (var n in _nudges.Observe(snap, DateTime.UtcNow))
-            _tray.Balloon(n.Title, n.Message);
+            Notify(n.Title, n.Message);
     }
 }

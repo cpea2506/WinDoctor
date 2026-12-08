@@ -1,14 +1,18 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace WinDoctor.App.Views;
 
-public sealed partial class TabHostPage : Page
+public sealed partial class TabHostPage : Page, IShowHide
 {
     private IReadOnlyList<TabSpec> _tabs = [];
+    private readonly Dictionary<string, Frame> _frames = new();
+    private string? _current;
 
     public TabHostPage() => InitializeComponent();
+
+    public string? CurrentKey => _current;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -20,12 +24,9 @@ public sealed partial class TabHostPage : Page
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(item, "Tab_" + t.Key);
             Bar.Items.Add(item);
         }
-        Bar.Visibility = _tabs.Count > 1 ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+        Bar.Visibility = _tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         SelectTab(args.SelectedKey ?? _tabs[0].Key);
     }
-
-    protected override void OnNavigatedFrom(NavigationEventArgs e) =>
-        Inner.Navigate(typeof(Page), null, new SuppressNavigationTransitionInfo()); // lets the open tab's page stop its work
 
     public void SelectFirstTab()
     {
@@ -47,9 +48,29 @@ public sealed partial class TabHostPage : Page
         if (sender.SelectedItem?.Tag is not string key) return;
         var tab = _tabs.FirstOrDefault(t => t.Key == key);
         if (tab == null) return;
-        Inner.Navigate(tab.Page, tab.Parameter, new EntranceNavigationTransitionInfo());
-        Inner.BackStack.Clear();
+
+        // One Frame per tab, kept once opened, so each tab keeps its scroll position and results.
+        if (_current != null && _frames.TryGetValue(_current, out var prev))
+        {
+            (prev.Content as IShowHide)?.OnHidden();
+            prev.Visibility = Visibility.Collapsed;
+        }
+        _current = key;
+        if (!_frames.TryGetValue(key, out var frame))
+        {
+            frame = new Frame { IsNavigationStackEnabled = false };
+            _frames[key] = frame;
+            TabContent.Children.Add(frame);
+            frame.Navigate(tab.Page, tab.Parameter, Motion.Transition());
+        }
+        frame.Visibility = Visibility.Visible;
+        (frame.Content as IShowHide)?.OnShown();
     }
+
+    public void OnShown() => (CurrentFrame?.Content as IShowHide)?.OnShown();
+    public void OnHidden() => (CurrentFrame?.Content as IShowHide)?.OnHidden();
+
+    private Frame? CurrentFrame => _current != null && _frames.TryGetValue(_current, out var f) ? f : null;
 }
 
 /// <summary>One tab: its key (also the command palette target), title, and the page it shows.</summary>

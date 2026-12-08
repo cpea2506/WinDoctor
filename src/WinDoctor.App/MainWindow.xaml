@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:WinDoctor.App.Controls"
+    xmlns:local="using:WinDoctor.App"
     Title="WinDoctor">
 
     <Window.SystemBackdrop>
@@ -20,26 +21,31 @@
             x:Name="AppTitleBar"
             Title="WinDoctor"
             IsBackButtonVisible="True"
-            IsBackButtonEnabled="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
+            IsBackButtonEnabled="False"
             IsPaneToggleButtonVisible="True"
             BackRequested="AppTitleBar_BackRequested"
             PaneToggleRequested="AppTitleBar_PaneToggleRequested">
             <TitleBar.IconSource>
                 <FontIconSource Glyph="&#xE95E;" />
             </TitleBar.IconSource>
-            <Button x:Uid="L_MainWindow_1" x:Name="SearchButton" Click="SearchButton_Click" MinWidth="220" MaxWidth="320" HorizontalAlignment="Center"
-                    Padding="12,4,12,4" AutomationProperties.AutomationId="SearchButton">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE721;" FontSize="12" />
-                    <TextBlock x:Uid="L_MainWindow_2" Grid.Column="1" Style="{StaticResource SecondaryCaptionStyle}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="Ctrl+K" Style="{StaticResource SecondaryCaptionStyle}" VerticalAlignment="Center" />
-                </Grid>
-            </Button>
+            <AutoSuggestBox x:Uid="Title_search" x:Name="SearchBox" QueryIcon="Find" MinWidth="240" MaxWidth="420" HorizontalAlignment="Center"
+                            TextMemberPath="Title" GotFocus="SearchBox_GotFocus" TextChanged="SearchBox_TextChanged" QuerySubmitted="SearchBox_QuerySubmitted"
+                            AutomationProperties.AutomationId="SearchBox">
+                <AutoSuggestBox.ItemTemplate>
+                    <DataTemplate x:DataType="local:PaletteCommand">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="{x:Bind Hint}" Style="{StaticResource SecondaryCaptionStyle}" />
+                        </Grid>
+                    </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+            </AutoSuggestBox>
         </TitleBar>
 
         <InfoBar x:Uid="L_MainWindow_3"
@@ -145,9 +151,9 @@
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
 
-            <Frame x:Name="ContentFrame" />
+            <Grid x:Name="SectionHost" />
         </NavigationView>
 
-        <controls:CommandPalette x:Name="Palette" Grid.RowSpan="3" />
+
     </Grid>
 </Window>

@@ -136,6 +136,33 @@ try {
     Invoke-Ui @('invoke', 'Nav_files')
     Invoke-Ui @('wait-for', 'Tab_downloads', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
 }
+Test-UI 'A section remembers its open tab when you leave and come back' {
+    Go 'files:leftovers' 'ReviewStatus'
+    Invoke-Ui @('invoke', 'Nav_processes')
+    Invoke-Ui @('wait-for', 'ProcessList', '-t', '8000')
+    Invoke-Ui @('invoke', 'Nav_files')
+    Invoke-Ui @('wait-for', 'Tab_leftovers', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
+}
+Test-UI 'A second launch hands its request to the running app and exits' {
+    Go 'overview' 'Nav_overview'
+    $second = Start-Process -FilePath (Resolve-Path $ExePath) -ArgumentList '--settings' -PassThru
+    if (-not $second.WaitForExit(15000)) { try { $second.Kill() } catch { }; throw 'The second copy did not exit (single-instance redirect failed).' }
+    Invoke-Ui @('wait-for', 'TrayToggle', '-t', '10000')   # the first copy opened Settings
+}
+Test-UI 'Right-click on a startup row opens the shell menu' {
+    Go 'startup:startup' 'StartupList'
+    Invoke-Ui @('wait-for', 'StartupStatus', '--contains', '--value', 'startup item(s)', '-t', '20000')
+    Invoke-Ui @('click', 'StartupList', '--right')   # centre of the list lands on a row
+    Invoke-Ui @('wait-for', 'Copy path', '-t', '5000')
+    Invoke-Ui @('wait-for', 'Properties', '-t', '5000')
+    Invoke-Ui @('click', 'Copy path')    # harmless: puts the path on the clipboard and closes the menu
+}
+Test-UI 'Back button returns to the previous section' {
+    Go 'checks' 'RunChecksButton'
+    Go 'processes' 'ProcessList'
+    Invoke-Ui @('invoke', 'PART_BackButton')
+    Invoke-Ui @('wait-for', 'RunChecksButton', '-t', '8000')   # back on Checks, not Overview
+}
 Test-UI 'Maintenance page lists actions' { Go 'maintenance:maintenance' 'RunMaintenanceButton'; Save-Screenshot '07-maintenance.png' }
     Test-UI 'Settings page shows toggles' {
         Go 'settings' 'TrayToggle'

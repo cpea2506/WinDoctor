@@ -4,12 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Padding="24,32,24,32" MaxWidth="440">
-        <Border Width="64" Height="64" CornerRadius="32" HorizontalAlignment="Center"
-                Background="{ThemeResource ControlAltFillColorSecondaryBrush}">
-            <FontIcon x:Name="GlyphIcon" FontSize="28" Glyph="&#xE946;"
+        <Grid Width="64" Height="64" HorizontalAlignment="Center">
+            <Ellipse Fill="{ThemeResource ControlAltFillColorSecondaryBrush}" />
+            <FontIcon x:Name="GlyphIcon" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" Glyph="&#xE946;"
                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                       AutomationProperties.AccessibilityView="Raw" />
-        </Border>
+        </Grid>
         <TextBlock x:Name="TitleText" Style="{StaticResource SubtitleTextBlockStyle}"
                    HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
         <TextBlock x:Name="MessageText" TextAlignment="Center" TextWrapping="Wrap"

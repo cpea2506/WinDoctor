@@ -27,6 +27,9 @@ public sealed partial class StartupPage : Page
         catch (Exception ex) { StatusText.Text = Strings.F("S_3bdbc9f526", "Could not scan startup items: {0}", ex.Message); }
     }
 
+    private void Reveal_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.OpenLocation(((FrameworkElement)sender).Tag as string);
+    private void CopyPath_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.Copy(((FrameworkElement)sender).Tag as string);
+    private void Properties_Click(object sender, RoutedEventArgs e) => Platform.ShellActions.ShowProperties(((FrameworkElement)sender).Tag as string);
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
 
     private void Toggle_Toggled(object sender, RoutedEventArgs e)

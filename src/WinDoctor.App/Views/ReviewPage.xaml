@@ -5,7 +5,8 @@
     xmlns:vm="using:WinDoctor.App.ViewModels"
     xmlns:controls="using:WinDoctor.App.Controls">
 
-    <Grid Margin="{StaticResource PageMargin}" RowSpacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
+    <Grid Margin="{StaticResource PageMargin}" RowSpacing="16" MaxWidth="1000" HorizontalAlignment="Stretch"
+          AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -43,11 +44,13 @@
             <InfoBar IsOpen="{x:Bind Model.HasResult, Mode=OneWay}" IsClosable="True"
                      Severity="{x:Bind Model.ResultSeverity, Mode=OneWay}"
                      Message="{x:Bind Model.ResultMessage, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind Model.DropHint}" Style="{StaticResource SecondaryCaptionStyle}" />
             <TextBlock Text="{x:Bind Model.Status, Mode=OneWay}" AutomationProperties.AutomationId="ReviewStatus"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
 
-        <ListView x:Uid="L_ReviewPage_2" Grid.Row="2" ItemsSource="{x:Bind Model.Rows}" SelectionMode="None" AutomationProperties.AutomationId="ReviewList">
+        <ListView x:Name="RowList" x:Uid="L_ReviewPage_2" Grid.Row="2" ItemsSource="{x:Bind Model.Rows}" SelectionMode="Extended" SelectionChanged="RowList_SelectionChanged"
+                  AutomationProperties.AutomationId="ReviewList">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -55,22 +58,36 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:ReviewRow">
-                    <Grid ColumnSpacing="12" Padding="0,8,0,8">
+                    <Grid ColumnSpacing="12" Padding="0,8,0,8" AutomationProperties.Name="{x:Bind Title}">
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_1" Tag="{x:Bind Path}" IsEnabled="{x:Bind HasPath}" Click="Reveal_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_2" Tag="{x:Bind Path}" IsEnabled="{x:Bind HasPath}" Click="CopyPath_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_3" Tag="{x:Bind Path}" IsEnabled="{x:Bind HasPath}" Click="Properties_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_4" Tag="{x:Bind Detail}" Click="CopyPath_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind IsEnabled}"
-                                  MinWidth="0" AutomationProperties.Name="{x:Bind Title}" />
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind Detail}" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{x:Bind SizeText}" VerticalAlignment="Center" />
-                        <Button x:Uid="L_ReviewPage_3" Grid.Column="3" Tag="{x:Bind Path}" Click="Reveal_Click" Visibility="{x:Bind HasPath}">
+                        <TextBlock Grid.Column="1" Text="{x:Bind SizeText}" VerticalAlignment="Center" />
+                        <Button x:Uid="L_ReviewPage_3" Grid.Column="2" Tag="{x:Bind Path}" Click="Reveal_Click" Visibility="{x:Bind HasPath}">
                             <FontIcon Glyph="&#xE838;" FontSize="16" />
                         </Button>
                     </Grid>

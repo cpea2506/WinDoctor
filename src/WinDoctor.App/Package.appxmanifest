@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Packaging manifest, ready for MSIX. The app runs the same unpackaged (WindowsPackageType=None, the default here) and packaged.
+  To package: set <WindowsPackageType>MSIX</WindowsPackageType> in the project, replace Publisher with your certificate subject, then run
+  `winapp cert generate --manifest .\Package.appxmanifest` and `winapp package .\WinDoctor.App.csproj --arch x64`. Nothing here builds, signs or installs anything.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap rescap desktop com">
+
+  <Identity Name="WinDoctor" Publisher="CN=WinDoctor" Version="0.1.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>WinDoctor</DisplayName>
+    <PublisherDisplayName>WinDoctor</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="WinDoctor"
+        Description="Finds out why your PC feels slow and what is safe to clean. It shows what it will touch and asks before anything irreversible."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- "Start WinDoctor when I sign in": the packaged counterpart of the per-user Run key used when unpackaged. -->
+        <desktop:Extension Category="windows.startupTask" Executable="WinDoctor.App.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="WinDoctorStartup" Enabled="false" DisplayName="WinDoctor" />
+        </desktop:Extension>
+
+        <!-- Toast notification activation (Scan now / Open buttons) for the packaged app. -->
+        <desktop:Extension Category="windows.toastNotificationActivation">
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="B7C1E3A4-5D2F-4E8A-9C61-0F3A2D7B8E15" />
+        </desktop:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="WinDoctor.App.exe" Arguments="----AppNotificationActivated:" DisplayName="WinDoctor notifications">
+              <com:Class Id="B7C1E3A4-5D2F-4E8A-9C61-0F3A2D7B8E15" DisplayName="WinDoctor notification activator" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

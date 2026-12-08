@@ -20,6 +20,8 @@ public sealed partial class ProcessRow : ObservableObject
     public int Id { get; }
     public string Name { get; }
     public string Path { get; }
+    public string PathForMenu => Path;
+    public bool HasMenuPath => Path.Length > 0 && File.Exists(Path);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CpuText))]

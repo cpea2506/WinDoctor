@@ -10,6 +10,7 @@ public class ShortcutKeyTests
     [InlineData(0x31, true)]   // 1
     [InlineData(0x74, true)]   // F5
     [InlineData(0x2E, true)]   // Delete
+    [InlineData(0x25, true)]   // Left
     [InlineData(188, false)]   // comma: the key that crashed WinUI at launch
     [InlineData(190, false)]   // period
     [InlineData(219, false)]   // [

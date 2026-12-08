@@ -18,6 +18,9 @@ public sealed class AppSettings
     public string ScheduledScan { get; set; } = "Off";
     public DateTime? LastScheduledScanUtc { get; set; }
     public DateTime? LastScanUtc { get; set; }
+    public WindowBounds? Window { get; set; }
+    /// <summary>Start with Windows, hidden in the notification area.</summary>
+    public bool LaunchAtSignIn { get; set; }
 
     /// <summary>True when a scheduled scan should run now. Never true when the schedule is Off.</summary>
     public bool ScheduledScanDue(DateTime nowUtc)
