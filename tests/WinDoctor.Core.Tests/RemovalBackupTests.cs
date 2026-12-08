@@ -26,6 +26,18 @@ public class RemovalBackupTests
         Assert.Equal(ok, RemovalBackup.IsFolderName(name));
     }
 
+    [Theory]
+    [InlineData("Windows Registry Editor Version 5.00\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Acme]\r\n\"Start\"=dword:00000002\r\n\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Acme\\Parameters]\r\n", true)]
+    [InlineData("Windows Registry Editor Version 5.00\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\AcmeEvil]\r\n\"a\"=\"b\"\r\n", false)]
+    [InlineData("Windows Registry Editor Version 5.00\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n\"a\"=\"b\"\r\n", false)]
+    [InlineData("Windows Registry Editor Version 5.00\r\n[-HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Acme]\r\n", false)]
+    [InlineData("Windows Registry Editor Version 5.00\r\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Acme]\r\n[HKEY_CURRENT_USER\\Software\\x]\r\n", false)]
+    [InlineData("not a reg file", false)]
+    public void A_service_reg_backup_may_only_touch_its_own_key(string text, bool ok)
+    {
+        Assert.Equal(ok, RemovalBackup.IsServiceRegFileSafe(text, "Acme"));
+    }
+
     [Fact]
     public void A_second_batch_in_the_same_second_gets_a_suffix()
     {

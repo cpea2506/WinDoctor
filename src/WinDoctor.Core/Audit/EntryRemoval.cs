@@ -142,6 +142,39 @@ public static class RemovalBackup
     }
 
     /// <summary>
+    /// Checks that a service .reg backup touches only that service's own key before it is imported with administrator rights.
+    /// The backup folder is writable by the user, so a file that was swapped for something else is refused: every section must be
+    /// the service key or one of its subkeys, and no section may delete a key.
+    /// </summary>
+    public static bool IsServiceRegFileSafe(string regText, string serviceName)
+    {
+        ArgumentNullException.ThrowIfNull(regText);
+        ArgumentNullException.ThrowIfNull(serviceName);
+
+        var lines = regText.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+
+        if (lines.Count < 2 || !(lines[0].Equals("Windows Registry Editor Version 5.00", StringComparison.Ordinal) || lines[0].Equals("REGEDIT4", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        var root = @"[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\" + serviceName;
+        var sections = 0;
+
+        foreach (var line in lines.Where(l => l.StartsWith('[')))
+        {
+            sections++;
+
+            if (!line.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !(line.Length == root.Length + 1 && line[^1] == ']' || line[root.Length] == '\\'))
+            {
+                return false;
+            }
+        }
+
+        return sections > 0;
+    }
+
+    /// <summary>
     /// Writes manifest.json into the batch folder (creating the folder). Returns false when it could not be written.
     /// </summary>
     public static bool SaveManifest(string folder, RemovalManifest manifest)

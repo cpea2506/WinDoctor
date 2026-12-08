@@ -260,6 +260,11 @@ public sealed class AuditSource : IReviewSource, ISecondaryActionSource, IDelete
             var folder = System.IO.Path.Combine(RemovalBackup.DefaultRoot, rec.BackupFolder!);
             var item = RemovalBackup.LoadManifest(folder)?.Items.FirstOrDefault(i => i.Kind == rec.Kind && i.Id.Equals(rec.Id, StringComparison.OrdinalIgnoreCase) && i.Path.Equals(rec.Path, StringComparison.OrdinalIgnoreCase));
 
+            if (item is not null && !IsRestoreFileTrusted(folder, item))
+            {
+                continue;
+            }
+
             if (item is not null && RemovalScripts.BuildRestore(folder, item) is { } script)
             {
                 scripts.Add($"try {{ {script} }} catch {{ }}");
@@ -292,6 +297,24 @@ public sealed class AuditSource : IReviewSource, ISecondaryActionSource, IDelete
               + (restored.Any(t => t.Kind == AuditKind.Service) ? Strings.Get("Audit_restoreRestart", " Restart Windows for a restored service to appear.") : "");
 
         return new ReviewResult(message, restored.Count == targets.Count ? NoticeLevel.Success : NoticeLevel.Warning);
+    }
+
+    // The backup folder is writable by the user, so a service .reg file is checked before it is imported as administrator.
+    private static bool IsRestoreFileTrusted(string folder, RemovalManifestItem item)
+    {
+        if (item.Kind != AuditKind.Service || item.RegFile is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            return RemovalBackup.IsServiceRegFileSafe(File.ReadAllText(System.IO.Path.Combine(folder, item.RegFile)), item.Id);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static bool ServiceKeyExists(string name)
