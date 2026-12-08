@@ -30,7 +30,7 @@ public sealed partial class ReviewPage : Page
         if (!_scanned)
         {
             _scanned = true;
-            await Model.ScanAsync();
+            await UiGuard.RunAsync(Model.ScanAsync, "Review scan");
         }
     }
 

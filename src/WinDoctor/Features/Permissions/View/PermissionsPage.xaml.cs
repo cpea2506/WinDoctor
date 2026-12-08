@@ -22,7 +22,7 @@ public sealed partial class PermissionsPage : Page
     /// <summary>
     /// Loads the permissions each time the page is shown.
     /// </summary>
-    protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.LoadAsync();
+    protected override async void OnNavigatedTo(NavigationEventArgs e) => await UiGuard.RunAsync(Vm.LoadAsync, "Permissions load");
 
     private void OpenPrivacy_Click(object sender, RoutedEventArgs e) => Vm.OpenPrivacyCommand.Execute(null);
 }

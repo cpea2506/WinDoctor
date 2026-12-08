@@ -36,7 +36,7 @@ public sealed partial class ProcessesPage : Page, IShowHide
         }
 
         _running = true;
-        await Model.StartAsync();
+        await UiGuard.RunAsync(Model.StartAsync, "Processes start");
     }
 
     /// <summary>

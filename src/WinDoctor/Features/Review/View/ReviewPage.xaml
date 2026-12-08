@@ -244,8 +244,7 @@
             <Button
               AutomationProperties.AutomationId="ReviewActionButton"
               Command="{x:Bind Model.RemoveCommand, Mode=OneTime}"
-              Content="{x:Bind Model.ActionText, Mode=OneTime}"
-              Style="{StaticResource AccentButtonStyle}">
+              Content="{x:Bind Model.ActionText, Mode=OneTime}">
               <Button.KeyboardAccelerators>
                 <KeyboardAccelerator Key="Delete" />
               </Button.KeyboardAccelerators>

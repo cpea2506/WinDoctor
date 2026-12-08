@@ -1,4 +1,4 @@
-﻿<Page
+<Page
   x:Class="WinDoctor.Features.Settings.SettingsPage"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -45,7 +45,7 @@
             IsOn="{x:Bind Vm.TrayOn, Mode=TwoWay}" />
         </controls:SettingsRow>
 
-        <controls:SettingsRow x:Uid="L3_SettingsPage_12">
+        <controls:SettingsRow x:Uid="L3_SettingsPage_12" Glyph="&#xE7BA;">
           <ToggleSwitch
             x:Uid="L3_SettingsPage_13"
             MinWidth="0"
@@ -85,7 +85,7 @@
             IsOn="{x:Bind Vm.UpdatesOn, Mode=TwoWay}" />
         </controls:SettingsRow>
 
-        <controls:SettingsRow x:Uid="L3_SettingsPage_25">
+        <controls:SettingsRow x:Uid="L3_SettingsPage_25" Glyph="&#xE72C;">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock
               VerticalAlignment="Center"

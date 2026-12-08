@@ -24,7 +24,7 @@ public sealed partial class StartupPage : Page
     /// <summary>
     /// Reloads the startup list when the page is opened.
     /// </summary>
-    protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.RefreshAsync();
+    protected override async void OnNavigatedTo(NavigationEventArgs e) => await UiGuard.RunAsync(Vm.RefreshAsync, "Startup refresh");
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => Vm.RefreshCommand.Execute(null);
 

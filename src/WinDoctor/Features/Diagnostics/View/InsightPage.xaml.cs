@@ -20,7 +20,7 @@ public sealed partial class InsightPage : Page
     {
         Model = App.GetService<InsightModelFactory>().Create(e.Parameter is InsightKind k ? k : InsightKind.Crashes);
         InitializeComponent();
-        await Model.RefreshAsync();
+        await UiGuard.RunAsync(Model.RefreshAsync, "Insight refresh");
     }
 
     /// <summary>

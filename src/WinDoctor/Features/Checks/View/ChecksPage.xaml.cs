@@ -27,7 +27,7 @@ public sealed partial class ChecksPage : Page
     /// <summary>
     /// Runs the checks if they have not run yet.
     /// </summary>
-    protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.EnsureCheckedAsync();
+    protected override async void OnNavigatedTo(NavigationEventArgs e) => await UiGuard.RunAsync(Vm.EnsureCheckedAsync, "Checks");
 
     private void EmptyRun_Click(object sender, RoutedEventArgs e) => Vm.RunChecksCommand.Execute(null);
 }

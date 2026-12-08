@@ -22,7 +22,7 @@ public sealed partial class AppsPage : Page
     /// <summary>
     /// Refreshes the app list each time the page is shown.
     /// </summary>
-    protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.RefreshAsync();
+    protected override async void OnNavigatedTo(NavigationEventArgs e) => await UiGuard.RunAsync(Vm.RefreshAsync, "Apps refresh");
 
     private void ClearSearch_Click(object sender, RoutedEventArgs e) => Vm.ClearSearchCommand.Execute(null);
 
