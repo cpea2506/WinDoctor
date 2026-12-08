@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_startup.Content" xml:space="preserve"><value>Startup and tasks</value></data>
+  <data name="Nav_diagnostics.Content" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Nav_settings.Content" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_permissions.Content" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Nav_apps.Content" xml:space="preserve"><value>Apps</value></data>
+  <data name="Nav_overview.Content" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav_processes.Content" xml:space="preserve"><value>Processes</value></data>
+  <data name="Nav_checks.Content" xml:space="preserve"><value>Checks</value></data>
+  <data name="Nav_about.Content" xml:space="preserve"><value>About</value></data>
+  <data name="Nav_maintenance.Content" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="Nav_clean.Content" xml:space="preserve"><value>Clean</value></data>
+  <data name="Nav_files.Content" xml:space="preserve"><value>Files</value></data>
+  <data name="NavHeader_health.Content" xml:space="preserve"><value>Health</value></data>
+  <data name="NavHeader_clean.Content" xml:space="preserve"><value>Clean</value></data>
+  <data name="NavHeader_system.Content" xml:space="preserve"><value>Apps and system</value></data>
+  <data name="Page_apps.Text" xml:space="preserve"><value>Installed apps</value></data>
+  <data name="Page_settings.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="Page_clean.Text" xml:space="preserve"><value>Temp files and caches</value></data>
+  <data name="Page_permissions.Text" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Page_overview.Text" xml:space="preserve"><value>Overview</value></data>
+  <data name="Page_maintenance.Text" xml:space="preserve"><value>Repair tasks</value></data>
+  <data name="Page_updates.Text" xml:space="preserve"><value>App updates</value></data>
+  <data name="Page_hardware.Text" xml:space="preserve"><value>Disk and battery</value></data>
+  <data name="Page_downloads.Text" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Page_about.Text" xml:space="preserve"><value>About</value></data>
+  <data name="Page_browsers.Text" xml:space="preserve"><value>Browser cache</value></data>
+  <data name="Page_checks.Text" xml:space="preserve"><value>Checks</value></data>
+  <data name="Page_duplicates.Text" xml:space="preserve"><value>Duplicate files</value></data>
+  <data name="Page_crashes.Text" xml:space="preserve"><value>Crashes</value></data>
+  <data name="Page_boot.Text" xml:space="preserve"><value>Boot time</value></data>
+  <data name="Page_restore.Text" xml:space="preserve"><value>Restore points</value></data>
+  <data name="Page_startup.Text" xml:space="preserve"><value>Startup programs</value></data>
+  <data name="Page_largeold.Text" xml:space="preserve"><value>Large and old files</value></data>
+  <data name="Page_processes.Text" xml:space="preserve"><value>Processes</value></data>
+  <data name="Page_developer.Text" xml:space="preserve"><value>Developer data</value></data>
+  <data name="Page_leftovers.Text" xml:space="preserve"><value>Leftovers</value></data>
+  <data name="Page_network.Text" xml:space="preserve"><value>Network</value></data>
+  <data name="Page_tasks.Text" xml:space="preserve"><value>Tasks and services</value></data>
+  <data name="Title_overview.Text" xml:space="preserve"><value>Overview</value></data>
+  <data name="Btn_scanNow.Text" xml:space="preserve"><value>Scan now</value></data>
+  <data name="Btn_cleanUp.Text" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Btn_exportReport.Text" xml:space="preserve"><value>Export report</value></data>
+  <data name="Card_processor.Text" xml:space="preserve"><value>Processor</value></data>
+  <data name="Card_memory.Text" xml:space="preserve"><value>Memory</value></data>
+  <data name="Card_storage.Text" xml:space="preserve"><value>Storage</value></data>
+  <data name="Card_busiest.Text" xml:space="preserve"><value>Busiest apps</value></data>
+  <data name="Card_freed.Text" xml:space="preserve"><value>Space freed</value></data>
+  <data name="Title_checks.Text" xml:space="preserve"><value>Checks</value></data>
+  <data name="Btn_runChecks.Text" xml:space="preserve"><value>Run checks</value></data>
+  <data name="Title_processes.Text" xml:space="preserve"><value>Processes</value></data>
+  <data name="Title_startup.Text" xml:space="preserve"><value>Startup</value></data>
+  <data name="Title_apps.Text" xml:space="preserve"><value>Apps</value></data>
+  <data name="Title_maintenance.Text" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="Title_settings.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="Title_about.Text" xml:space="preserve"><value>About</value></data>
+  <data name="Btn_scan.Text" xml:space="preserve"><value>Scan</value></data>
+  <data name="Btn_selectAll.Content" xml:space="preserve"><value>Select all</value></data>
+  <data name="Btn_selectNone.Content" xml:space="preserve"><value>Select none</value></data>
+  <data name="Btn_stop.Content" xml:space="preserve"><value>Stop</value></data>
+  <data name="Btn_refresh.Text" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_AboutPage_1.Text" xml:space="preserve"><value>Finds out why your PC feels slow and what is safe to clean. It shows what it will touch and asks before anything irreversible.</value></data>
+  <data name="L_AboutPage_2.Text" xml:space="preserve"><value>Version</value></data>
+  <data name="L_AboutPage_3.Text" xml:space="preserve"><value>Windows version</value></data>
+  <data name="L_AppsPage_1.Text" xml:space="preserve"><value>Installed desktop apps, biggest first. Uninstall opens the app&apos;s own uninstaller, which asks for approval if it needs it. WinDoctor never removes an app by itself.</value></data>
+  <data name="L_AppsPage_2.Content" xml:space="preserve"><value>Installed apps in Settings</value></data>
+  <data name="L_AppsPage_3.AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_AppsPage_4.PlaceholderText" xml:space="preserve"><value>Search apps</value></data>
+  <data name="L_AppsPage_4.AutomationProperties.Name" xml:space="preserve"><value>Search apps</value></data>
+  <data name="L_AppsPage_5.AutomationProperties.Name" xml:space="preserve"><value>Installed apps</value></data>
+  <data name="L_AppsPage_6.Content" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="L_AppsPage_7.Title" xml:space="preserve"><value>No apps to show</value></data>
+  <data name="L_AppsPage_7.Message" xml:space="preserve"><value>No installed desktop apps match. Clear the search box or press Refresh.</value></data>
+  <data name="L_AppsPage_7.ActionText" xml:space="preserve"><value>Clear search</value></data>
+  <data name="L_ChecksPage_1.Content" xml:space="preserve"><value>Export report</value></data>
+  <data name="L_ChecksPage_1.AutomationProperties.Name" xml:space="preserve"><value>Export report</value></data>
+  <data name="L_ChecksPage_2.Text" xml:space="preserve"><value>Save as web page (HTML)</value></data>
+  <data name="L_ChecksPage_3.Text" xml:space="preserve"><value>Save as data file (JSON)</value></data>
+  <data name="L_ChecksPage_4.AutomationProperties.Name" xml:space="preserve"><value>Run checks</value></data>
+  <data name="L_ChecksPage_5.Title" xml:space="preserve"><value>Report saved</value></data>
+  <data name="L_ChecksPage_6.Content" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="L_ChecksPage_7.Title" xml:space="preserve"><value>No checks yet</value></data>
+  <data name="L_ChecksPage_7.Message" xml:space="preserve"><value>Run checks to look at disk health, security, updates, drivers, crashes and more. Nothing is changed.</value></data>
+  <data name="L_ChecksPage_7.ActionText" xml:space="preserve"><value>Run checks</value></data>
+  <data name="L_ChecksPage_8.AutomationProperties.Name" xml:space="preserve"><value>Running checks</value></data>
+  <data name="L_ChecksPage_9.Title" xml:space="preserve"><value>Suggested fix</value></data>
+  <data name="L_InsightPage_1.AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_InsightPage_2.AutomationProperties.Name" xml:space="preserve"><value>Results</value></data>
+  <data name="L_InsightPage_3.ActionText" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_InsightPage_4.Text" xml:space="preserve"><value>Reading from Windows. Nothing is changed.</value></data>
+  <data name="L_MaintenancePage_1.Text" xml:space="preserve"><value>Repair and reset tasks. Each one asks for administrator approval and runs in the background. Nothing runs until you press Run and confirm.</value></data>
+  <data name="L_MaintenancePage_2.Content" xml:space="preserve"><value>Run</value></data>
+  <data name="L_OverviewPage_1.Title" xml:space="preserve"><value>Nothing happens without your say-so</value></data>
+  <data name="L_OverviewPage_1.Subtitle" xml:space="preserve"><value>WinDoctor shows what it would touch and asks before it removes anything. Press Ctrl+K to jump to any page, or start with Scan now.</value></data>
+  <data name="L_OverviewPage_1.ActionButtonContent" xml:space="preserve"><value>Got it</value></data>
+  <data name="L_OverviewPage_2.Text" xml:space="preserve"><value>out of 100</value></data>
+  <data name="L_OverviewPage_3.AutomationProperties.Name" xml:space="preserve"><value>Scan now</value></data>
+  <data name="L_OverviewPage_4.AutomationProperties.Name" xml:space="preserve"><value>Review what can be cleaned</value></data>
+  <data name="L_OverviewPage_5.AutomationProperties.Name" xml:space="preserve"><value>Export health report</value></data>
+  <data name="L_OverviewPage_5.ToolTipService.ToolTip" xml:space="preserve"><value>Save a health report as a web page</value></data>
+  <data name="L_OverviewPage_6.Title" xml:space="preserve"><value>Report saved</value></data>
+  <data name="L_OverviewPage_7.Content" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="L_OverviewPage_8.Text" xml:space="preserve"><value>Last 3 minutes</value></data>
+  <data name="L_OverviewPage_9.AutomationProperties.Name" xml:space="preserve"><value>Storage used</value></data>
+  <data name="L_OverviewPage_10.Text" xml:space="preserve"><value>Why it might be slow</value></data>
+  <data name="L_OverviewPage_11.AutomationProperties.Name" xml:space="preserve"><value>Possible causes of slowness</value></data>
+  <data name="L_OverviewPage_12.AutomationProperties.Name" xml:space="preserve"><value>Busiest apps</value></data>
+  <data name="L_OverviewPage_13.AutomationProperties.Name" xml:space="preserve"><value>Space freed per day, last 14 days</value></data>
+  <data name="L_OverviewPage_14.Text" xml:space="preserve"><value>Nothing cleaned yet. Space you free from Clean, Downloads and the other pages shows up here, one bar per day for the last 14 days.</value></data>
+  <data name="L_PermissionsPage_1.Text" xml:space="preserve"><value>Permissions</value></data>
+  <data name="L_PermissionsPage_2.Text" xml:space="preserve"><value>Apps that are allowed to use your camera, microphone or location, and when they last did. This page only reads. Change access in Windows Settings.</value></data>
+  <data name="L_PermissionsPage_3.Content" xml:space="preserve"><value>Camera settings</value></data>
+  <data name="L_PermissionsPage_4.Content" xml:space="preserve"><value>Microphone settings</value></data>
+  <data name="L_PermissionsPage_5.Content" xml:space="preserve"><value>Location settings</value></data>
+  <data name="L_PermissionsPage_6.AutomationProperties.Name" xml:space="preserve"><value>App permissions</value></data>
+  <data name="L_PermissionsPage_7.Title" xml:space="preserve"><value>No apps have these permissions</value></data>
+  <data name="L_PermissionsPage_7.Message" xml:space="preserve"><value>No app has been granted camera, microphone or location access, or Windows has not recorded any.</value></data>
+  <data name="L_PermissionsPage_7.ActionText" xml:space="preserve"><value>Open Windows privacy settings</value></data>
+  <data name="L_ProcessesPage_1.Text" xml:space="preserve"><value>Everything running now. Pick one to see what it is using: memory, loaded files and network connections. This page only reads. It never ends a process.</value></data>
+  <data name="L_ProcessesPage_2.OnContent" xml:space="preserve"><value>Live</value></data>
+  <data name="L_ProcessesPage_2.OffContent" xml:space="preserve"><value>Paused</value></data>
+  <data name="L_ProcessesPage_2.AutomationProperties.Name" xml:space="preserve"><value>Live updates</value></data>
+  <data name="L_ProcessesPage_3.AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_ProcessesPage_4.PlaceholderText" xml:space="preserve"><value>Search by name, PID or path</value></data>
+  <data name="L_ProcessesPage_4.AutomationProperties.Name" xml:space="preserve"><value>Search processes</value></data>
+  <data name="L_ProcessesPage_5.AutomationProperties.Name" xml:space="preserve"><value>Sort by</value></data>
+  <data name="L_ProcessesPage_6.Content" xml:space="preserve"><value>Sort: CPU</value></data>
+  <data name="L_ProcessesPage_7.Content" xml:space="preserve"><value>Sort: Memory</value></data>
+  <data name="L_ProcessesPage_8.Content" xml:space="preserve"><value>Sort: Name</value></data>
+  <data name="L_ProcessesPage_9.Content" xml:space="preserve"><value>Sort: Handles</value></data>
+  <data name="L_ProcessesPage_10.AutomationProperties.Name" xml:space="preserve"><value>Running processes</value></data>
+  <data name="L_ProcessesPage_11.Title" xml:space="preserve"><value>No matching processes</value></data>
+  <data name="L_ProcessesPage_11.Message" xml:space="preserve"><value>Nothing running matches your search. Clear it to see everything.</value></data>
+  <data name="L_ProcessesPage_11.ActionText" xml:space="preserve"><value>Clear search</value></data>
+  <data name="L_ProcessesPage_12.Text" xml:space="preserve"><value>Select a process above to see what it is using.</value></data>
+  <data name="L_ProcessesPage_13.AutomationProperties.Name" xml:space="preserve"><value>Network connections</value></data>
+  <data name="L_ProcessesPage_14.AutomationProperties.Name" xml:space="preserve"><value>Loaded files</value></data>
+  <data name="Btn_stop.AutomationProperties.Name" xml:space="preserve"><value>Stop scanning</value></data>
+  <data name="L_ReviewPage_1.AutomationProperties.Name" xml:space="preserve"><value>Scan</value></data>
+  <data name="L_ReviewPage_2.AutomationProperties.Name" xml:space="preserve"><value>Items to review</value></data>
+  <data name="L_ReviewPage_3.ToolTipService.ToolTip" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="L_ReviewPage_3.AutomationProperties.Name" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="L_ReviewPage_4.ActionText" xml:space="preserve"><value>Scan again</value></data>
+  <data name="L_ReviewPage_5.Text" xml:space="preserve"><value>Looking for things to review. Nothing is changed during a scan.</value></data>
+  <data name="L_StartupPage_1.Text" xml:space="preserve"><value>Programs that start with Windows. Turning one off is reversible and uses the same switch as Task Manager. Items for all users can only be changed in Task Manager as administrator.</value></data>
+  <data name="L_StartupPage_2.AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_StartupPage_3.AutomationProperties.Name" xml:space="preserve"><value>Startup programs</value></data>
+  <data name="L_StartupPage_4.Content" xml:space="preserve"><value>Remove</value></data>
+  <data name="L_StartupPage_4.AutomationProperties.Name" xml:space="preserve"><value>Remove broken entry</value></data>
+  <data name="L_StartupPage_5.Title" xml:space="preserve"><value>Nothing starts with Windows</value></data>
+  <data name="L_StartupPage_5.Message" xml:space="preserve"><value>No startup programs were found for your account or for all users. That keeps sign-in fast.</value></data>
+  <data name="L_StartupPage_5.ActionText" xml:space="preserve"><value>Refresh</value></data>
+  <data name="L_TabHostPage_1.AutomationProperties.Name" xml:space="preserve"><value>Sections</value></data>
+  <data name="L_MainWindow_3.Title" xml:space="preserve"><value>Update available</value></data>
+  <data name="L_MainWindow_4.Content" xml:space="preserve"><value>View release</value></data>
+  <data name="L_MainWindow_5.Content" xml:space="preserve"><value>Review checks</value></data>
+  <data name="Nav_overview.AutomationProperties.Name" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav_checks.AutomationProperties.Name" xml:space="preserve"><value>Checks</value></data>
+  <data name="Nav_processes.AutomationProperties.Name" xml:space="preserve"><value>Processes</value></data>
+  <data name="Nav_diagnostics.AutomationProperties.Name" xml:space="preserve"><value>Diagnostics: crashes, disk and battery, boot time, network</value></data>
+  <data name="Nav_clean.AutomationProperties.Name" xml:space="preserve"><value>Clean: temp files, browser cache, developer data</value></data>
+  <data name="Nav_files.AutomationProperties.Name" xml:space="preserve"><value>Files: downloads, large files, duplicates, leftovers</value></data>
+  <data name="Nav_apps.AutomationProperties.Name" xml:space="preserve"><value>Apps and updates</value></data>
+  <data name="Nav_startup.AutomationProperties.Name" xml:space="preserve"><value>Startup programs, tasks and services</value></data>
+  <data name="Nav_permissions.AutomationProperties.Name" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Nav_maintenance.AutomationProperties.Name" xml:space="preserve"><value>Maintenance and restore points</value></data>
+  <data name="Nav_settings.AutomationProperties.Name" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_about.AutomationProperties.Name" xml:space="preserve"><value>About</value></data>
+  <data name="S_fcb9b8b4c6.Text" xml:space="preserve"><value>Reading installed apps…</value></data>
+  <data name="S_2393b01d89.Text" xml:space="preserve"><value>Could not read installed apps: {0}</value></data>
+  <data name="S_e2909b279a.Text" xml:space="preserve"><value>{0} app(s)</value></data>
+  <data name="S_4316a1149d.Text" xml:space="preserve"><value>, {0} reported by the apps.</value></data>
+  <data name="S_62909a54fe.Text" xml:space="preserve"><value>Uninstall {0}?</value></data>
+  <data name="S_9c2928842b.Text" xml:space="preserve"><value>This opens the app&apos;s own uninstaller. Follow its steps to finish. WinDoctor does not remove anything itself.</value></data>
+  <data name="S_b8350802de.Text" xml:space="preserve"><value>Open uninstaller</value></data>
+  <data name="S_91cbbbd13c.Text" xml:space="preserve"><value>Opened the uninstaller for {0}. Press Refresh when it finishes.</value></data>
+  <data name="S_6536a3dc21.Text" xml:space="preserve"><value>Could not start the uninstaller: {0}</value></data>
+  <data name="S_f9cd699011.Text" xml:space="preserve"><value>Report saved</value></data>
+  <data name="S_b633545a48.Text" xml:space="preserve"><value>{0}
+It includes this PC&apos;s name. Remove it before sharing if you prefer.</value></data>
+  <data name="S_2d9e5c6fae.Text" xml:space="preserve"><value>Could not save the report</value></data>
+  <data name="S_3580deaa28.Text" xml:space="preserve"><value>Create a restore point?</value></data>
+  <data name="S_19e15c7009.Text" xml:space="preserve"><value>Windows asks for administrator approval, then saves a snapshot of system files and settings. It can take a minute. Windows normally allows one new point every 24 hours.</value></data>
+  <data name="S_747f10a12a.Text" xml:space="preserve"><value>Create restore point</value></data>
+  <data name="S_7eb9ffd917.Text" xml:space="preserve"><value>{0}
+
+Takes about: {1}.
+Windows will ask for administrator approval.</value></data>
+  <data name="S_045a97e2ca.Text" xml:space="preserve"><value>Running: {0}…</value></data>
+  <data name="S_6458e5dd17.Text" xml:space="preserve"><value>Health score {0} out of 100. {1}.</value></data>
+  <data name="S_66003323fd.Text" xml:space="preserve"><value>{0} freed in total</value></data>
+  <data name="S_af08a3d097.Text" xml:space="preserve"><value>Reading permissions…</value></data>
+  <data name="S_835ec35c76.Text" xml:space="preserve"><value>{0} app(s) have access</value></data>
+  <data name="S_ba99d99f38.Text" xml:space="preserve"><value>, {0} using it right now.</value></data>
+  <data name="S_eb6f1a9913.Text" xml:space="preserve"><value>Could not read permissions: {0}</value></data>
+  <data name="S_bd04d9b96f.Text" xml:space="preserve"><value>{0} item(s) that WinDoctor disabled will be set back to how they were. Windows asks for administrator approval.</value></data>
+  <data name="S_820d6004b0.Text" xml:space="preserve"><value>Checking…</value></data>
+  <data name="S_d3ef021021.Text" xml:space="preserve"><value>Could not find a release. You may be offline, or none is published yet.</value></data>
+  <data name="S_6de04fe824.Text" xml:space="preserve"><value>Version {0}.{1}.{2} is available.</value></data>
+  <data name="S_907f3e6c49.Text" xml:space="preserve"><value>You are up to date ({0}).</value></data>
+  <data name="S_36c4a06fc2.Text" xml:space="preserve"><value>Scanning…</value></data>
+  <data name="S_bd52376379.Text" xml:space="preserve"><value>{0} startup item(s), {1} on</value></data>
+  <data name="S_b3d561419b.Text" xml:space="preserve"><value>, {0} with a missing program.</value></data>
+  <data name="S_3bdbc9f526.Text" xml:space="preserve"><value>Could not scan startup items: {0}</value></data>
+  <data name="S_12361783d7.Text" xml:space="preserve"><value>Could not change {0}.</value></data>
+  <data name="S_4e49337cd9.Text" xml:space="preserve"><value>Remove this entry?</value></data>
+  <data name="S_114b51914e.Text" xml:space="preserve"><value>{0} points to a program that no longer exists. The startup entry is deleted.</value></data>
+  <data name="S_5e34cda5a4.Text" xml:space="preserve"><value>Removed {0}.</value></data>
+  <data name="S_fbbada27eb.Text" xml:space="preserve"><value>Could not remove {0}.</value></data>
+  <data name="S_6dd72cb1ae.Text" xml:space="preserve"><value>Size unknown</value></data>
+  <data name="S_2a41b22854.Text" xml:space="preserve"><value>Uninstall {0}</value></data>
+  <data name="S_e94f808d7c.Text" xml:space="preserve"><value>Crashes</value></data>
+  <data name="S_f6f2d83619.Text" xml:space="preserve"><value>Blue screens, unexpected shutdowns and app crashes from the last 30 days, grouped by cause and explained. This page only reads the Windows event log.</value></data>
+  <data name="S_672454902a.Text" xml:space="preserve"><value>No crashes in the last 30 days</value></data>
+  <data name="S_f239ed04a3.Text" xml:space="preserve"><value>Windows did not record any blue screens, unexpected shutdowns or app crashes. That is a good sign.</value></data>
+  <data name="S_80b8914df8.Text" xml:space="preserve"><value>Disk and battery</value></data>
+  <data name="S_d7855af0fc.Text" xml:space="preserve"><value>Drive health as Windows reports it, and how much charge your battery still holds compared with when it was new.</value></data>
+  <data name="S_de8ba52c73.Text" xml:space="preserve"><value>Nothing to report</value></data>
+  <data name="S_744cfc129d.Text" xml:space="preserve"><value>Windows did not report any drives or a battery.</value></data>
+  <data name="S_b721c3cc1d.Text" xml:space="preserve"><value>Boot time</value></data>
+  <data name="S_48d003afb7.Text" xml:space="preserve"><value>How long Windows took to start, and which startup apps Windows measured as slowing it. Turn those off in Startup to save time.</value></data>
+  <data name="S_a59a16f634.Text" xml:space="preserve"><value>No boot timings yet</value></data>
+  <data name="S_e08d77be58.Text" xml:space="preserve"><value>Windows has not recorded a boot measurement yet. Restart the PC and check again.</value></data>
+  <data name="S_c350e99f09.Text" xml:space="preserve"><value>Restore points</value></data>
+  <data name="S_040e96a98b.Text" xml:space="preserve"><value>System Restore snapshots you can roll Windows back to. Windows only lets administrators list or create them, so each action asks for approval first.</value></data>
+  <data name="S_111da53128.Text" xml:space="preserve"><value>No restore points found</value></data>
+  <data name="S_c2ed8c182f.Text" xml:space="preserve"><value>Windows did not list any restore points. System Protection may be off for your system drive.</value></data>
+  <data name="S_53ebc572b4.Text" xml:space="preserve"><value>Network</value></data>
+  <data name="S_f2691109da.Text" xml:space="preserve"><value>DNS servers, Wi-Fi signal and link speed, and a simple latency test. The test pings your router and Cloudflare&apos;s public DNS (1.1.1.1) four times each, only when you press it.</value></data>
+  <data name="S_a2b1e58a1b.Text" xml:space="preserve"><value>Test latency</value></data>
+  <data name="S_6f1b4461d9.Text" xml:space="preserve"><value>No active network</value></data>
+  <data name="S_eace1713a8.Text" xml:space="preserve"><value>No connected network adapter was found.</value></data>
+  <data name="S_11852e432f.Text" xml:space="preserve"><value>Press Refresh to read.</value></data>
+  <data name="S_ae18b70a52.Text" xml:space="preserve"><value>Reading…</value></data>
+  <data name="S_ef7ddcd452.Text" xml:space="preserve"><value>Nothing to show.</value></data>
+  <data name="S_b2dc10d0c7.Text" xml:space="preserve"><value>{0} item(s).</value></data>
+  <data name="S_d3e4142ff7.Text" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="S_acc7fa7f16.Text" xml:space="preserve"><value>Could not read: {0}</value></data>
+  <data name="S_8bf526df26.Text" xml:space="preserve"><value>Waiting for administrator approval…</value></data>
+  <data name="S_f76bc0a4ec.Text" xml:space="preserve"><value>{0} item(s), read with administrator approval.</value></data>
+  <data name="S_508d43d8d9.Text" xml:space="preserve"><value>Turn System Protection on</value></data>
+  <data name="S_f16c5d14fe.Text" xml:space="preserve"><value>Go back to a restore point</value></data>
+  <data name="S_43bdcda5bb.Text" xml:space="preserve"><value>Press Win+R, type rstrui and press Enter, then choose a point. Windows restarts; documents are kept, but apps and drivers installed after that point are removed.</value></data>
+  <data name="S_236c41d9e3.Text" xml:space="preserve"><value>When to make one</value></data>
+  <data name="S_a40bbf8c60.Text" xml:space="preserve"><value>Before installing a driver, running a Maintenance repair, or changing system settings. Windows normally allows one new point every 24 hours.</value></data>
+  <data name="S_63dc3fda1a.Text" xml:space="preserve"><value>Restore point</value></data>
+  <data name="S_98120626ab.Text" xml:space="preserve"><value>{0} · created {1:d MMM yyyy HH:mm}</value></data>
+  <data name="S_d8519a2279.Text" xml:space="preserve"><value>No restore points exist. System Protection may be off for your system drive; the first guidance row explains how to turn it on.</value></data>
+  <data name="S_c492ea7e17.Text" xml:space="preserve"><value>{0} restore point(s), read with administrator approval.</value></data>
+  <data name="S_c75cfb1304.Text" xml:space="preserve"><value>WinDoctor {0:yyyy-MM-dd HH:mm}</value></data>
+  <data name="S_4051b27c86.Text" xml:space="preserve"><value>Restore point created. Press Read with administrator approval to see it in the list.</value></data>
+  <data name="S_c79f4ea7e6.Text" xml:space="preserve"><value>Testing latency…</value></data>
+  <data name="S_4950c92df6.Text" xml:space="preserve"><value>Your router</value></data>
+  <data name="S_8aed63655c.Text" xml:space="preserve"><value>Internet (Cloudflare DNS)</value></data>
+  <data name="S_def3413a57.Text" xml:space="preserve"><value>Latency to {0}</value></data>
+  <data name="S_bd43f6ef10.Text" xml:space="preserve"><value>{0} · {1} of {2} replies · {3}</value></data>
+  <data name="S_d12bee0760.Text" xml:space="preserve"><value>No reply</value></data>
+  <data name="S_348a069c1d.Text" xml:space="preserve"><value>Latency test finished.</value></data>
+  <data name="S_84117b6fe9.Text" xml:space="preserve"><value>Latency test failed: {0}</value></data>
+  <data name="S_7ada64e0d1.Text" xml:space="preserve"><value>{0} Last seen {1:d MMM yyyy HH:mm}</value></data>
+  <data name="S_a5aee48f12.Text" xml:space="preserve"><value>, first {0:d MMM}.</value></data>
+  <data name="S_72f0ed16b6.Text" xml:space="preserve"><value>{0} times</value></data>
+  <data name="S_ad22fcbb44.Text" xml:space="preserve"><value>Crash dump files</value></data>
+  <data name="S_68433f8053.Text" xml:space="preserve"><value>{0} dump(s) in {1}, newest {2:d MMM yyyy}. WinDoctor lists them but does not open or delete them.</value></data>
+  <data name="S_2b70fa476e.Text" xml:space="preserve"><value>Write life used: {0}%.</value></data>
+  <data name="S_328a3f37a1.Text" xml:space="preserve"><value>Temperature: {0} C.</value></data>
+  <data name="S_80ea156e1b.Text" xml:space="preserve"><value>Healthy</value></data>
+  <data name="S_e9c4556335.Text" xml:space="preserve"><value>Warning</value></data>
+  <data name="S_718edf7593.Text" xml:space="preserve"><value>Unhealthy</value></data>
+  <data name="S_bc7819b34f.Text" xml:space="preserve"><value>Unknown</value></data>
+  <data name="S_4a9be042af.Text" xml:space="preserve"><value>Battery</value></data>
+  <data name="S_7d35644d85.Text" xml:space="preserve"><value>Holds {0:N0} mWh when full, against {1:N0} mWh when new. {2}</value></data>
+  <data name="S_28e4223733.Text" xml:space="preserve"><value>This PC has no battery, so there is nothing to measure.</value></data>
+  <data name="S_d2dda45372.Text" xml:space="preserve"><value>Last restart</value></data>
+  <data name="S_56ae3ca807.Text" xml:space="preserve"><value>This PC has been running since {0:d MMM HH:mm}.</value></data>
+  <data name="S_4e6348cec4.Text" xml:space="preserve"><value>Startup programs</value></data>
+  <data name="S_9ef82db2fc.Text" xml:space="preserve"><value>{0} of {1} startup items are turned on. More of them means a slower sign-in. Manage them in Startup.</value></data>
+  <data name="S_430b3d4e98.Text" xml:space="preserve"><value>Boot times and per-app impact are not shown until you allow a one-time read.</value></data>
+  <data name="S_18bc9c2e40.Text" xml:space="preserve"><value>Read with administrator approval</value></data>
+  <data name="S_b518bfabc0.Text" xml:space="preserve"><value>Restore points are only visible to administrators. Press the button to read them once with administrator approval.</value></data>
+  <data name="S_b58282bfab.Text" xml:space="preserve"><value>channel {0}</value></data>
+  <data name="S_ec5cb01678.Text" xml:space="preserve"><value>down {0} Mbps</value></data>
+  <data name="S_1efd4361f6.Text" xml:space="preserve"><value>up {0} Mbps</value></data>
+  <data name="S_6eacfddc54.Text" xml:space="preserve"><value>DNS: {0}</value></data>
+  <data name="S_649df36bc2.Text" xml:space="preserve"><value>{0} server(s)</value></data>
+  <data name="S_6e4683ab86.Text" xml:space="preserve"><value>No Wi-Fi connection was found (or Windows is not set to English, which the Wi-Fi reader needs). Wired and DNS details are shown when available.</value></data>
+  <data name="S_e2ae35054a.Text" xml:space="preserve"><value>Boot on {0:d MMM yyyy HH:mm}</value></data>
+  <data name="S_fc46688dab.Text" xml:space="preserve"><value>Windows reached the desktop in {0}, then spent {1} finishing background startup.</value></data>
+  <data name="S_b47d907255.Text" xml:space="preserve"><value>Windows measured this app as adding about {0} to a boot. </value></data>
+  <data name="S_edb1353510.Text" xml:space="preserve"><value>You can turn it off in Startup to save about that much. It is Windows&apos; own measurement, so the real saving may differ.</value></data>
+  <data name="S_43b6acbd24.Text" xml:space="preserve"><value>It is not a startup item you can switch off here.</value></data>
+  <data name="S_21a0c7a3a8.Text" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="S_04cd5a1244.Text" xml:space="preserve"><value>In use now</value></data>
+  <data name="S_379ef76e51.Text" xml:space="preserve"><value>Last used {0:d MMM yyyy}</value></data>
+  <data name="S_984ec5eefa.Text" xml:space="preserve"><value>Never used</value></data>
+  <data name="S_c446eeb58b.Text" xml:space="preserve"><value>{0}, PID {1}</value></data>
+  <data name="S_a291602c88.Text" xml:space="preserve"><value>Reading processes…</value></data>
+  <data name="S_a356392c64.Text" xml:space="preserve"><value>Loaded files</value></data>
+  <data name="S_9be4660419.Text" xml:space="preserve"><value>Network connections</value></data>
+  <data name="S_3291331471.Text" xml:space="preserve"><value>Could not read processes: {0}</value></data>
+  <data name="S_d24fc0e72f.Text" xml:space="preserve"><value>{0} processes running.</value></data>
+  <data name="S_d3246ada49.Text" xml:space="preserve"><value>No processes match your search. Try part of the name, a PID or a path.</value></data>
+  <data name="S_e81e6e3d07.Text" xml:space="preserve"><value>{0} of {1} processes match.</value></data>
+  <data name="S_4a1dd9dbde.Text" xml:space="preserve"><value>This process has ended.</value></data>
+  <data name="S_faf159d26d.Text" xml:space="preserve"><value>Could not read this process: {0}</value></data>
+  <data name="S_7a8d4c726b.Text" xml:space="preserve"><value>Not available (protected process)</value></data>
+  <data name="S_1900652427.Text" xml:space="preserve"><value>Started by</value></data>
+  <data name="S_de4661addc.Text" xml:space="preserve"><value>{0} (PID {1})</value></data>
+  <data name="S_469bead54b.Text" xml:space="preserve"><value>{0} threads, {1} handles</value></data>
+  <data name="S_f6fe35e209.Text" xml:space="preserve"><value>Command line</value></data>
+  <data name="S_9d462a254d.Text" xml:space="preserve"><value>Loaded files ({0})</value></data>
+  <data name="S_b54418dc23.Text" xml:space="preserve"><value>No files reported.</value></data>
+  <data name="S_a84eb0d24b.Text" xml:space="preserve"><value>Listening on {0}:{1}</value></data>
+  <data name="S_e84e6f2fd7.Text" xml:space="preserve"><value>Network connections ({0})</value></data>
+  <data name="S_fa893d87e1.Text" xml:space="preserve"><value>Clean</value></data>
+  <data name="S_26410f9182.Text" xml:space="preserve"><value>Temporary files and caches that Windows and your apps rebuild when needed. These are deleted permanently.</value></data>
+  <data name="S_43d8dd528e.Text" xml:space="preserve"><value>Clean selected</value></data>
+  <data name="S_a862c2b21b.Text" xml:space="preserve"><value>Downloads</value></data>
+  <data name="S_31aa132fa1.Text" xml:space="preserve"><value>Items in Downloads that you have not touched for {0} days. They go to the Recycle Bin, so you can restore them.</value></data>
+  <data name="S_9176708b1e.Text" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="S_79dfeb52ec.Text" xml:space="preserve"><value>Leftovers</value></data>
+  <data name="S_bb2ba641cc.Text" xml:space="preserve"><value>App data folders with no matching installed app, untouched for {0} days. This is a best guess, so check each one. They go to the Recycle Bin.</value></data>
+  <data name="S_889a9cca7b.Text" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="S_bb47592474.Text" xml:space="preserve"><value>Identical files in your personal folders (at least {0} KB). The oldest copy of each is kept and not listed. Program and package folders (node_modules, .git, PowerShell modules, build output) are skipped. Ticked copies go to the Recycle Bin, so you can restore them.</value></data>
+  <data name="S_029b916890.Text" xml:space="preserve"><value>Browser cache</value></data>
+  <data name="S_fb353a78c4.Text" xml:space="preserve"><value>Cached web content for Edge, Chrome, Brave and Firefox. Cookies, history, passwords and extensions are not touched. The browser must be closed. Deleted permanently; browsers rebuild it.</value></data>
+  <data name="S_24b8663c97.Text" xml:space="preserve"><value>Tasks and services</value></data>
+  <data name="S_a4840764e3.Text" xml:space="preserve"><value>Scheduled tasks and services that are not from Microsoft, with unusual ones first: a missing program, a temporary-folder location, or new and unsigned. Disabling asks for administrator approval, changes only the start setting (nothing is deleted or stopped now), and is recorded here so you can re-enable it.</value></data>
+  <data name="S_bdc16fe158.Text" xml:space="preserve"><value>Disable selected</value></data>
+  <data name="S_16213f85d7.Text" xml:space="preserve"><value>App updates</value></data>
+  <data name="S_171a9ce999.Text" xml:space="preserve"><value>Apps with a newer version in the Windows Package Manager (winget). Tick the ones to update. Some installers ask for administrator approval or close the app first.</value></data>
+  <data name="S_45f73b8dc9.Text" xml:space="preserve"><value>Update selected</value></data>
+  <data name="S_eb5c1e6a20.Text" xml:space="preserve"><value>Developer data</value></data>
+  <data name="S_05c6be1f56.Text" xml:space="preserve"><value>Package and build caches (NuGet, npm, pip, Gradle, Cargo, VS Code). Tools download them again when needed, so the next build is slower. Deleted permanently.</value></data>
+  <data name="S_9c6b5bc8fb.Text" xml:space="preserve"><value>Large and old</value></data>
+  <data name="S_19d190d99f.Text" xml:space="preserve"><value>Files over {0} MB in your personal folders, untouched for {1} days. They go to the Recycle Bin.</value></data>
+  <data name="S_9012295c16.Text" xml:space="preserve"><value>Nothing to clean</value></data>
+  <data name="S_bb57e0ee9c.Text" xml:space="preserve"><value>Downloads is tidy</value></data>
+  <data name="S_5e90064fab.Text" xml:space="preserve"><value>No leftovers found</value></data>
+  <data name="S_22496df956.Text" xml:space="preserve"><value>No developer caches found</value></data>
+  <data name="S_9ca6c2899f.Text" xml:space="preserve"><value>No duplicates found</value></data>
+  <data name="S_806992662d.Text" xml:space="preserve"><value>No browser caches found</value></data>
+  <data name="S_f518031748.Text" xml:space="preserve"><value>Everything is up to date</value></data>
+  <data name="S_93be468085.Text" xml:space="preserve"><value>No third-party tasks or services</value></data>
+  <data name="S_6f1f9b4fa2.Text" xml:space="preserve"><value>No large old files</value></data>
+  <data name="S_461b8cd5d0.Text" xml:space="preserve"><value>Temporary files and caches are already small. Scan again later.</value></data>
+  <data name="S_23f6ce793f.Text" xml:space="preserve"><value>Nothing in Downloads has gone untouched long enough to suggest.</value></data>
+  <data name="S_a1b01ad97a.Text" xml:space="preserve"><value>Every app data folder matches an installed app or is too recent to flag.</value></data>
+  <data name="S_85d79165b3.Text" xml:space="preserve"><value>None of the supported tools has a cache here, or they are already empty.</value></data>
+  <data name="S_4b9794fc01.Text" xml:space="preserve"><value>No two files in your personal folders have identical content.</value></data>
+  <data name="S_aed3c5d02c.Text" xml:space="preserve"><value>No supported browser profile was found, or the caches are already empty.</value></data>
+  <data name="S_a6d4852fa6.Text" xml:space="preserve"><value>winget did not find newer versions of your installed apps.</value></data>
+  <data name="S_e5869f379e.Text" xml:space="preserve"><value>Every scheduled task and service on this PC is from Microsoft.</value></data>
+  <data name="S_e0a7cc4b95.Text" xml:space="preserve"><value>No big files have sat untouched in your personal folders.</value></data>
+  <data name="S_c7009ae7dd.Text" xml:space="preserve"><value>Press Scan to look.</value></data>
+  <data name="S_576f304085.Text" xml:space="preserve"><value>Re-enable selected</value></data>
+  <data name="S_3d95f46c04.Text" xml:space="preserve"><value>Nothing selected</value></data>
+  <data name="S_e5084bffcc.Text" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="S_d153226c18.Text" xml:space="preserve"><value>{0} selected · {1}</value></data>
+  <data name="S_ba3d48080c.Text" xml:space="preserve"><value>Nothing to review. All clear.</value></data>
+  <data name="S_c56acb936f.Text" xml:space="preserve"><value>{0} update(s) available.</value></data>
+  <data name="S_ab9379f380.Text" xml:space="preserve"><value>{0} third-party item(s); {1} need a look.</value></data>
+  <data name="S_cc632a80bd.Text" xml:space="preserve"><value>{0} can be freed across {1} item(s).</value></data>
+  <data name="S_0e33a6eb0e.Text" xml:space="preserve"><value>Scan cancelled.</value></data>
+  <data name="S_d55f05f713.Text" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="S_09484393d6.Text" xml:space="preserve"><value> · Disabled by WinDoctor on {0:d MMM yyyy}. Tick it and press Re-enable to undo.</value></data>
+  <data name="S_f4f4473df8.Text" xml:space="preserve"><value>Disabled</value></data>
+  <data name="S_ddb0e5f4b5.Text" xml:space="preserve"><value>Needs a look</value></data>
+  <data name="S_45e118d056.Text" xml:space="preserve"><value>Normal</value></data>
+  <data name="S_68365ba237.Text" xml:space="preserve"><value>{0} · winget lists this one separately (pinned or version not detected); it can still be updated by name</value></data>
+  <data name="S_7d0340d63c.Text" xml:space="preserve"><value>{0} · same as {1}</value></data>
+  <data name="S_944f377a2a.Text" xml:space="preserve"><value>Checking {0}…</value></data>
+  <data name="S_cf3d43c73b.Text" xml:space="preserve"><value> {0} extension(s) installed: {1}{2}.</value></data>
+  <data name="S_59b0a6fcbf.Text" xml:space="preserve"><value>{0} · last changed {1} days ago</value></data>
+  <data name="S_4630c36deb.Text" xml:space="preserve"><value>{0}, last used {1} days ago</value></data>
+  <data name="S_32ab66fdf7.Text" xml:space="preserve"><value>{0} · untouched {1} days</value></data>
+  <data name="S_8c638fd098.Text" xml:space="preserve"><value>{0} item(s) will be set to disabled. Windows asks for administrator approval. Nothing is deleted, and a running service keeps running until the next restart. You can undo this with Re-enable selected.</value></data>
+  <data name="S_4ba8ef51d4.Text" xml:space="preserve"><value>{0} app(s) will be updated through winget. Installers may ask for administrator approval or close the app.</value></data>
+  <data name="S_dbcf575531.Text" xml:space="preserve"><value>These files are deleted permanently. Apps and Windows rebuild them when needed.</value></data>
+  <data name="S_5e398859e9.Text" xml:space="preserve"><value>They are moved to the Recycle Bin, so you can restore them.</value></data>
+  <data name="S_4491fdcf88.Text" xml:space="preserve"><value>{0} item(s), {1}.
+{2}</value></data>
+  <data name="S_e0887c7ba8.Text" xml:space="preserve"><value>Moved to Recycle Bin:</value></data>
+  <data name="S_d24eaa9dbc.Text" xml:space="preserve"><value>{0} {1} ({2} item(s)).</value></data>
+  <data name="S_e2ace6b4d0.Text" xml:space="preserve"><value>Could not finish: {0}</value></data>
+  <data name="S_b819dadc2e.Text" xml:space="preserve"><value>Nothing to disable: the ticked items are already disabled.</value></data>
+  <data name="S_f5bcaca92f.Text" xml:space="preserve"><value>Nothing to re-enable: only items WinDoctor disabled can be undone here.</value></data>
+  <data name="S_52326b87ca.Text" xml:space="preserve"><value>Checking the result…</value></data>
+  <data name="S_042851aa1e.Text" xml:space="preserve"><value>Administrator approval was declined, so nothing was changed.</value></data>
+  <data name="S_a8c61ea91b.Text" xml:space="preserve"><value>{0} {1} of {2} item(s).</value></data>
+  <data name="S_2a66d65d1c.Text" xml:space="preserve"><value>Updating {0} ({1} of {2})…</value></data>
+  <data name="S_6ecdb6c822.Text" xml:space="preserve"><value>Updated {0} app(s).</value></data>
+  <data name="S_d5a931b663.Text" xml:space="preserve"><value>Updated {0} app(s). {1} did not finish ({2}). They may be open, or need administrator approval; try again after closing them.</value></data>
+  <data name="S_ce832d9b31.Text" xml:space="preserve"><value>All users</value></data>
+  <data name="S_d00252f96b.Text" xml:space="preserve"><value>Program not found</value></data>
+  <data name="S_ee4e7bfb0e.Text" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="S_926869ed3e.Text" xml:space="preserve"><value>Change this in Task Manager as administrator</value></data>
+  <data name="S_04b7b26c8c.Text" xml:space="preserve"><value>Critical</value></data>
+  <data name="S_dffc69ed6b.Text" xml:space="preserve"><value>{0} confidence</value></data>
+  <data name="S_1910079c83.Text" xml:space="preserve"><value>Checking your PC…</value></data>
+  <data name="S_a545b1a04a.Text" xml:space="preserve"><value>Checks have not run yet.</value></data>
+  <data name="S_d4543dd1a2.Text" xml:space="preserve"><value>Not scanned yet</value></data>
+  <data name="S_3b4502b557.Text" xml:space="preserve"><value>{0} of {1} used</value></data>
+  <data name="S_59066c13f9.Text" xml:space="preserve"><value>{0:0}% free on the system drive</value></data>
+  <data name="S_e526530d3d.Text" xml:space="preserve"><value>Running checks…</value></data>
+  <data name="S_e5e796fbb7.Text" xml:space="preserve"><value>This check could not run.</value></data>
+  <data name="S_258ed89026.Text" xml:space="preserve"><value>All {0} checks passed.</value></data>
+  <data name="S_1697c76d05.Text" xml:space="preserve"><value>{0} critical, {1} warning out of {2} checks.</value></data>
+  <data name="S_f8dc1218ef.Text" xml:space="preserve"><value>Last scan {0}</value></data>
+  <data name="S_a7f8e7cc0d.Text" xml:space="preserve"><value>just now</value></data>
+  <data name="S_b9e7312c9f.Text" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="S_f29997e604.Text" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="S_4a93a5aeee.Text" xml:space="preserve"><value>{0} d ago</value></data>
+  <data name="S_a126722ec0.Text" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="S_c2563b0ed7.Text" xml:space="preserve"><value>May feel slow</value></data>
+  <data name="S_120862fad6.Text" xml:space="preserve"><value>WinDoctor: {0}</value></data>
+  <data name="S_7a5ee068a3.Text" xml:space="preserve"><value>Open WinDoctor</value></data>
+  <data name="S_c038217972.Text" xml:space="preserve"><value>Run checks</value></data>
+  <data name="S_0c20a29861.Text" xml:space="preserve"><value>Quit WinDoctor</value></data>
+  <data name="S_15e97338c2.Text" xml:space="preserve"><value>Go to page</value></data>
+  <data name="S_6c3b1b2140.Text" xml:space="preserve"><value>page open go </value></data>
+  <data name="S_aeb0ca1594.Text" xml:space="preserve"><value>Scan now</value></data>
+  <data name="S_97c89a4d66.Text" xml:space="preserve"><value>Action</value></data>
+  <data name="S_831f27a38b.Text" xml:space="preserve"><value>run checks health scan refresh</value></data>
+  <data name="S_e08e8627ed.Text" xml:space="preserve"><value>Export health report</value></data>
+  <data name="S_ad64b91ce8.Text" xml:space="preserve"><value>save html report</value></data>
+  <data name="S_8f76986c3f.Text" xml:space="preserve"><value>Theme: Light</value></data>
+  <data name="S_acfe1fdee8.Text" xml:space="preserve"><value>appearance light mode</value></data>
+  <data name="S_53d0127362.Text" xml:space="preserve"><value>Theme: Dark</value></data>
+  <data name="S_88fed78faa.Text" xml:space="preserve"><value>appearance dark mode</value></data>
+  <data name="S_759623ff32.Text" xml:space="preserve"><value>Theme: Match Windows</value></data>
+  <data name="S_1a1923e797.Text" xml:space="preserve"><value>appearance system default</value></data>
+  <data name="S_b401a30aaa.Text" xml:space="preserve"><value>exit close</value></data>
+  <data name="S_c8326f2cfc.Text" xml:space="preserve"><value>WinDoctor {0}.{1}.{2} is available. You have {3}.</value></data>
+  <data name="Common_cancel.Text" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_remove.Text" xml:space="preserve"><value>Remove</value></data>
+  <data name="Apps_noMatch.Text" xml:space="preserve"><value>0 app(s). No apps match your search. Try part of the name or the publisher.</value></data>
+  <data name="Boot_flagged.Text" xml:space="preserve"><value> Windows flagged this boot as slower than usual.</value></data>
+  <data name="Crash_oneTime.Text" xml:space="preserve"><value>1 time</value></data>
+  <data name="Audit_refused.Text" xml:space="preserve"><value> Windows refused the rest.</value></data>
+  <data name="Review_cleaned.Text" xml:space="preserve"><value>Cleaned</value></data>
+  <data name="Audit_disabledVerb.Text" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Audit_reenabledVerb.Text" xml:space="preserve"><value>Re-enabled</value></data>
+  <data name="Severity_skipped.Text" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Facts_program.Text" xml:space="preserve"><value>Program</value></data>
+  <data name="Facts_started.Text" xml:space="preserve"><value>Started</value></data>
+  <data name="Facts_memory.Text" xml:space="preserve"><value>Memory</value></data>
+  <data name="Facts_activity.Text" xml:space="preserve"><value>Activity</value></data>
+  <data name="Facts_memoryValue.Text" xml:space="preserve"><value>{0} in use, {1} private</value></data>
+  <data name="Restore_S_508d43d8d9.Text" xml:space="preserve"><value>Search Start for &quot;Create a restore point&quot;, pick your system drive, choose Configure, and turn protection on. Without it Windows cannot make restore points.</value></data>
+  <data name="Dialog_question.Text" xml:space="preserve"><value>{0}?</value></data>
+  <data name="Freed_none.Text" xml:space="preserve"><value>nothing freed</value></data>
+  <data name="Audit_kindTask.Text" xml:space="preserve"><value>Scheduled task</value></data>
+  <data name="Audit_kindService.Text" xml:space="preserve"><value>Service</value></data>
+  <data name="Audit_noProgram.Text" xml:space="preserve"><value>no program listed</value></data>
+  <data name="Review_needsAdmin.Text" xml:space="preserve"><value> (asks for administrator approval)</value></data>
+  <data name="Title_search.PlaceholderText" xml:space="preserve"><value>Search pages and actions (Ctrl+K)</value></data>
+  <data name="Drop_hint.Text" xml:space="preserve"><value>Tip: drag a folder onto this page to include it in the scan.</value></data>
+  <data name="Drop_caption.Text" xml:space="preserve"><value>Scan this folder too</value></data>
+  <data name="Title_search.AutomationProperties.Name" xml:space="preserve"><value>Search pages and actions</value></data>
+  <data name="S_828c96a933.Text" xml:space="preserve"><value>Something to look at</value></data>
+  <data name="Jump_scan.Text" xml:space="preserve"><value>Scan now</value></data>
+  <data name="Jump_clean.Text" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Toast_open.Text" xml:space="preserve"><value>Open WinDoctor</value></data>
+  <data name="Test_toastTitle.Text" xml:space="preserve"><value>WinDoctor test notification</value></data>
+  <data name="Test_toastBody.Text" xml:space="preserve"><value>This is what a scheduled scan summary looks like.</value></data>
+  <data name="L3_ProcessesPage_1.Text" xml:space="preserve"><value>Open file location</value></data>
+  <data name="L3_ProcessesPage_2.Text" xml:space="preserve"><value>Copy path</value></data>
+  <data name="L3_ProcessesPage_3.Text" xml:space="preserve"><value>Properties</value></data>
+  <data name="L3_ReviewPage_1.Text" xml:space="preserve"><value>Open file location</value></data>
+  <data name="L3_ReviewPage_2.Text" xml:space="preserve"><value>Copy path</value></data>
+  <data name="L3_ReviewPage_3.Text" xml:space="preserve"><value>Properties</value></data>
+  <data name="L3_ReviewPage_4.Text" xml:space="preserve"><value>Copy details</value></data>
+  <data name="L3_SettingsPage_1.Text" xml:space="preserve"><value>Appearance</value></data>
+  <data name="L3_SettingsPage_2.Header" xml:space="preserve"><value>Theme</value></data>
+  <data name="L3_SettingsPage_2.Description" xml:space="preserve"><value>Match Windows, or always use light or dark.</value></data>
+  <data name="L3_SettingsPage_3.AutomationProperties.Name" xml:space="preserve"><value>Theme</value></data>
+  <data name="L3_SettingsPage_4.Content" xml:space="preserve"><value>Match Windows</value></data>
+  <data name="L3_SettingsPage_5.Content" xml:space="preserve"><value>Light</value></data>
+  <data name="L3_SettingsPage_6.Content" xml:space="preserve"><value>Dark</value></data>
+  <data name="L3_SettingsPage_7.Text" xml:space="preserve"><value>General</value></data>
+  <data name="L3_SettingsPage_8.Header" xml:space="preserve"><value>Start WinDoctor when I sign in</value></data>
+  <data name="L3_SettingsPage_8.Description" xml:space="preserve"><value>Starts hidden in the notification area so it can run scheduled scans.</value></data>
+  <data name="L3_SettingsPage_9.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="L3_SettingsPage_9.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="L3_SettingsPage_9.AutomationProperties.Name" xml:space="preserve"><value>Start WinDoctor when I sign in</value></data>
+  <data name="L3_SettingsPage_10.Header" xml:space="preserve"><value>Notification area</value></data>
+  <data name="L3_SettingsPage_10.Description" xml:space="preserve"><value>Keep WinDoctor running when the window is closed.</value></data>
+  <data name="L3_SettingsPage_11.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="L3_SettingsPage_11.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="L3_SettingsPage_11.AutomationProperties.Name" xml:space="preserve"><value>Show WinDoctor in the notification area</value></data>
+  <data name="L3_SettingsPage_12.Header" xml:space="preserve"><value>Tell me about lasting problems</value></data>
+  <data name="L3_SettingsPage_12.Description" xml:space="preserve"><value>Shows a notification when memory stays almost full, or one app keeps the processor busy, for 2 minutes. The same problem is not repeated for 30 minutes. Needs the notification area icon.</value></data>
+  <data name="L3_SettingsPage_13.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="L3_SettingsPage_13.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="L3_SettingsPage_13.AutomationProperties.Name" xml:space="preserve"><value>Tell me about lasting problems</value></data>
+  <data name="L3_SettingsPage_14.Header" xml:space="preserve"><value>Send a test notification</value></data>
+  <data name="L3_SettingsPage_14.Description" xml:space="preserve"><value>Shows a Windows notification with Scan now and Open WinDoctor buttons, so you can see what scheduled scans will look like.</value></data>
+  <data name="L3_SettingsPage_15.Content" xml:space="preserve"><value>Send</value></data>
+  <data name="L3_SettingsPage_16.Text" xml:space="preserve"><value>Scanning</value></data>
+  <data name="L3_SettingsPage_17.Header" xml:space="preserve"><value>Scheduled scan</value></data>
+  <data name="L3_SettingsPage_17.Description" xml:space="preserve"><value>Runs the health checks while WinDoctor is open or in the notification area, and sends one notification if something needs attention. Nothing is added to Task Scheduler.</value></data>
+  <data name="L3_SettingsPage_18.AutomationProperties.Name" xml:space="preserve"><value>Scheduled scan</value></data>
+  <data name="L3_SettingsPage_19.Content" xml:space="preserve"><value>Off</value></data>
+  <data name="L3_SettingsPage_20.Content" xml:space="preserve"><value>Daily</value></data>
+  <data name="L3_SettingsPage_21.Content" xml:space="preserve"><value>Weekly</value></data>
+  <data name="L3_SettingsPage_22.Text" xml:space="preserve"><value>Updates and data</value></data>
+  <data name="L3_SettingsPage_23.Header" xml:space="preserve"><value>Check for updates once a day</value></data>
+  <data name="L3_SettingsPage_23.Description" xml:space="preserve"><value>WinDoctor only contacts github.com to look for a newer release. Nothing about your PC is sent, and it never installs anything on its own.</value></data>
+  <data name="L3_SettingsPage_24.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="L3_SettingsPage_24.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="L3_SettingsPage_24.AutomationProperties.Name" xml:space="preserve"><value>Check for updates once a day</value></data>
+  <data name="L3_SettingsPage_25.Header" xml:space="preserve"><value>Check now</value></data>
+  <data name="L3_SettingsPage_26.Content" xml:space="preserve"><value>Check now</value></data>
+  <data name="L3_SettingsPage_27.Header" xml:space="preserve"><value>Where settings are kept</value></data>
+  <data name="L3_SettingsPage_27.Description" xml:space="preserve"><value>Your preferences are saved here as a small file.</value></data>
+  <data name="L3_StartupPage_1.Text" xml:space="preserve"><value>Open file location</value></data>
+  <data name="L3_StartupPage_2.Text" xml:space="preserve"><value>Copy path</value></data>
+  <data name="L3_StartupPage_3.Text" xml:space="preserve"><value>Properties</value></data>
+  <data name="Common_run.Text" xml:space="preserve"><value>Run</value></data>
+  <data name="Startup_willStart.Text" xml:space="preserve"><value>{0} will start with Windows.</value></data>
+  <data name="Startup_willNotStart.Text" xml:space="preserve"><value>{0} will no longer start with Windows.</value></data>
+</root>
+

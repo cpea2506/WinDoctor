@@ -43,6 +43,12 @@ public static class FileSize
         catch { return DateTime.UtcNow; } // unreadable: treat as recent so it is never offered
     }
 
+    /// <summary>Whole-number-friendly gigabytes, for memory totals: "7.5 GB".</summary>
+    public static string Gigabytes(long bytes) => $"{bytes / (double)(1L << 30):0.0} GB";
+
+    /// <summary>Process memory: GB with one decimal from 1 GB up, otherwise whole MB.</summary>
+    public static string Memory(long bytes) => bytes >= 1L << 30 ? Gigabytes(bytes) : $"{bytes / (double)(1L << 20):0} MB";
+
     public static string Format(long bytes) => bytes switch
     {
         >= 1L << 30 => $"{bytes / (double)(1L << 30):0.0} GB",

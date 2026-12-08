@@ -73,7 +73,38 @@ public static class AuditRules
 }
 
 /// <summary>What WinDoctor changed, so it can be undone. Stored in %LocalAppData%\WinDoctor\undo.json.</summary>
-public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc);
+public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc)
+{
+    /// <summary>True when this record is about the given task or service.</summary>
+    public bool Matches(AuditEntry e) =>
+        e.Kind == Kind && e.Id.Equals(Id, StringComparison.OrdinalIgnoreCase) && e.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>Decides, after an elevated change, which items really changed and which undo records to keep. Pure.</summary>
+public static class AuditReconciler
+{
+    public sealed record Outcome(int Changed, IReadOnlyList<UndoRecord> RecordsToRemove);
+
+    /// <param name="disable">True when the change was a disable, false for a re-enable.</param>
+    /// <param name="targets">Items the change was attempted on.</param>
+    /// <param name="after">What Windows reports now.</param>
+    /// <param name="records">The undo log as it stands.</param>
+    public static Outcome Reconcile(bool disable, IEnumerable<AuditEntry> targets, IReadOnlyList<AuditEntry> after, IReadOnlyList<UndoRecord> records)
+    {
+        int changed = 0;
+        var remove = new List<UndoRecord>();
+        foreach (var t in targets)
+        {
+            var now = after.FirstOrDefault(a => a.Kind == t.Kind && a.Id.Equals(t.Id, StringComparison.OrdinalIgnoreCase) && a.Path.Equals(t.Path, StringComparison.OrdinalIgnoreCase));
+            bool didChange = disable ? now is { IsEnabled: false } : now is { IsEnabled: true };
+            if (didChange) changed++;
+            var rec = records.FirstOrDefault(r => r.Matches(t));
+            // A failed disable must not leave an undo record for something that never changed; a finished undo no longer needs one.
+            if (rec != null && ((disable && !didChange) || (!disable && didChange))) remove.Add(rec);
+        }
+        return new Outcome(changed, remove);
+    }
+}
 
 public static class UndoLog
 {

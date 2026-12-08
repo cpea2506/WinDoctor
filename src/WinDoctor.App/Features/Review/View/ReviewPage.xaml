@@ -1,0 +1,128 @@
+<Page
+    x:Class="WinDoctor.App.Features.Review.ReviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:WinDoctor.App.Features.Review"
+    xmlns:conv="using:WinDoctor.App.Services"
+    xmlns:controls="using:WinDoctor.App.Controls">
+
+    <Grid Margin="{StaticResource PageMargin}" RowSpacing="16" MaxWidth="1000" HorizontalAlignment="Stretch"
+          AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Bind Model.Title, Mode=OneTime}" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind Model.Description, Mode=OneTime}" Style="{StaticResource PageDescriptionStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <ProgressRing Width="20" Height="20" IsActive="{x:Bind Model.IsBusy, Mode=OneWay}" />
+                <Button x:Uid="Btn_stop" Command="{x:Bind Model.StopScanCommand, Mode=OneTime}" Visibility="{x:Bind conv:Converters.Visible(Model.IsScanning), Mode=OneWay}" AutomationProperties.AutomationId="StopScanButton" />
+                <Button x:Uid="L_ReviewPage_1" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Model.ScanCommand, Mode=OneTime}" AutomationProperties.AutomationId="ScanButton">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F5" />
+                        <KeyboardAccelerator Key="R" Modifiers="Control" />
+                    </Button.KeyboardAccelerators>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE721;" FontSize="16" />
+                        <TextBlock x:Uid="Btn_scan" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar IsOpen="{x:Bind Model.HasResult, Mode=OneWay}" IsClosable="True"
+                     Severity="{x:Bind conv:Converters.ToSeverity(Model.ResultSeverity), Mode=OneWay}"
+                     Message="{x:Bind Model.ResultMessage, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind Model.DropHint, Mode=OneTime}" Style="{StaticResource SecondaryCaptionStyle}" />
+            <TextBlock Text="{x:Bind Model.Status, Mode=OneWay}" AutomationProperties.AutomationId="ReviewStatus"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <ListView x:Name="RowList" x:Uid="L_ReviewPage_2" Grid.Row="2" ItemsSource="{x:Bind Model.Rows, Mode=OneTime}" SelectionMode="Extended" SelectionChanged="RowList_SelectionChanged"
+                  AutomationProperties.AutomationId="ReviewList">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReviewRow">
+                    <Grid ColumnSpacing="12" Padding="0,8,0,8" AutomationProperties.Name="{x:Bind Title, Mode=OneTime}">
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_1" Tag="{x:Bind Path, Mode=OneTime}" IsEnabled="{x:Bind HasPath, Mode=OneTime}" Click="Reveal_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_2" Tag="{x:Bind Path, Mode=OneTime}" IsEnabled="{x:Bind HasPath, Mode=OneTime}" Click="CopyPath_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_3" Tag="{x:Bind Path, Mode=OneTime}" IsEnabled="{x:Bind HasPath, Mode=OneTime}" Click="Properties_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Uid="L3_ReviewPage_4" Tag="{x:Bind Detail, Mode=OneTime}" Click="CopyPath_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Detail, Mode=OneTime}" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{x:Bind SizeText, Mode=OneTime}" VerticalAlignment="Center" />
+                        <Button x:Uid="L_ReviewPage_3" Grid.Column="2" Tag="{x:Bind Path, Mode=OneTime}" Click="Reveal_Click" Visibility="{x:Bind HasPath, Mode=OneTime}">
+                            <FontIcon Glyph="&#xE838;" FontSize="16" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <controls:EmptyState x:Uid="L_ReviewPage_4" Grid.Row="2" Glyph="&#xE73E;" Title="{x:Bind Model.EmptyTitle, Mode=OneTime}" Message="{x:Bind Model.EmptyMessage, Mode=OneTime}" ActionClick="EmptyScan_Click" Visibility="{x:Bind conv:Converters.Visible(Model.IsEmpty), Mode=OneWay}" />
+
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                    Visibility="{x:Bind conv:Converters.Visible(Model.ShowLoading), Mode=OneWay}">
+            <ProgressRing Width="48" Height="48" IsActive="True" HorizontalAlignment="Center" />
+            <TextBlock x:Uid="L_ReviewPage_5" Style="{StaticResource SecondaryCaptionStyle}" />
+        </StackPanel>
+
+        <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="16,12,16,12">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Model.SelectionText, Mode=OneWay}" VerticalAlignment="Center" AutomationProperties.AutomationId="SelectionText" />
+                <Button Grid.Column="1" x:Uid="Btn_selectAll" Click="SelectAll_Click" AutomationProperties.AutomationId="SelectAllButton" />
+                <Button Grid.Column="2" x:Uid="Btn_selectNone" Click="SelectNone_Click" AutomationProperties.AutomationId="SelectNoneButton" />
+                <Button Grid.Column="3" Content="{x:Bind Model.SecondaryText, Mode=OneTime}" Command="{x:Bind Model.SecondaryCommand, Mode=OneTime}" Visibility="{x:Bind conv:Converters.Visible(Model.HasSecondary), Mode=OneTime}" AutomationProperties.AutomationId="ReviewSecondaryButton" />
+                <Button Grid.Column="4" AutomationProperties.AutomationId="ReviewActionButton" Content="{x:Bind Model.ActionText, Mode=OneTime}" Command="{x:Bind Model.RemoveCommand, Mode=OneTime}"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Delete" />
+                    </Button.KeyboardAccelerators>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

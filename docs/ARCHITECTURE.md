@@ -1,0 +1,67 @@
+# WinDoctor architecture
+
+This file is the plan for the source layout and the rules the code follows. Behavior and appearance do not change when code moves.
+
+## Layers
+
+    WinDoctor.Core        pure .NET (Windows APIs allowed, no WinUI). Scans, rules, parsing, formatting, decisions. Unit tested.
+    WinDoctor.App         WinUI 3 shell, views, view models, platform integration. Wires Core to the UI.
+    WinDoctor.Core.Tests  xUnit tests for Core, plus guards on App wiring that need no UI (resources, uids).
+
+Dependency flow is one way: App -> Core. Core must not reference WinUI, Windows App SDK or any App type. Anything testable
+(parsing, formatting, sorting, decisions) belongs in Core; code-behind only wires UI events.
+
+## Source layout
+
+    src/WinDoctor.App
+      App.xaml(.cs)            application object, composition root (DI container)
+      Shell/                   MainWindow, title bar search, window bounds, scheduler, notifications host
+      Navigation/              NavMap, navigation service, tab host
+      Services/                interfaces and implementations used by view models (settings, dialogs, shell actions, clock)
+      Platform/                Win32 and COM interop (taskbar, jump list, toasts, launch at sign-in, native window)
+      Features/<Feature>/      View (page + XAML) and ViewModel for Overview, Checks, Processes, Clean, Files, Apps,
+                               Startup, Maintenance, Permissions, Diagnostics, Settings, About
+      Controls/                reusable controls (EmptyState, SettingsRow)
+      Styles/                  merged resource dictionaries (spacing, cards, text)
+      Strings/en-US/           Resources.resw (x:Uid in XAML, Strings.Get in code)
+    src/WinDoctor.Core         one folder per feature: Apps, Audit, Boot, Checks, Cleaning, Crashes, Diagnostics, Downloads,
+                               Duplicates, Hardware, Leftovers, Maintenance, Network, Platform, Privacy, Processes, Reports,
+                               Restore, Search, Settings, Startup, Updates
+    tests/WinDoctor.Core.Tests one file per feature, named <Feature>Tests.cs
+
+## Rules
+
+- Safety: every removal goes through DeletionGuard; nothing is deleted without showing it and asking.
+- View models use CommunityToolkit.Mvvm ([ObservableProperty], [RelayCommand]); they hold no UI types (no Visibility, brushes, controls).
+- Pages bind with x:Bind and an explicit Mode (OneTime for immutable data, OneWay/TwoWay for changing data).
+- Pages never reach into MainWindow; they use INavigationService. Dialogs go through IDialogService.
+- User-facing text lives in Resources.resw (x:Uid) or Strings.Get in code. Core returns data, not translated sentences, where it can.
+- Shared build settings live in Directory.Build.props; package versions in Directory.Packages.props; style rules in .editorconfig.
+- Core builds with warnings as errors.
+
+## Audit notes (before this restructure)
+
+- 144 warnings: 92 WUI2011 (x:Bind without a Mode), 52 WUI3001 (field-style [ObservableProperty]). Core: 0.
+- Largest files: ReviewModel (479 lines), MainWindow.xaml.cs (413), InsightModel (317), ProcessesModel (284), SystemModel (264).
+- MainWindow.xaml.cs mixes shell, scheduling, window bounds, search, updates and navigation.
+- Pages call App.MainWindow and App.Settings directly (static access).
+- Formatting helpers (FormatAgo, uptime, GB) live in view models.
+
+## What the restructure changed
+
+- Layout: `Shell/`, `Navigation/`, `Services/`, `Platform/` (with `Tray/`), `Features/<Feature>/{View,ViewModel}`, `Controls/`, `Styles/`, `Resources/`.
+  Namespaces mirror the folders (`WinDoctor.App.Features.Overview` covers both View and ViewModel); App namespaces are imported globally in `GlobalUsings.cs`.
+- Composition: `App.xaml.cs` is the only composition root (Microsoft.Extensions.DependencyInjection). Pages get their view model with `App.GetService<T>()`;
+  everything else receives its dependencies through constructors. Services: settings, navigation, dialogs, theme, notifications, updates,
+  taskbar, timers, shell actions, `TimeProvider`.
+- `MainWindow` only wires controls. Navigation (sections, back history), window bounds, scan scheduling, shortcuts, the search catalog and
+  activation handling each have their own class.
+- `ReviewModel` is the shared "scan, tick, confirm, remove" model; each kind of list is a `ReviewSource` (`Features/Review/ViewModel/Sources`).
+- View models hold no UI types: results use `NoticeLevel` (Core), timers use `ITimerFactory`, XAML turns data into visuals with `Converters`.
+- Logic that is testable moved to Core: relative time and memory formatting, process search and sort, audit reconcile, boot startup matching,
+  app search, report saving, setting choices.
+- Build: `Directory.Build.props` (language version, nullable, analyzers), `Directory.Packages.props` (all package versions),
+  `.editorconfig`; Core builds with warnings as errors. `LangVersion=preview` is required by CommunityToolkit.Mvvm partial properties.
+- Deliberately not done: one `Resources.resw` is kept (splitting would need a named ResourceLoader per file); `InsightModel` (317 lines) is
+  still one class with a per-kind `LoadAsync`; file-system abstractions for Core were not added because its scanners already take their roots
+  and clock as parameters and are tested against real temp folders.

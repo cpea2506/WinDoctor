@@ -61,6 +61,12 @@ public static class BootAnalyzer
             .Take(take)
             .ToList();
 
+    /// <summary>True when the slow app corresponds to a startup item the user can switch off (a per-user, currently enabled one).</summary>
+    public static bool IsSwitchableInStartup(BootAppImpact app, IEnumerable<WinDoctor.Core.Startup.StartupItem> startup) =>
+        startup.Any(s => s.CanToggle && s.Enabled
+            && ((app.Path.Length > 0 && s.Command.Contains(System.IO.Path.GetFileName(app.Path), StringComparison.OrdinalIgnoreCase))
+                || s.Name.Equals(app.Name, StringComparison.OrdinalIgnoreCase)));
+
     public static string Seconds(long ms) => ms < 1000 ? $"{ms} ms" : $"{ms / 1000.0:0.#} s";
 
     private static long Num(Dictionary<string, string> d, string key) => d.TryGetValue(key, out var v) && long.TryParse(v, out var n) ? n : 0;

@@ -1,0 +1,21 @@
+<Page
+    x:Class="WinDoctor.App.Features.About.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Margin="{StaticResource PageMargin}" Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
+        <TextBlock x:Uid="Title_about" Style="{StaticResource TitleTextBlockStyle}" />
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="WinDoctor" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="L_AboutPage_1" TextWrapping="Wrap" />
+                <TextBlock x:Uid="L_AboutPage_2" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind Vm.VersionText, Mode=OneTime}" IsTextSelectionEnabled="True" />
+                <TextBlock x:Uid="L_AboutPage_3" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind Vm.OsText, Mode=OneTime}" IsTextSelectionEnabled="True" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Page>

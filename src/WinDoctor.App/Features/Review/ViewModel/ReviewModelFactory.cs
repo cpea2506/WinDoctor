@@ -1,0 +1,20 @@
+namespace WinDoctor.App.Features.Review;
+
+/// <summary>Creates the right source for a kind of review list. The kinds are the pages and tabs that share the review page.</summary>
+public sealed class ReviewModelFactory(IDialogService dialogs, ITaskbarService taskbar)
+{
+    public ReviewModel Create(ReviewKind kind) => new(CreateSource(kind), dialogs, taskbar);
+
+    public static ReviewSource CreateSource(ReviewKind kind) => kind switch
+    {
+        ReviewKind.Clean => new TargetCleanSource(TargetFlavor.Clean),
+        ReviewKind.Developer => new TargetCleanSource(TargetFlavor.Developer),
+        ReviewKind.Browsers => new TargetCleanSource(TargetFlavor.Browsers),
+        ReviewKind.Downloads => new DownloadsSource(),
+        ReviewKind.Leftovers => new LeftoversSource(),
+        ReviewKind.Duplicates => new DuplicatesSource(),
+        ReviewKind.Updates => new UpdatesSource(),
+        ReviewKind.Audit => new AuditSource(),
+        _ => new LargeOldSource(),
+    };
+}

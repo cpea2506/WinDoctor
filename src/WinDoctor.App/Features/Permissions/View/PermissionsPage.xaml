@@ -1,0 +1,58 @@
+<Page
+    x:Class="WinDoctor.App.Features.Permissions.PermissionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:WinDoctor.App.Features.Permissions"
+    xmlns:conv="using:WinDoctor.App.Services"
+    xmlns:controls="using:WinDoctor.App.Controls">
+
+    <Grid Margin="{StaticResource PageMargin}" RowSpacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Uid="L_PermissionsPage_1" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Uid="L_PermissionsPage_2" Style="{StaticResource PageDescriptionStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <HyperlinkButton x:Uid="L_PermissionsPage_3" NavigateUri="ms-settings:privacy-webcam" />
+                <HyperlinkButton x:Uid="L_PermissionsPage_4" NavigateUri="ms-settings:privacy-microphone" />
+                <HyperlinkButton x:Uid="L_PermissionsPage_5" NavigateUri="ms-settings:privacy-location" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="1" Text="{x:Bind Vm.Status, Mode=OneWay}" AutomationProperties.AutomationId="PermissionsStatus"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+        <ListView x:Uid="L_PermissionsPage_6" Grid.Row="2" ItemsSource="{x:Bind Vm.Rows, Mode=OneTime}" SelectionMode="None" AutomationProperties.AutomationId="PermissionsList">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PermissionRow">
+                    <Grid ColumnSpacing="12" Padding="0,8,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Bind Capability, Mode=OneTime}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind App, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind LastUsed, Mode=OneTime}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <controls:EmptyState x:Uid="L_PermissionsPage_7" Grid.Row="2" Visibility="{x:Bind conv:Converters.Visible(Vm.IsEmpty), Mode=OneWay}" Glyph="&#xE72E;" ActionClick="OpenPrivacy_Click" />
+    </Grid>
+</Page>

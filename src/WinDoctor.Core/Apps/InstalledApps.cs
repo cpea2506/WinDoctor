@@ -7,6 +7,15 @@ public sealed record InstalledApp(string Name, string Publisher, string Version,
 /// <summary>Desktop apps from the Windows uninstall list, with size, so the biggest and forgotten ones are easy to spot.</summary>
 public static class InstalledApps
 {
+    /// <summary>Apps whose name or publisher contains the search text (any case). An empty search keeps everything.</summary>
+    public static IReadOnlyList<InstalledApp> Filter(IEnumerable<InstalledApp> apps, string query)
+    {
+        string q = query.Trim();
+        return apps.Where(a => q.Length == 0
+            || a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || a.Publisher.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
     public static IReadOnlyList<InstalledApp> Scan()
     {
         var list = new List<InstalledApp>();

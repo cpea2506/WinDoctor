@@ -19,7 +19,7 @@ It shows what it will touch, asks before anything irreversible, and sends undoab
     dotnet test tests/WinDoctor.Core.Tests
     src\WinDoctor.App\bin\x64\Debug\net10.0-windows10.0.19041.0\WinDoctor.App.exe
 
-Needs the .NET 10 SDK on Windows 10 1809 or newer.
+Needs the .NET 10 SDK on Windows 10 1809 or newer. See `docs/ARCHITECTURE.md` for the layout and the rules the code follows.
 
 ## Release
 Add a section for the version to `CHANGELOG.md`, then push a tag:

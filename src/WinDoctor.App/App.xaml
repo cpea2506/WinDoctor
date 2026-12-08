@@ -6,48 +6,11 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- Order matters: Text uses a constant from Layout. -->
+                <ResourceDictionary Source="Styles/Layout.xaml" />
+                <ResourceDictionary Source="Styles/Text.xaml" />
+                <ResourceDictionary Source="Styles/Cards.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <!-- Navigation icons use the default neutral foreground; the accent colour is reserved for state.
-                 Both are system brushes, so Light, Dark and High Contrast need no custom dictionary. -->
-
-            <!-- Fluent spacing: 4 px grid. Pages use a 36 px margin on wide windows, 16 px blocks, 8 px inside a block. -->
-            <Thickness x:Key="PageMargin">36,24,36,24</Thickness>
-            <x:Double x:Key="PageDescriptionMaxWidth">640</x:Double>
-            <x:Double x:Key="PageMaxWidth">1000</x:Double>
-
-            <Style x:Key="PageDescriptionStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
-                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="MaxWidth" Value="{StaticResource PageDescriptionMaxWidth}" />
-                <Setter Property="HorizontalAlignment" Value="Left" />
-            </Style>
-            <Style x:Key="CardBorderStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-                <Setter Property="Padding" Value="16" />
-            </Style>
-            <!-- The hero uses the accent-tinted layer so it reads as the primary surface on the page. -->
-            <Style x:Key="HeroBorderStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
-                <Setter Property="Background" Value="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}" />
-                <Setter Property="Padding" Value="24" />
-            </Style>
-            <Style x:Key="SectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-                <Setter Property="Margin" Value="0,8,0,0" />
-            </Style>
-            <!-- Rounded tile that holds a glyph; neutral by default so only state colours stand out. -->
-            <Style x:Key="IconTileStyle" TargetType="Border">
-                <Setter Property="Width" Value="40" />
-                <Setter Property="Height" Value="40" />
-                <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-            </Style>
-            <Style x:Key="SecondaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
-                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Setter Property="TextWrapping" Value="Wrap" />
-            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

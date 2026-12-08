@@ -1,0 +1,180 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WinDoctor.Core.Cleaning;
+using WinDoctor.Core.Models;
+
+namespace WinDoctor.App.Features.Review;
+
+/// <summary>
+/// The shared "scan, tick, confirm, remove" list used by Clean, Files, App updates and Tasks and services.
+/// This class owns selection, busy state, confirmation and results; the <see cref="ReviewSource"/> owns what is specific to the data.
+/// </summary>
+public sealed partial class ReviewModel : ObservableObject
+{
+    private readonly ReviewSource _source;
+    private readonly IDialogService _dialogs;
+    private readonly ITaskbarService _taskbar;
+    private CancellationTokenSource? _cts;
+
+    public ReviewModel(ReviewSource source, IDialogService dialogs, ITaskbarService taskbar)
+    {
+        _source = source;
+        _dialogs = dialogs;
+        _taskbar = taskbar;
+        Status = Strings.Get("S_c7009ae7dd", "Press Scan to look.");
+        ResultMessage = "";
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IsScanning)) _taskbar.SetBusy(IsScanning);
+            if (e.PropertyName is nameof(IsBusy) or nameof(HasSelection)) NotifyCommands();
+        };
+        Rows.CollectionChanged += (_, e) =>
+        {
+            if (e.NewItems != null) foreach (ReviewRow r in e.NewItems) r.PropertyChanged += OnRowChanged;
+        };
+    }
+
+    public string Title => _source.Title;
+    public string Description => _source.Description;
+    public string ActionText => _source.ActionText;
+    public string SecondaryText => _source.SecondaryText;
+    public bool HasSecondary => SecondaryText.Length > 0;
+    public string EmptyTitle => _source.EmptyTitle;
+    public string EmptyMessage => _source.EmptyMessage;
+    public bool AcceptsDrops => _source.AcceptsDrops;
+    public string DropHint => AcceptsDrops ? Strings.Get("Drop_hint", "Tip: drag a folder onto this page to include it in the scan.") : "";
+    public BulkCollection<ReviewRow> Rows { get; } = [];
+
+    [ObservableProperty] public partial bool IsBusy { get; set; }
+    [ObservableProperty] public partial bool HasScanned { get; set; }
+    [ObservableProperty] public partial bool IsEmpty { get; set; }
+    [ObservableProperty] public partial bool ShowLoading { get; set; }
+    [ObservableProperty] public partial bool IsScanning { get; set; }
+    [ObservableProperty] public partial string Status { get; set; }
+    [ObservableProperty] public partial string SelectionText { get; set; } = "";
+    [ObservableProperty] public partial bool HasSelection { get; set; }
+    [ObservableProperty] public partial string ResultMessage { get; set; }
+    [ObservableProperty] public partial NoticeLevel ResultSeverity { get; set; } = NoticeLevel.Success;
+    [ObservableProperty] public partial bool HasResult { get; set; }
+
+    public long SelectedBytes => Rows.Where(r => r.IsSelected).Sum(r => r.Bytes);
+    public int SelectedCount => Rows.Count(r => r.IsSelected);
+
+    private void OnRowChanged(object? s, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ReviewRow.IsSelected)) UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        HasSelection = SelectedCount > 0;
+        SelectionText = !HasSelection ? Strings.Get("S_3d95f46c04", "Nothing selected")
+            : !_source.ShowsSize ? Strings.F("S_e5084bffcc", "{0} selected", SelectedCount)
+            : Strings.F("S_d153226c18", "{0} selected · {1}", SelectedCount, FileSize.Format(SelectedBytes));
+    }
+
+    private void NotifyCommands()
+    {
+        ScanCommand.NotifyCanExecuteChanged();
+        RemoveCommand.NotifyCanExecuteChanged();
+        SecondaryCommand.NotifyCanExecuteChanged();
+    }
+
+    // ---- scanning ----
+
+    [RelayCommand(CanExecute = nameof(CanScan))]
+    public async Task ScanAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true; HasResult = false; Status = Strings.Get("S_36c4a06fc2", "Scanning…");
+        ShowLoading = Rows.Count == 0; IsEmpty = false; IsScanning = true;
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        try
+        {
+            var progress = new Progress<string>(s => { if (IsBusy) Status = s; });
+            var scan = await _source.ScanAsync(progress, ct);
+            Rows.ReplaceAll(scan.Rows);
+            foreach (var r in scan.Rows) r.PropertyChanged += OnRowChanged; // a Reset carries no NewItems, so subscribe here
+            HasScanned = true;
+            IsEmpty = scan.Rows.Count == 0 && scan.Problem == null;
+            Status = scan.Problem ?? _source.Summarize(scan);
+            UpdateSelection();
+        }
+        catch (OperationCanceledException) { Status = Strings.Get("S_0e33a6eb0e", "Scan cancelled."); }
+        catch (Exception ex) { Status = Strings.F("S_d55f05f713", "Scan failed: {0}", ex.Message); }
+        finally { IsBusy = false; ShowLoading = false; IsScanning = false; }
+    }
+
+    private bool CanScan() => !IsBusy;
+
+    [RelayCommand]
+    public void StopScan() => _cts?.Cancel();
+
+    public void CancelScan() => _cts?.Cancel();
+
+    /// <summary>Adds a dropped folder (reading only) and scans again. Removal still goes through the same guards.</summary>
+    public async Task AddRootAsync(string folder)
+    {
+        if (!AcceptsDrops || IsBusy || !_source.AddRoot(folder)) return;
+        await ScanAsync();
+    }
+
+    // ---- acting on the ticked rows ----
+
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task RemoveAsync()
+    {
+        string title = Strings.F("Dialog_question", "{0}?", ActionText);
+        if (!await _dialogs.ConfirmAsync(title, _source.ConfirmBody(SelectedCount, SelectedBytes), ActionText)) return;
+        await RunAsync((rows, progress) => _source.RemoveAsync(rows, progress));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task SecondaryAsync()
+    {
+        string title = Strings.F("Dialog_question", "{0}?", SecondaryText);
+        string body = Strings.F("S_bd04d9b96f", "{0} item(s) that WinDoctor disabled will be set back to how they were. Windows asks for administrator approval.", SelectedCount);
+        if (!await _dialogs.ConfirmAsync(title, body, SecondaryText)) return;
+        await RunAsync((rows, progress) => _source.SecondaryAsync(rows, progress));
+    }
+
+    private bool CanAct() => HasSelection && !IsBusy;
+
+    public void SelectAll(bool on)
+    {
+        foreach (var r in Rows.Where(r => r.IsEnabled)) r.IsSelected = on;
+    }
+
+    private async Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, Task<ReviewResult>> action)
+    {
+        if (IsBusy || !HasSelection) return;
+        IsBusy = true; HasResult = false;
+        ReviewResult result;
+        try
+        {
+            var progress = new Progress<string>(s => Status = s);
+            result = await action(Rows.Where(r => r.IsSelected).ToList(), progress);
+        }
+        catch (Exception ex) { result = new ReviewResult(Strings.F("S_e2ace6b4d0", "Could not finish: {0}", ex.Message), NoticeLevel.Error); }
+        finally { IsBusy = false; }
+
+        ShowResult(result);
+        if (result.Rescan)
+        {
+            // Look again so the list reflects what changed, but keep the message the user is reading.
+            string msg = ResultMessage; var sev = ResultSeverity;
+            await ScanAsync();
+            ResultMessage = msg; ResultSeverity = sev; HasResult = true;
+        }
+    }
+
+    private void ShowResult(ReviewResult r)
+    {
+        ResultMessage = r.Message;
+        ResultSeverity = r.Level;
+        HasResult = true;
+    }
+}

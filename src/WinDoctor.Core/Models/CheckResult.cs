@@ -17,9 +17,4 @@ public sealed record CheckResult(
     string Detail = "",
     string? Remedy = null)
 {
-    /// <summary>Raw output is capped so a noisy tool cannot bloat the UI.</summary>
-    public const int MaxDetailLength = 4000;
-
-    public static string Cap(string text) =>
-        text.Length <= MaxDetailLength ? text : text[..MaxDetailLength] + "…";
 }
