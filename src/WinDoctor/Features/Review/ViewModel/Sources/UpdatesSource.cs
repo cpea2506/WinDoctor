@@ -6,25 +6,25 @@ namespace WinDoctor.Features.Review;
 /// <summary>
 /// Apps with a newer version in winget. Ticked ones are updated one at a time; nothing runs until the user confirms.
 /// </summary>
-public sealed class UpdatesSource : ReviewSource
+public sealed class UpdatesSource : IReviewSource
 {
     private string? _problem;
 
-    public override string Title => Strings.Get("S_16213f85d7", "App updates");
-    public override string Description => Strings.Get("S_171a9ce999", "Apps with a newer version in the Windows Package Manager (winget). Tick the ones to update. Some installers ask for administrator approval or close the app first.");
-    public override string ActionText => Strings.Get("S_45f73b8dc9", "Update selected");
-    public override string EmptyTitle => Strings.Get("S_f518031748", "Everything is up to date");
-    public override string EmptyMessage => Strings.Get("S_a6d4852fa6", "winget did not find newer versions of your installed apps.");
-    public override bool ShowsSize => false;
+    public string Title => Strings.Get("S_16213f85d7", "App updates");
+    public string Description => Strings.Get("S_171a9ce999", "Apps with a newer version in the Windows Package Manager (winget). Tick the ones to update. Some installers ask for administrator approval or close the app first.");
+    public string ActionText => Strings.Get("S_45f73b8dc9", "Update selected");
+    public string EmptyTitle => Strings.Get("S_f518031748", "Everything is up to date");
+    public string EmptyMessage => Strings.Get("S_a6d4852fa6", "winget did not find newer versions of your installed apps.");
+    public bool ShowsSize => false;
 
-    public override async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
+    public async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
     {
         var r = await WingetUpgrades.ListAsync(ct);
-        _problem = r.Status == WingetStatus.Ok ? null : r.Message;
+        _problem = r.IsSuccess ? null : r.Message;
         var rows = r.Packages.Select(p => new ReviewRow
         {
             Title = p.Name,
-            Detail = p.NeedsExplicitTarget ? Strings.F("S_68365ba237", "{0} · winget lists this one separately (pinned or version not detected); it can still be updated by name", p.Id) : p.Id,
+            Detail = p.NeedsExplicitTarget ? Strings.F("S_68365ba237", "{0} · winget lists this one separately (pinned or version not detected); it can still be updated by name", p.Id.Value) : p.Id.Value,
             Bytes = 0,
             ValueText = p.Available.Length > 0 ? $"{p.Version} → {p.Available}" : p.Version,
             Payload = p,
@@ -33,15 +33,15 @@ public sealed class UpdatesSource : ReviewSource
         return new ReviewScan(rows, _problem);
     }
 
-    public override string Summarize(ReviewScan scan) =>
+    public string Summarize(ReviewScan scan) =>
         scan.Problem ?? (scan.Rows.Count == 0
             ? Strings.Get("S_ba3d48080c", "Nothing to review. All clear.")
             : Strings.F("S_c56acb936f", "{0} update(s) available.", scan.Rows.Count));
 
-    public override string ConfirmBody(int count, long bytes) =>
+    public string ConfirmBody(int count, long bytes) =>
         Strings.F("S_4ba8ef51d4", "{0} app(s) will be updated through winget. Installers may ask for administrator approval or close the app.", count);
 
-    public override async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress)
+    public async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct)
     {
         int ok = 0, failed = 0, n = 0;
         var failedNames = new List<string>();
@@ -50,7 +50,7 @@ public sealed class UpdatesSource : ReviewSource
         {
             var pkg = (WingetPackage)row.Payload!;
             progress.Report(Strings.F("S_2a66d65d1c", "Updating {0} ({1} of {2})…", pkg.Name, ++n, chosen.Count));
-            var code = await WingetUpgrades.UpgradeAsync(pkg.Id);
+            var code = await WingetUpgrades.UpgradeAsync(pkg.Id, ct);
 
             if (code == 0)
             {

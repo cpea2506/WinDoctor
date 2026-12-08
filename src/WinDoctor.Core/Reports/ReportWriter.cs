@@ -38,7 +38,7 @@ public static class ReportWriter
     /// <summary>
     /// Optional headline numbers placed at the top of the HTML report.
     /// </summary>
-    public sealed record Headline(int Score, string Title, string Verdict, long FreedBytes);
+    public sealed record Headline(Percent Score, string Title, string Verdict, long FreedBytes);
 
     public static string ToHtml(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os) =>
         ToHtml(results, generated, machine, os, null);
@@ -59,7 +59,7 @@ public static class ReportWriter
         sb.AppendLine("<h1>WinDoctor report</h1>");
         sb.AppendLine($"<p class=\"mut\">{E(machine)} &middot; {E(os)} &middot; {E(generated.ToString("f"))}</p>");
 
-        if (headline != null)
+        if (headline is not null)
         {
             sb.AppendLine($"<section class=\"c\"><h2>Health score: {headline.Score} / 100 &middot; {E(headline.Title)}</h2><div>{E(headline.Verdict)}</div>");
 
@@ -77,7 +77,7 @@ public static class ReportWriter
         {
             sb.AppendLine($"<section class=\"c {r.Severity}\"><h2>{E(r.Title)} <span class=\"s\">{E(r.Severity.ToString())}</span></h2><div>{E(r.Summary)}</div>");
 
-            if (r.Remedy != null)
+            if (r.Remedy is not null)
             {
                 sb.AppendLine($"<div class=\"mut\">Fix: {E(r.Remedy)}</div>");
             }

@@ -26,6 +26,8 @@ public static class BootAnalyzer
     /// </summary>
     public static BootReport Parse(string xmlFragments)
     {
+        ArgumentNullException.ThrowIfNull(xmlFragments);
+
         var boots = new List<BootTiming>();
         var apps = new List<BootAppImpact>();
         XElement root;
@@ -41,7 +43,7 @@ public static class BootAnalyzer
         foreach (var ev in root.Descendants().Where(e => e.Name.LocalName == "Event"))
         {
             var sys = ev.Elements().FirstOrDefault(e => e.Name.LocalName == "System");
-            if (sys == null)
+            if (sys is null)
             {
                 continue;
             }
@@ -84,21 +86,29 @@ public static class BootAnalyzer
     /// <summary>
     /// The slowest apps by how much boot time Windows attributes to them, merged across boots (worst measurement per app).
     /// </summary>
-    public static IReadOnlyList<BootAppImpact> TopApps(BootReport report, int take = 10) =>
-        report.Apps.GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+    public static IReadOnlyList<BootAppImpact> TopApps(BootReport report, int take = 10)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        return report.Apps.GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
             .Select(g => g.OrderByDescending(a => a.DegradationMs).First())
             .Where(a => a.DegradationMs > 0)
             .OrderByDescending(a => a.DegradationMs)
             .Take(take)
             .ToList();
+    }
 
     /// <summary>
     /// True when the slow app corresponds to a startup item the user can switch off (a per-user, currently enabled one).
     /// </summary>
-    public static bool IsSwitchableInStartup(BootAppImpact app, IEnumerable<WinDoctor.Core.Startup.StartupItem> startup) =>
-        startup.Any(s => s.CanToggle && s.Enabled
+    public static bool IsSwitchableInStartup(BootAppImpact app, IEnumerable<WinDoctor.Core.Startup.StartupItem> startup)
+    {
+        ArgumentNullException.ThrowIfNull(startup);
+
+        return startup.Any(s => s.CanToggle && s.Enabled
             && ((app.Path.Length > 0 && s.Command.Contains(System.IO.Path.GetFileName(app.Path), StringComparison.OrdinalIgnoreCase))
                 || s.Name.Equals(app.Name, StringComparison.OrdinalIgnoreCase)));
+    }
 
     public static string Seconds(long ms) => ms < 1000 ? $"{ms} ms" : $"{ms / 1000.0:0.#} s";
 

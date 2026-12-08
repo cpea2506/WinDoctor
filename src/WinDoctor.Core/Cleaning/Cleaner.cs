@@ -17,7 +17,7 @@ public static class Cleaner
         var adminPaths = new List<string>();
         var declined = false;
 
-        foreach (var c in selected.Where(c => c.SkipReason == null))
+        foreach (var c in selected.Where(c => c.SkipReason is null))
         {
             foreach (var child in c.Children)
             {
@@ -35,7 +35,7 @@ public static class Cleaner
                 }
                 else
                 {
-                    await Task.Run(() => DeleteTree(child.Path), ct);
+                    await Task.Run(() => DeleteTree(child.Path), ct).ConfigureAwait(false);
                 }
             }
         }
@@ -45,7 +45,7 @@ public static class Cleaner
             var list = string.Join(",", adminPaths.Select(Elevation.Quote));
             var script = $"$ErrorActionPreference='SilentlyContinue'; foreach($p in @({list})){{ Remove-Item -LiteralPath $p -Recurse -Force }}";
 
-            if (await Elevation.RunPowerShellAsync(script, ct) == Elevation.Result.Declined)
+            if (await Elevation.RunPowerShellAsync(script, ct).ConfigureAwait(false) == Elevation.Result.Declined)
             {
                 declined = true;
                 notes.Add("Administrator approval was declined, so system cleanups were skipped.");
@@ -81,20 +81,26 @@ public static class Cleaner
     /// <summary>
     /// Sends files or folders to the Recycle Bin (undoable). Guarded to the user profile.
     /// </summary>
-    public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, string userProfile) =>
-        RecycleAsync(items, p => DeletionGuard.RejectUserFile(p, userProfile));
+    public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, string userProfile, CancellationToken ct = default) =>
+        RecycleAsync(items, p => DeletionGuard.RejectUserFile(p, userProfile), ct);
 
     /// <summary>
     /// Recycles items that the supplied guard accepts (it returns a rejection reason or null).
     /// </summary>
-    public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, Func<string, string?> guard) =>
-        Task.Run(() =>
+    public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, Func<string, string?> guard, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(guard);
+
+        return Task.Run(() =>
         {
             var notes = new List<string>();
             long freed = 0; int removed = 0, failed = 0;
 
             foreach (var (path, bytes) in items)
             {
+                ct.ThrowIfCancellationRequested();
+
                 if (guard(path) is { } why)
                 {
                     failed++; notes.Add($"{Path.GetFileName(path)}: {why}");
@@ -121,7 +127,8 @@ public static class Cleaner
             }
 
             return new CleanOutcome(freed, removed, failed, false, notes);
-        });
+        }, ct);
+    }
 
     internal static void DeleteTree(string path)
     {

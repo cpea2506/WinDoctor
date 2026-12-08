@@ -62,7 +62,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Show();
         Activate();
 
-        if (key != null)
+        if (key is not null)
         {
             _nav.Go(key);
         }

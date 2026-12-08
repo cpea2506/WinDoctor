@@ -93,12 +93,12 @@ public class ProcessTests
         // PID 4 is "System"; its modules cannot be read, but Describe must still answer.
         var d = ProcessInspector.Describe(4);
 
-        if (d == null)
+        if (d is null)
         {
             return; // not present on this machine
         }
 
         Assert.Equal(4, d.Id);
-        Assert.True(d.Files.Count > 0 || d.FilesError != null); // either readable, or it says why not
+        Assert.True(d.Files.Count > 0 || d.FilesError is not null); // either readable, or it says why not
     }
 }

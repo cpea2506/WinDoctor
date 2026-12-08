@@ -113,8 +113,8 @@ public sealed partial class ProcessesModel : ObservableObject
     [ObservableProperty]
     public partial string ConnectionsHeader { get; set; } = Strings.Get("S_9be4660419", "Network connections");
 
-    public bool HasSelection => Selected != null;
-    public bool HasNoSelection => Selected == null;
+    public bool HasSelection => Selected is not null;
+    public bool HasNoSelection => Selected is null;
 
     // ---- lifecycle ----
 
@@ -124,7 +124,7 @@ public sealed partial class ProcessesModel : ObservableObject
         await Task.Delay(1000);
         // Second sample gives real CPU % and a correct "Sort: CPU" order. Skipped if you already searched or picked
         // a process, so the list never reshuffles under your cursor.
-        if (Selected == null && Filter.Length == 0)
+        if (Selected is null && Filter.Length == 0)
         {
             await RefreshAsync();
         }
@@ -172,7 +172,7 @@ public sealed partial class ProcessesModel : ObservableObject
         ConnectionsHeader = Strings.Get("S_9be4660419", "Network connections");
         DetailTitle = value?.ToString() ?? "";
 
-        if (value != null)
+        if (value is not null)
         {
             _ = LoadDetailAsync(value.Id);
         }
@@ -346,7 +346,7 @@ public sealed partial class ProcessesModel : ObservableObject
                 return; // selection moved on while we were reading
             }
 
-            if (d == null)
+            if (d is null)
             {
                 Facts.Clear();
                 Files.Clear();

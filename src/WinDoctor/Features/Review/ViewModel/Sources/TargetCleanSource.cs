@@ -7,41 +7,39 @@ public enum TargetFlavor { Clean, Developer, Browsers }
 /// <summary>
 /// Cache locations that apps rebuild (temp files, developer caches, browser caches). Removal deletes permanently, one guarded entry at a time.
 /// </summary>
-public sealed class TargetCleanSource(TargetFlavor flavor) : ReviewSource
+public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
 {
-    public override bool IsPermanent => true;
-
-    public override string Title => flavor switch
+    public string Title => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_eb5c1e6a20", "Developer data"),
         TargetFlavor.Browsers => Strings.Get("S_029b916890", "Browser cache"),
         _ => Strings.Get("S_fa893d87e1", "Clean"),
     };
 
-    public override string Description => flavor switch
+    public string Description => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_05c6be1f56", "Package and build caches (NuGet, npm, pip, Gradle, Cargo, VS Code). Tools download them again when needed, so the next build is slower. Deleted permanently."),
         TargetFlavor.Browsers => Strings.Get("S_fb353a78c4", "Cached web content for Edge, Chrome, Brave and Firefox. Cookies, history, passwords and extensions are not touched. The browser must be closed. Deleted permanently; browsers rebuild it."),
         _ => Strings.Get("S_26410f9182", "Temporary files and caches that Windows and your apps rebuild when needed. These are deleted permanently."),
     };
 
-    public override string ActionText => Strings.Get("S_43d8dd528e", "Clean selected");
+    public string ActionText => Strings.Get("S_43d8dd528e", "Clean selected");
 
-    public override string EmptyTitle => flavor switch
+    public string EmptyTitle => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_22496df956", "No developer caches found"),
         TargetFlavor.Browsers => Strings.Get("S_806992662d", "No browser caches found"),
         _ => Strings.Get("S_9012295c16", "Nothing to clean"),
     };
 
-    public override string EmptyMessage => flavor switch
+    public string EmptyMessage => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_85d79165b3", "None of the supported tools has a cache here, or they are already empty."),
         TargetFlavor.Browsers => Strings.Get("S_aed3c5d02c", "No supported browser profile was found, or the caches are already empty."),
         _ => Strings.Get("S_461b8cd5d0", "Temporary files and caches are already small. Scan again later."),
     };
 
-    public override Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
+    public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var profiles = flavor == TargetFlavor.Browsers
             ? BrowserCaches.FindProfiles(
@@ -60,7 +58,7 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : ReviewSource
             ct.ThrowIfCancellationRequested();
             progress.Report(Strings.F("S_944f377a2a", "Checking {0}…", t.Title));
             var c = CleanRules.Scan(t);
-            var usable = c.SkipReason == null;
+            var usable = c.SkipReason is null;
             var detail = flavor == TargetFlavor.Browsers
                 ? (usable ? t.Description : $"{t.Description} {c.SkipReason}") + ExtensionText(profiles, t)
                 : usable
@@ -83,6 +81,12 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : ReviewSource
             : "";
     }
 
-    public override async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) =>
-        Removal.Describe(Title, await Cleaner.CleanAsync(chosen.Select(r => (CleanCandidate)r.Payload!)), permanent: true);
+    public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
+
+    public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: true);
+
+    public bool ShowsSize => true;
+
+    public async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) =>
+        Removal.Describe(Title, await Cleaner.CleanAsync(chosen.Select(r => (CleanCandidate)r.Payload!), ct), permanent: true);
 }

@@ -53,6 +53,6 @@ public sealed class PendingRebootCheck : IDoctorCheck
     private static bool KeyExists(string path)
     {
         using var k = Registry.LocalMachine.OpenSubKey(path);
-        return k != null;
+        return k is not null;
     }
 }

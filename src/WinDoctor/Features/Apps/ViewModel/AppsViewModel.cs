@@ -63,7 +63,7 @@ public sealed partial class AppsViewModel(IDialogService dialogs, IShellActions 
     [RelayCommand]
     private async Task UninstallAsync(AppRow? row)
     {
-        if (row == null)
+        if (row is null)
         {
             return;
         }

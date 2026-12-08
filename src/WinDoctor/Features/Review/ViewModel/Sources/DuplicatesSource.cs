@@ -7,19 +7,18 @@ namespace WinDoctor.Features.Review;
 /// <summary>
 /// Identical files. The oldest copy of each set is kept and not listed; whatever is ticked, one copy always stays.
 /// </summary>
-public sealed class DuplicatesSource : ReviewSource
+public sealed class DuplicatesSource : IReviewSource, IDropTargetSource
 {
     private readonly List<string> _extraRoots = [];
     private IReadOnlyList<DuplicateSet> _sets = [];
 
-    public override string Title => Strings.Get("S_889a9cca7b", "Duplicates");
-    public override string Description => Strings.F("S_bb47592474", "Identical files in your personal folders (at least {0} KB). The oldest copy of each is kept and not listed. Program and package folders (node_modules, .git, PowerShell modules, build output) are skipped. Ticked copies go to the Recycle Bin, so you can restore them.", DuplicateFinder.DefaultMinBytes / 1024);
-    public override string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
-    public override string EmptyTitle => Strings.Get("S_9ca6c2899f", "No duplicates found");
-    public override string EmptyMessage => Strings.Get("S_4b9794fc01", "No two files in your personal folders have identical content.");
-    public override bool AcceptsDrops => true;
-
-    public override bool AddRoot(string folder)
+    public string Title => Strings.Get("S_889a9cca7b", "Duplicates");
+    public string Description => Strings.F("S_bb47592474", "Identical files in your personal folders (at least {0} KB). The oldest copy of each is kept and not listed. Program and package folders (node_modules, .git, PowerShell modules, build output) are skipped. Ticked copies go to the Recycle Bin, so you can restore them.", DuplicateFinder.DefaultMinBytes / 1024);
+    public string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
+    public string EmptyTitle => Strings.Get("S_9ca6c2899f", "No duplicates found");
+    public string EmptyMessage => Strings.Get("S_4b9794fc01", "No two files in your personal folders have identical content.");
+    
+    public bool AddRoot(string folder)
     {
         if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase))
         {
@@ -31,7 +30,7 @@ public sealed class DuplicatesSource : ReviewSource
         return true;
     }
 
-    public override Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
+    public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var scan = DuplicateFinder.Find(KnownFolders.PersonalFolders().Concat(_extraRoots), DuplicateFinder.DefaultMinBytes, progress, ct);
         _sets = scan.Sets;
@@ -47,12 +46,18 @@ public sealed class DuplicatesSource : ReviewSource
         return new ReviewScan(rows);
     }, ct);
 
-    public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress)
+    public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
+
+    public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: false);
+
+    public bool ShowsSize => true;
+
+    public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct)
     {
         // Whatever the user ticked, one copy of every set stays.
         var (allowed, notes) = DuplicateFinder.EnforceKeeper(_sets, chosen.Select(r => r.Path!));
         var allowedSet = new HashSet<string>(allowed, StringComparer.OrdinalIgnoreCase);
 
-        return Removal.RecycleAsync(Title, chosen.Where(r => allowedSet.Contains(r.Path!)), Removal.UserFileGuard, notes);
+        return Removal.RecycleAsync(Title, chosen.Where(r => allowedSet.Contains(r.Path!)), Removal.UserFileGuard, ct, notes);
     }
 }

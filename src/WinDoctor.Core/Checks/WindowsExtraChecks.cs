@@ -159,7 +159,7 @@ public sealed class NetworkConfigCheck : IDoctorCheck
     public CheckResult Evaluate(string? proxyServer, IReadOnlyList<string> redirects)
     {
         var problems = new List<string>();
-        if (proxyServer != null)
+        if (proxyServer is not null)
         {
             problems.Add($"A proxy is set ({proxyServer})");
         }

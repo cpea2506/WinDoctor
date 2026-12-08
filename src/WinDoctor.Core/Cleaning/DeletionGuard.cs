@@ -97,7 +97,7 @@ public static class DeletionGuard
         }
 
         var parent = Path.GetDirectoryName(full);
-        var direct = parent != null && roots.Any(r =>
+        var direct = parent is not null && roots.Any(r =>
             string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)), parent, Cmp));
 
         if (!direct)

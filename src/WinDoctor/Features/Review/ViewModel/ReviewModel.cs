@@ -8,16 +8,16 @@ namespace WinDoctor.Features.Review;
 
 /// <summary>
 /// The shared "scan, tick, confirm, remove" list used by Clean, Files, App updates and Tasks and services.
-/// This class owns selection, busy state, confirmation and results; the <see cref="ReviewSource"/> owns what is specific to the data.
+/// This class owns selection, busy state, confirmation and results; the <see cref="IReviewSource"/> owns what is specific to the data.
 /// </summary>
 public sealed partial class ReviewModel : ObservableObject
 {
-    private readonly ReviewSource _source;
+    private readonly IReviewSource _source;
     private readonly IDialogService _dialogs;
     private readonly ITaskbarService _taskbar;
     private CancellationTokenSource? _cts;
 
-    public ReviewModel(ReviewSource source, IDialogService dialogs, ITaskbarService taskbar)
+    public ReviewModel(IReviewSource source, IDialogService dialogs, ITaskbarService taskbar)
     {
         _source = source;
         _dialogs = dialogs;
@@ -38,7 +38,7 @@ public sealed partial class ReviewModel : ObservableObject
         };
         Rows.CollectionChanged += (_, e) =>
         {
-            if (e.NewItems != null)
+            if (e.NewItems is not null)
             {
                 foreach (ReviewRow r in e.NewItems)
                 {
@@ -51,11 +51,11 @@ public sealed partial class ReviewModel : ObservableObject
     public string Title => _source.Title;
     public string Description => _source.Description;
     public string ActionText => _source.ActionText;
-    public string SecondaryText => _source.SecondaryText;
+    public string SecondaryText => _source is ISecondaryActionSource secondary ? secondary.SecondaryText : "";
     public bool HasSecondary => SecondaryText.Length > 0;
     public string EmptyTitle => _source.EmptyTitle;
     public string EmptyMessage => _source.EmptyMessage;
-    public bool AcceptsDrops => _source.AcceptsDrops;
+    public bool AcceptsDrops => _source is IDropTargetSource;
     public string DropHint => AcceptsDrops ? Strings.Get("Drop_hint", "Tip: drag a folder onto this page to include it in the scan.") : "";
     public BulkCollection<ReviewRow> Rows { get; } = [];
 
@@ -125,7 +125,7 @@ public sealed partial class ReviewModel : ObservableObject
             }
 
             HasScanned = true;
-            IsEmpty = scan.Rows.Count == 0 && scan.Problem == null;
+            IsEmpty = scan.Rows.Count == 0 && scan.Problem is null;
             Status = scan.Problem ?? _source.Summarize(scan);
             UpdateSelection();
         }
@@ -157,7 +157,7 @@ public sealed partial class ReviewModel : ObservableObject
     /// </summary>
     public async Task AddRootAsync(string folder)
     {
-        if (!AcceptsDrops || IsBusy || !_source.AddRoot(folder))
+        if (IsBusy || _source is not IDropTargetSource drop || !drop.AddRoot(folder))
         {
             return;
         }
@@ -177,7 +177,7 @@ public sealed partial class ReviewModel : ObservableObject
             return;
         }
 
-        await RunAsync((rows, progress) => _source.RemoveAsync(rows, progress));
+        await RunAsync((rows, progress, ct) => _source.RemoveAsync(rows, progress, ct));
     }
 
     [RelayCommand(CanExecute = nameof(CanAct))]
@@ -191,7 +191,10 @@ public sealed partial class ReviewModel : ObservableObject
             return;
         }
 
-        await RunAsync((rows, progress) => _source.SecondaryAsync(rows, progress));
+        if (_source is ISecondaryActionSource secondary)
+        {
+            await RunAsync((rows, progress, ct) => secondary.SecondaryAsync(rows, progress, ct));
+        }
     }
 
     private bool CanAct() => HasSelection && !IsBusy;
@@ -204,7 +207,7 @@ public sealed partial class ReviewModel : ObservableObject
         }
     }
 
-    private async Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, Task<ReviewResult>> action)
+    private async Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, CancellationToken, Task<ReviewResult>> action)
     {
         if (IsBusy || !HasSelection)
         {
@@ -217,7 +220,8 @@ public sealed partial class ReviewModel : ObservableObject
         try
         {
             var progress = new Progress<string>(s => Status = s);
-            result = await action(Rows.Where(r => r.IsSelected).ToList(), progress);
+            // An action is not tied to page navigation: deleting must not stop half way because the user looked elsewhere.
+            result = await action(Rows.Where(r => r.IsSelected).ToList(), progress, CancellationToken.None);
         }
         catch (Exception ex)
         {

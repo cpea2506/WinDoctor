@@ -13,16 +13,16 @@ public static class LaunchAtSignIn
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "WinDoctor";
 
-    public static async Task<bool> SetAsync(bool enable)
+    public static async Task<bool> SetAsync(bool enable, CancellationToken ct = default)
     {
         try
         {
             if (AppIdentity.IsPackaged)
             {
-                var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
+                var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId).AsTask(ct);
                 if (enable)
                 {
-                    var state = await task.RequestEnableAsync();
+                    var state = await task.RequestEnableAsync().AsTask(ct);
                     return state is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
                 }
                 task.Disable();
@@ -50,13 +50,13 @@ public static class LaunchAtSignIn
     /// <summary>
     /// The real current state (the user can change it in Windows Settings), not just what we last saved.
     /// </summary>
-    public static async Task<bool> IsEnabledAsync()
+    public static async Task<bool> IsEnabledAsync(CancellationToken ct = default)
     {
         try
         {
             if (AppIdentity.IsPackaged)
             {
-                var s = (await Windows.ApplicationModel.StartupTask.GetAsync(TaskId)).State;
+                var s = (await Windows.ApplicationModel.StartupTask.GetAsync(TaskId).AsTask(ct)).State;
                 return s is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
             }
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);

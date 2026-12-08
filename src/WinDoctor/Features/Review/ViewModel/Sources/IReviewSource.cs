@@ -1,0 +1,113 @@
+using WinDoctor.Core.Models;
+
+namespace WinDoctor.Features.Review;
+
+/// <summary>
+/// What a scan found: the rows, and a problem to show instead of "all clear" when the source could not look (for example winget is missing).
+/// </summary>
+public sealed record ReviewScan(IReadOnlyList<ReviewRow> Rows, string? Problem = null);
+
+/// <summary>
+/// What happened after the user pressed the action button.
+/// </summary>
+public sealed record ReviewResult(string Message, NoticeLevel Level, bool Rescan = true);
+
+/// <summary>
+/// One kind of review list: how it scans, how its ticked rows are removed (or updated, or disabled), and its texts.
+/// The shared <see cref="ReviewModel"/> owns selection, busy state and confirmation; a source owns what is specific to its data.
+/// Optional abilities are separate interfaces (<see cref="IDropTargetSource"/>, <see cref="ISecondaryActionSource"/>), not a base class.
+/// </summary>
+public interface IReviewSource
+{
+    string Title { get; }
+
+    string Description { get; }
+
+    string ActionText { get; }
+
+    string EmptyTitle { get; }
+
+    string EmptyMessage { get; }
+
+    /// <summary>
+    /// Whether the selection line shows a size total (updates have none).
+    /// </summary>
+    bool ShowsSize { get; }
+
+    Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct);
+
+    /// <summary>
+    /// The primary action on the ticked rows. Runs with the model busy; report progress through <paramref name="progress"/>.
+    /// </summary>
+    Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct);
+
+    /// <summary>
+    /// The line under the title after a scan.
+    /// </summary>
+    string Summarize(ReviewScan scan);
+
+    /// <summary>
+    /// What the confirmation dialog says about the ticked rows.
+    /// </summary>
+    string ConfirmBody(int count, long bytes);
+}
+
+/// <summary>
+/// A source whose scan can include a folder the user drops on the page.
+/// </summary>
+public interface IDropTargetSource
+{
+    /// <summary>
+    /// Adds a dropped folder to the scan. Returns false when it cannot be added (missing, or already there).
+    /// </summary>
+    bool AddRoot(string folder);
+}
+
+/// <summary>
+/// A source with a second button next to the primary action (the audit list has Re-enable).
+/// </summary>
+public interface ISecondaryActionSource
+{
+    string SecondaryText { get; }
+
+    Task<ReviewResult> SecondaryAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct);
+}
+
+/// <summary>
+/// Texts shared by several sources, kept as static helpers instead of inherited defaults.
+/// </summary>
+public static class ReviewTexts
+{
+    /// <summary>
+    /// "N can be freed across M items", or the all-clear line when nothing was found.
+    /// </summary>
+    public static string SpaceSummary(ReviewScan scan)
+    {
+        ArgumentNullException.ThrowIfNull(scan);
+
+        var rows = scan.Rows;
+
+        if (rows.Count == 0)
+        {
+            return AllClear();
+        }
+
+        var total = rows.Where(r => r.IsEnabled).Sum(r => r.Bytes);
+
+        return Strings.F("S_cc632a80bd", "{0} can be freed across {1} item(s).", WinDoctor.Core.Cleaning.FileSize.Format(total), rows.Count(r => r.IsEnabled));
+    }
+
+    public static string AllClear() => Strings.Get("S_ba3d48080c", "Nothing to review. All clear.");
+
+    /// <summary>
+    /// The confirmation text for removing files: permanent for caches, Recycle Bin for personal files.
+    /// </summary>
+    public static string RecycleConfirm(int count, long bytes, bool permanent)
+    {
+        var what = permanent
+            ? Strings.Get("S_dbcf575531", "These files are deleted permanently. Apps and Windows rebuild them when needed.")
+            : Strings.Get("S_5e398859e9", "They are moved to the Recycle Bin, so you can restore them.");
+
+        return Strings.F("S_4491fdcf88", "{0} item(s), {1}.\n{2}", count, WinDoctor.Core.Cleaning.FileSize.Format(bytes), what);
+    }
+}

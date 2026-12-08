@@ -65,3 +65,32 @@ Dependency flow is one way: App -> Core. Core must not reference WinUI, Windows 
 - Deliberately not done: one `Resources.resw` is kept (splitting would need a named ResourceLoader per file); `InsightModel` (317 lines) is
   still one class with a per-kind `LoadAsync`; file-system abstractions for Core were not added because its scanners already take their roots
   and clock as parameters and are tested against real temp folders.
+
+## Coding standards
+
+The code follows the aaronontheweb `csharp-coding-standards` skill (SKILL.md and its four reference files), with the repository style
+rules from `.editorconfig` taking priority: `var` everywhere, braces on their own line, multi-line XML summaries, file-scoped namespaces, LF.
+The fetch tool returned summaries of the reference files rather than the full text, so the decisions below follow those summaries.
+
+Taken:
+
+- Value objects as `readonly record struct`, validated once, no implicit conversions: `Percent`, `WingetPackageId`, `RestorePointDescription`.
+- Immutable records for results and settings: `AppSettings` is a record changed through `ISettingsService.Update`; public Core APIs return
+  `IReadOnlyList` and `IReadOnlySet`.
+- Pattern matching: `is null` and `is not null`, property patterns for shell menu handlers, switch expressions for result mapping.
+  `ArgumentNullException.ThrowIfNull` guards the public Core boundaries.
+- Async: every Core async method takes a `CancellationToken` and awaits with `ConfigureAwait(false)`. Winget listing and the Wi-Fi read run
+  under a linked timeout, and winget is killed when its caller cancels.
+- Domain result types with factory methods for expected failures (`WingetListResult`, `RestoreReadResult`, `RestoreCreateResult`,
+  `BootReadResult`, `MaintenanceResult`); exceptions stay for unexpected errors. There is no generic `Result<T>`.
+- Composition over inheritance: `IReviewSource` plus the small capability interfaces `IDropTargetSource` and `ISecondaryActionSource`; shared
+  texts are static helpers in `ReviewTexts`.
+- Performance only where measured: duplicate partial hashing uses `ArrayPool` and static `SHA256.HashData`.
+- No reflection-based mapping libraries; mapping is explicit code.
+
+Rejected, and why:
+
+- `ProcessId` and a `ByteSize` quantity type: dozens of call sites (UI bindings, sorting, formatting) for no safety gain.
+- `IAsyncEnumerable` for scans: scans report progress through `IProgress<string>` and are consumed as a whole list by the view models.
+- Immutable `ReviewRow`: it is an observable row whose selection changes while the user ticks it.
+- `Span<T>` in process sampling and file enumeration: no measured hot path there.

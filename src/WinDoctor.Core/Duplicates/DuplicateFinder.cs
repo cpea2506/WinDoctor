@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Security.Cryptography;
 using WinDoctor.Core.Cleaning;
 
@@ -28,6 +29,8 @@ public static class DuplicateFinder
     public static DuplicateScan Find(IEnumerable<string> roots, long minBytes = DefaultMinBytes,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(roots);
+
         var bySize = new Dictionary<long, List<FileInfo>>();
         var examined = 0;
 
@@ -73,11 +76,11 @@ public static class DuplicateFinder
         {
             ct.ThrowIfCancellationRequested();
             progress?.Report($"Comparing files ({++done} of {candidates.Count} size groups)");
-            var byPartial = files.GroupBy(f => Hash(f.FullName, PartialBytes)).Where(g => g.Key != null && g.Count() > 1);
+            var byPartial = files.GroupBy(f => Hash(f.FullName, PartialBytes)).Where(g => g.Key is not null && g.Count() > 1);
 
             foreach (var pg in byPartial)
             {
-                foreach (var fg in pg.GroupBy(f => Hash(f.FullName, long.MaxValue)).Where(g => g.Key != null && g.Count() > 1))
+                foreach (var fg in pg.GroupBy(f => Hash(f.FullName, long.MaxValue)).Where(g => g.Key is not null && g.Count() > 1))
                 {
                     var ordered = fg.OrderBy(f => f.LastWriteTimeUtc).ThenBy(f => f.FullName, StringComparer.OrdinalIgnoreCase)
                         .Select(f => new DuplicateFile(f.FullName, size, f.LastWriteTimeUtc)).ToList();
@@ -140,6 +143,9 @@ public static class DuplicateFinder
     public static (IReadOnlyList<string> Allowed, IReadOnlyList<string> Notes) EnforceKeeper(
         IEnumerable<DuplicateSet> sets, IEnumerable<string> selectedPaths)
     {
+        ArgumentNullException.ThrowIfNull(sets);
+        ArgumentNullException.ThrowIfNull(selectedPaths);
+
         var selected = new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase);
         var allowed = new List<string>();
         var notes = new List<string>();
@@ -159,7 +165,7 @@ public static class DuplicateFinder
             {
                 var keep = set.Files.FirstOrDefault(f => File.Exists(f.Path));
 
-                if (keep == null)
+                if (keep is null)
                 {
                     continue;
                 }
@@ -178,18 +184,28 @@ public static class DuplicateFinder
     {
         try
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, FileOptions.SequentialScan);
-            using var sha = SHA256.Create();
+            // Partial hashes read a few KB per file and are the hot loop of a scan, so they use no stream buffer and a pooled array.
+            var wholeFile = limit == long.MaxValue;
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, wholeFile ? 81920 : 0, FileOptions.SequentialScan);
 
-            if (limit == long.MaxValue)
+            if (wholeFile)
             {
-                return Convert.ToHexString(sha.ComputeHash(fs));
+                return Convert.ToHexString(SHA256.HashData(fs));
             }
 
-            var buf = new byte[(int)Math.Min(limit, fs.Length)];
-            var read = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false);
+            var rented = ArrayPool<byte>.Shared.Rent((int)Math.Min(limit, fs.Length));
 
-            return Convert.ToHexString(sha.ComputeHash(buf, 0, read));
+            try
+            {
+                var length = (int)Math.Min(limit, fs.Length);
+                var read = fs.ReadAtLeast(rented.AsSpan(0, length), length, throwOnEndOfStream: false);
+
+                return Convert.ToHexString(SHA256.HashData(rented.AsSpan(0, read)));
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
         }
         catch
         {

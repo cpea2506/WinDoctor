@@ -4,31 +4,54 @@ using System.Text.RegularExpressions;
 
 namespace WinDoctor.Core.Updates;
 
-public sealed record WingetPackage(string Name, string Id, string Version, string Available, string Source, bool NeedsExplicitTarget);
+public sealed record WingetPackage(string Name, WingetPackageId Id, string Version, string Available, string Source, bool NeedsExplicitTarget);
 
 public enum WingetStatus { Ok, NotInstalled, Failed }
 
-public sealed record WingetListResult(WingetStatus Status, IReadOnlyList<WingetPackage> Packages, string Message);
+/// <summary>
+/// The outcome of asking winget what can be updated. Made only through the factory methods, so a result always matches its status.
+/// </summary>
+public sealed record WingetListResult
+{
+    private WingetListResult(WingetStatus status, IReadOnlyList<WingetPackage> packages, string message)
+    {
+        Status = status;
+        Packages = packages;
+        Message = message;
+    }
+
+    public WingetStatus Status { get; }
+
+    public IReadOnlyList<WingetPackage> Packages { get; }
+
+    /// <summary>
+    /// Why listing failed; empty when it worked.
+    /// </summary>
+    public string Message { get; }
+
+    public bool IsSuccess => Status == WingetStatus.Ok;
+
+    public static WingetListResult Listed(IReadOnlyList<WingetPackage> packages) => new(WingetStatus.Ok, packages, "");
+
+    public static WingetListResult NotInstalled() =>
+        new(WingetStatus.NotInstalled, [], "The Windows Package Manager (winget) is not available on this PC.");
+
+    public static WingetListResult Failed(string message) => new(WingetStatus.Failed, [], message);
+}
 
 /// <summary>
 /// Lists and installs app updates through the Windows Package Manager. Nothing runs until the user picks packages and confirms.
 /// </summary>
 public static partial class WingetUpgrades
 {
-    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}$")]
-    private static partial Regex IdRegex();
-
-    /// <summary>
-    /// Package ids are passed to a process, so only plain id characters are accepted.
-    /// </summary>
-    public static bool IsSafeId(string id) => IdRegex().IsMatch(id);
-
     /// <summary>
     /// Parses the table printed by "winget upgrade". Columns are found from the header's offsets, spinner noise and
     /// progress characters are ignored, and the second table (packages needing explicit targeting) is flagged.
     /// </summary>
     public static IReadOnlyList<WingetPackage> Parse(string output)
     {
+        ArgumentNullException.ThrowIfNull(output);
+
         var result = new List<WingetPackage>();
         int[]? cols = null;
         bool explicitTable = false, seenFirst = false;
@@ -42,7 +65,7 @@ public static partial class WingetUpgrades
                 continue; // spinner frames and blanks
             }
 
-            if (cols == null || IsHeader(line))
+            if (cols is null || IsHeader(line))
             {
                 if (IsHeader(line))
                 {
@@ -83,8 +106,7 @@ public static partial class WingetUpgrades
                 return line[start..Math.Max(start, end)].Trim();
             }
 
-            var id = Cell(1);
-            if (!IsSafeId(id))
+            if (!WingetPackageId.TryCreate(Cell(1), out var id))
             {
                 continue;
             }
@@ -103,35 +125,49 @@ public static partial class WingetUpgrades
         return m.Success ? m.Index : -1;
     }
 
+    /// <summary>
+    /// How long listing may take before WinDoctor stops waiting. Updating a package has no limit, because installers can be slow.
+    /// </summary>
+    public static readonly TimeSpan ListTimeout = TimeSpan.FromMinutes(2);
+
     public static async Task<WingetListResult> ListAsync(CancellationToken ct = default)
     {
-        var (code, text) = await RunAsync(["upgrade", "--include-unknown", "--accept-source-agreements", "--disable-interactivity"], ct);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(ListTimeout);
+
+        int code;
+        string text;
+
+        try
+        {
+            (code, text) = await RunAsync(["upgrade", "--include-unknown", "--accept-source-agreements", "--disable-interactivity"], timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return WingetListResult.Failed("winget did not answer in time.");
+        }
+
         if (code == int.MinValue)
         {
-            return new WingetListResult(WingetStatus.NotInstalled, [], "The Windows Package Manager (winget) is not available on this PC.");
+            return WingetListResult.NotInstalled();
         }
 
         var packages = Parse(text);
         if (packages.Count == 0 && code != 0 && !text.Contains("No installed package", StringComparison.OrdinalIgnoreCase)
             && !text.Contains("No applicable", StringComparison.OrdinalIgnoreCase))
         {
-            return new WingetListResult(WingetStatus.Failed, [], $"winget could not check for updates (exit code {code}).");
+            return WingetListResult.Failed($"winget could not check for updates (exit code {code}).");
         }
 
-        return new WingetListResult(WingetStatus.Ok, packages, "");
+        return WingetListResult.Listed(packages);
     }
 
     /// <summary>
     /// Upgrades one package by exact id. Returns the winget exit code (0 means success).
     /// </summary>
-    public static async Task<int> UpgradeAsync(string id, CancellationToken ct = default)
+    public static async Task<int> UpgradeAsync(WingetPackageId id, CancellationToken ct = default)
     {
-        if (!IsSafeId(id))
-        {
-            return -1;
-        }
-
-        var (code, _) = await RunAsync(["upgrade", "--id", id, "--exact", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"], ct);
+        var (code, _) = await RunAsync(["upgrade", "--id", id.Value, "--exact", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"], ct).ConfigureAwait(false);
         return code;
     }
 
@@ -153,19 +189,45 @@ public static partial class WingetUpgrades
         try
         {
             using var p = Process.Start(psi);
-            if (p == null)
+            if (p is null)
             {
                 return (int.MinValue, "");
             }
 
             var read = p.StandardOutput.ReadToEndAsync(ct);
             p.StandardError.ReadToEndAsync(ct).Ignore();
-            await p.WaitForExitAsync(ct);
-            return (p.ExitCode, await read);
+
+            try
+            {
+                await p.WaitForExitAsync(ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                // Do not leave winget running after the caller gave up.
+                KillQuietly(p);
+
+                throw;
+            }
+
+            return (p.ExitCode, await read.ConfigureAwait(false));
         }
         catch (System.ComponentModel.Win32Exception)
         {
             return (int.MinValue, "");
+        }
+    }
+
+    private static void KillQuietly(Process p)
+    {
+        try
+        {
+            if (!p.HasExited)
+            {
+                p.Kill(entireProcessTree: true);
+            }
+        }
+        catch (InvalidOperationException)
+        {
         }
     }
 

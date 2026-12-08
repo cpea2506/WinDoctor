@@ -11,7 +11,7 @@ public interface IDialogService
     /// <summary>
     /// Shows a confirmation. The safe choice (close) is the default button. Returns true when the user chose the primary action.
     /// </summary>
-    Task<bool> ConfirmAsync(string title, string content, string primaryText);
+    Task<bool> ConfirmAsync(string title, string content, string primaryText, CancellationToken ct = default);
 }
 
 public sealed class DialogService : IDialogService
@@ -23,7 +23,7 @@ public sealed class DialogService : IDialogService
     /// </summary>
     public void Attach(Func<XamlRoot?> root) => _root = root;
 
-    public async Task<bool> ConfirmAsync(string title, string content, string primaryText)
+    public async Task<bool> ConfirmAsync(string title, string content, string primaryText, CancellationToken ct = default)
     {
         var dialog = new ContentDialog
         {
@@ -34,6 +34,9 @@ public sealed class DialogService : IDialogService
             CloseButtonText = Strings.Get("Common_cancel", "Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
+
+        // Cancelling closes the dialog, which counts as the safe choice.
+        using var registration = ct.Register(dialog.Hide);
 
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }

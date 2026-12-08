@@ -5,32 +5,32 @@ namespace WinDoctor.Core.Settings;
 /// <summary>
 /// User preferences, stored as JSON in %LocalAppData%\WinDoctor. Unpackaged apps cannot use ApplicationData.
 /// </summary>
-public sealed class AppSettings
+public sealed record AppSettings
 {
-    public bool ShowInTray { get; set; } = true;
+    public bool ShowInTray { get; init; } = true;
     /// <summary>
     /// Off by default: notifications are opt-in.
     /// </summary>
-    public bool Nudges { get; set; }
-    public bool CheckForUpdates { get; set; } = true;
-    public DateTime? LastUpdateCheckUtc { get; set; }
-    public string? DismissedUpdate { get; set; }
-    public bool FirstRunShown { get; set; }
+    public bool Nudges { get; init; }
+    public bool CheckForUpdates { get; init; } = true;
+    public DateTime? LastUpdateCheckUtc { get; init; }
+    public string? DismissedUpdate { get; init; }
+    public bool FirstRunShown { get; init; }
     /// <summary>
     /// "System", "Light" or "Dark".
     /// </summary>
-    public string Theme { get; set; } = "System";
+    public string Theme { get; init; } = "System";
     /// <summary>
     /// "Off", "Daily" or "Weekly". Scans run only while WinDoctor is running (window or tray).
     /// </summary>
-    public string ScheduledScan { get; set; } = "Off";
-    public DateTime? LastScheduledScanUtc { get; set; }
-    public DateTime? LastScanUtc { get; set; }
-    public WindowBounds? Window { get; set; }
+    public string ScheduledScan { get; init; } = "Off";
+    public DateTime? LastScheduledScanUtc { get; init; }
+    public DateTime? LastScanUtc { get; init; }
+    public WindowBounds? Window { get; init; }
     /// <summary>
     /// Start with Windows, hidden in the notification area.
     /// </summary>
-    public bool LaunchAtSignIn { get; set; }
+    public bool LaunchAtSignIn { get; init; }
 
     /// <summary>
     /// True when a scheduled scan should run now. Never true when the schedule is Off.

@@ -70,6 +70,8 @@ public static class AuditRules
 
     public static AuditFinding Evaluate(AuditEntry e, DateTime nowUtc)
     {
+        ArgumentNullException.ThrowIfNull(e);
+
         var reasons = new List<string>();
         var level = Severity.Ok;
         void Flag(Severity s, string why) { reasons.Add(why); if (s > level && s != Severity.Skipped) { level = s; } }
@@ -103,10 +105,14 @@ public static class AuditRules
         return new AuditFinding(e, level, reasons);
     }
 
-    public static IReadOnlyList<AuditFinding> Rank(IEnumerable<AuditEntry> entries, DateTime nowUtc) =>
-        entries.Select(e => Evaluate(e, nowUtc))
+    public static IReadOnlyList<AuditFinding> Rank(IEnumerable<AuditEntry> entries, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+
+        return entries.Select(e => Evaluate(e, nowUtc))
             .OrderByDescending(f => f.Level).ThenByDescending(f => f.Reasons.Count).ThenBy(f => f.Entry.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
 }
 
 /// <summary>
@@ -147,7 +153,7 @@ public static class AuditReconciler
 
             var rec = records.FirstOrDefault(r => r.Matches(t));
             // A failed disable must not leave an undo record for something that never changed; a finished undo no longer needs one.
-            if (rec != null && ((disable && !didChange) || (!disable && didChange)))
+            if (rec is not null && ((disable && !didChange) || (!disable && didChange)))
             {
                 remove.Add(rec);
             }
@@ -273,8 +279,8 @@ public static class SystemAuditReader
 {
     public static async Task<IReadOnlyList<AuditEntry>> ReadAsync(CancellationToken ct = default)
     {
-        var tasks = await ReadTasksAsync(ct);
-        var services = await Task.Run(ReadServices, ct);
+        var tasks = await ReadTasksAsync(ct).ConfigureAwait(false);
+        var services = await Task.Run(ReadServices, ct).ConfigureAwait(false);
         return tasks.Concat(services).ToList();
     }
 
@@ -283,6 +289,8 @@ public static class SystemAuditReader
     /// </summary>
     public static IReadOnlyList<AuditEntry> ParseTasks(string json)
     {
+        ArgumentNullException.ThrowIfNull(json);
+
         var list = new List<AuditEntry>();
         if (string.IsNullOrWhiteSpace(json))
         {
@@ -336,16 +344,16 @@ public static class SystemAuditReader
                 StandardOutputEncoding = Encoding.UTF8,
             };
             using var p = Process.Start(psi);
-            if (p == null)
+            if (p is null)
             {
                 return [];
             }
 
-            await p.StandardInput.WriteAsync("[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + script);
+            await p.StandardInput.WriteAsync("[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + script).ConfigureAwait(false);
             p.StandardInput.Close();
-            var json = await p.StandardOutput.ReadToEndAsync(ct);
-            await p.WaitForExitAsync(ct);
-            return await Task.Run(() => ParseTasks(json), ct);
+            var json = await p.StandardOutput.ReadToEndAsync(ct).ConfigureAwait(false);
+            await p.WaitForExitAsync(ct).ConfigureAwait(false);
+            return await Task.Run(() => ParseTasks(json), ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -417,7 +425,7 @@ public static class SystemAuditReader
     private static (bool Missing, bool? Signed, string Company) Inspect(string command)
     {
         var prog = AuditRules.ExtractProgram(command);
-        if (prog == null || !System.IO.Path.IsPathRooted(prog))
+        if (prog is null || !System.IO.Path.IsPathRooted(prog))
         {
             return (false, null, "");
         }

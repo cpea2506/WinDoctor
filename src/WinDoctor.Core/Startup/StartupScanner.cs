@@ -139,7 +139,7 @@ public static class StartupScanner
     /// </summary>
     public static bool IsMissing(string? exe)
     {
-        if (exe == null)
+        if (exe is null)
         {
             return false;
         }
@@ -155,7 +155,7 @@ public static class StartupScanner
         try
         {
             using var run = hive.OpenSubKey(path);
-            if (run == null)
+            if (run is null)
             {
                 return;
             }

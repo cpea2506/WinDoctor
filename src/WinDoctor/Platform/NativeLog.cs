@@ -19,7 +19,7 @@ public static class NativeLog
                 File.Delete(FilePath);
             }
 
-            File.AppendAllText(FilePath, $"{DateTime.Now:s} {what}{(ex != null ? " :: " + ex.GetType().Name + " " + ex.Message : "")}{Environment.NewLine}");
+            File.AppendAllText(FilePath, $"{DateTime.Now:s} {what}{(ex is not null ? " :: " + ex.GetType().Name + " " + ex.Message : "")}{Environment.NewLine}");
         }
         catch
         {

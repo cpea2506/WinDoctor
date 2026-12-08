@@ -12,6 +12,9 @@ public static class ProcessListing
     /// </summary>
     public static bool Matches(ProcessInfo p, string query)
     {
+        ArgumentNullException.ThrowIfNull(p);
+        ArgumentNullException.ThrowIfNull(query);
+
         var q = query.Trim();
 
         return q.Length == 0
@@ -20,8 +23,13 @@ public static class ProcessListing
             || (p.Path ?? "").Contains(q, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static IReadOnlyList<ProcessInfo> Filter(IEnumerable<ProcessInfo> all, string query, ProcessSortKey sort) =>
-        Sort(all.Where(p => Matches(p, query)), sort).ToList();
+    public static IReadOnlyList<ProcessInfo> Filter(IEnumerable<ProcessInfo> all, string query, ProcessSortKey sort)
+    {
+        ArgumentNullException.ThrowIfNull(all);
+        ArgumentNullException.ThrowIfNull(query);
+
+        return Sort(all.Where(p => Matches(p, query)), sort).ToList();
+    }
 
     public static IEnumerable<ProcessInfo> Sort(IEnumerable<ProcessInfo> items, ProcessSortKey key) => key switch
     {

@@ -32,14 +32,13 @@ public sealed class ThemeService(ISettingsService settings) : IThemeService
 
     public void Set(string theme)
     {
-        settings.Current.Theme = theme;
-        settings.Save();
+        settings.Update(s => s with { Theme = theme });
         Update();
     }
 
     private void Update()
     {
-        if (_root == null)
+        if (_root is null)
         {
             return;
         }

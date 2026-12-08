@@ -8,16 +8,16 @@ namespace WinDoctor.Features.Review;
 /// Third-party scheduled tasks and services, unusual ones first. Disabling and re-enabling ask for administrator approval (one prompt),
 /// only change the start setting, remember the original state for undo, and are verified by reading the result back.
 /// </summary>
-public sealed class AuditSource : ReviewSource
+public sealed class AuditSource : IReviewSource, ISecondaryActionSource
 {
-    public override string Title => Strings.Get("S_24b8663c97", "Tasks and services");
-    public override string Description => Strings.Get("S_a4840764e3", "Scheduled tasks and services that are not from Microsoft, with unusual ones first: a missing program, a temporary-folder location, or new and unsigned. Disabling asks for administrator approval, changes only the start setting (nothing is deleted or stopped now), and is recorded here so you can re-enable it.");
-    public override string ActionText => Strings.Get("S_bdc16fe158", "Disable selected");
-    public override string SecondaryText => Strings.Get("S_576f304085", "Re-enable selected");
-    public override string EmptyTitle => Strings.Get("S_93be468085", "No third-party tasks or services");
-    public override string EmptyMessage => Strings.Get("S_e5869f379e", "Every scheduled task and service on this PC is from Microsoft.");
+    public string Title => Strings.Get("S_24b8663c97", "Tasks and services");
+    public string Description => Strings.Get("S_a4840764e3", "Scheduled tasks and services that are not from Microsoft, with unusual ones first: a missing program, a temporary-folder location, or new and unsigned. Disabling asks for administrator approval, changes only the start setting (nothing is deleted or stopped now), and is recorded here so you can re-enable it.");
+    public string ActionText => Strings.Get("S_bdc16fe158", "Disable selected");
+    public string SecondaryText => Strings.Get("S_576f304085", "Re-enable selected");
+    public string EmptyTitle => Strings.Get("S_93be468085", "No third-party tasks or services");
+    public string EmptyMessage => Strings.Get("S_e5869f379e", "Every scheduled task and service on this PC is from Microsoft.");
 
-    public override async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
+    public async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
     {
         var entries = await SystemAuditReader.ReadAsync(ct);
         var undo = UndoLog.Load();
@@ -35,7 +35,7 @@ public sealed class AuditSource : ReviewSource
                 detail += " · " + string.Join(" ", f.Reasons);
             }
 
-            if (u != null && off)
+            if (u is not null && off)
             {
                 detail += Strings.F("S_09484393d6", " · Disabled by WinDoctor on {0:d MMM yyyy}. Tick it and press Re-enable to undo.", u.AtUtc.ToLocalTime());
             }
@@ -55,22 +55,24 @@ public sealed class AuditSource : ReviewSource
 
     private static string NeedsLook => Strings.Get("S_ddb0e5f4b5", "Needs a look");
 
-    public override string Summarize(ReviewScan scan) =>
+    public string Summarize(ReviewScan scan) =>
         scan.Rows.Count == 0
             ? Strings.Get("S_ba3d48080c", "Nothing to review. All clear.")
             : Strings.F("S_ab9379f380", "{0} third-party item(s); {1} need a look.", scan.Rows.Count, scan.Rows.Count(r => r.ValueText == NeedsLook));
 
-    public override string ConfirmBody(int count, long bytes) =>
+    public bool ShowsSize => true;
+
+    public string ConfirmBody(int count, long bytes) =>
         Strings.F("S_8c638fd098", "{0} item(s) will be set to disabled. Windows asks for administrator approval. Nothing is deleted, and a running service keeps running until the next restart. You can undo this with Re-enable selected.", count);
 
-    public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) => ChangeAsync(chosen, disable: true, progress);
+    public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) => ChangeAsync(chosen, disable: true, progress, ct);
 
     /// <summary>
     /// Re-enables ticked items that WinDoctor disabled earlier.
     /// </summary>
-    public override Task<ReviewResult> SecondaryAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) => ChangeAsync(chosen, disable: false, progress);
+    public Task<ReviewResult> SecondaryAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) => ChangeAsync(chosen, disable: false, progress, ct);
 
-    private static async Task<ReviewResult> ChangeAsync(IReadOnlyList<ReviewRow> chosen, bool disable, IProgress<string> progress)
+    private static async Task<ReviewResult> ChangeAsync(IReadOnlyList<ReviewRow> chosen, bool disable, IProgress<string> progress, CancellationToken ct)
     {
         var undo = UndoLog.Load();
         var scripts = new List<string>();
@@ -97,7 +99,7 @@ public sealed class AuditSource : ReviewSource
             {
                 var u = undo.FirstOrDefault(x => x.Matches(e));
 
-                if (u == null || AuditActions.EnableScript(u) is not { } s)
+                if (u is null || AuditActions.EnableScript(u) is not { } s)
                 {
                     continue;
                 }
@@ -114,11 +116,11 @@ public sealed class AuditSource : ReviewSource
         }
 
         progress.Report(Strings.Get("S_8bf526df26", "Waiting for administrator approval…"));
-        var result = await Elevation.RunPowerShellAsync(string.Join("; ", scripts.Select(s => $"try {{ {s} }} catch {{ }}")));
+        var result = await Elevation.RunPowerShellAsync(string.Join("; ", scripts.Select(s => $"try {{ {s} }} catch {{ }}")), ct);
 
         // Verify what Windows really did, then keep undo records only for items that are really disabled.
         progress.Report(Strings.Get("S_52326b87ca", "Checking the result…"));
-        var after = await SystemAuditReader.ReadAsync();
+        var after = await SystemAuditReader.ReadAsync(ct);
         var outcome = AuditReconciler.Reconcile(disable, targets, after, UndoLog.Load());
 
         foreach (var rec in outcome.RecordsToRemove)

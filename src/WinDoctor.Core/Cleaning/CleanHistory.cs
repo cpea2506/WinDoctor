@@ -66,6 +66,8 @@ public static class CleanHistory
     /// </summary>
     public static IReadOnlyList<DayTotal> PerDay(IEnumerable<CleanEntry> entries, DateTime nowLocal, int days)
     {
+        ArgumentNullException.ThrowIfNull(entries);
+
         var start = nowLocal.Date.AddDays(-(days - 1));
         var byDay = entries
             .Select(e => (Day: e.AtUtc.ToLocalTime().Date, e.Bytes))

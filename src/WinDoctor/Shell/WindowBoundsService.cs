@@ -37,7 +37,7 @@ public sealed class WindowBoundsService(ISettingsService settings)
 
             var fit = WindowPlacement.Fit(settings.Current.Window, areas);
 
-            if (fit != null)
+            if (fit is not null)
             {
                 appWindow.MoveAndResize(new RectInt32(fit.X, fit.Y, fit.Width, fit.Height));
 
@@ -76,7 +76,7 @@ public sealed class WindowBoundsService(ISettingsService settings)
 
     public void Save()
     {
-        if (_window == null)
+        if (_window is null)
         {
             return;
         }
@@ -97,7 +97,6 @@ public sealed class WindowBoundsService(ISettingsService settings)
         }
 
         var b = _lastNormalBounds;
-        settings.Current.Window = new WindowBounds(b.X, b.Y, b.Width, b.Height, max);
-        settings.Save();
+        settings.Update(s => s with { Window = new WindowBounds(b.X, b.Y, b.Width, b.Height, max) });
     }
 }

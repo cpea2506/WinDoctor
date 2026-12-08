@@ -98,7 +98,7 @@ public static class BrowserCaches
             {
                 var version = SafeDirs(ext).OrderByDescending(v => v, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
                 var name = Path.GetFileName(ext);
-                if (version != null && File.Exists(Path.Combine(version, "manifest.json")))
+                if (version is not null && File.Exists(Path.Combine(version, "manifest.json")))
                 {
                     using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(version, "manifest.json")));
                     if (doc.RootElement.TryGetProperty("name", out var n) && n.GetString() is { Length: > 0 } s && !s.StartsWith("__MSG_", StringComparison.Ordinal))

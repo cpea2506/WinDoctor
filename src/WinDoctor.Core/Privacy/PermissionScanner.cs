@@ -26,7 +26,7 @@ public static class PermissionScanner
             try
             {
                 using var cap = Registry.CurrentUser.OpenSubKey(Root + key);
-                if (cap == null)
+                if (cap is null)
                 {
                     continue;
                 }
@@ -34,7 +34,7 @@ public static class PermissionScanner
                 foreach (var sub in cap.GetSubKeyNames())
                 {
                     using var k = cap.OpenSubKey(sub);
-                    if (k == null)
+                    if (k is null)
                     {
                         continue;
                     }
@@ -83,7 +83,7 @@ public static class PermissionScanner
 
         var start = FromFileTime(k.GetValue("LastUsedTimeStart"));
         var stop = FromFileTime(k.GetValue("LastUsedTimeStop"));
-        var inUse = start != null && (stop == null || start > stop);
+        var inUse = start is not null && (stop is null || start > stop);
         list.Add(new AppPermission(label, name, start, inUse));
     }
 }

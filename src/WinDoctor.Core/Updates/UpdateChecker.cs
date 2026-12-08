@@ -60,7 +60,7 @@ public static class UpdateChecker
             var version = ParseVersion(tag);
             var url = r.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "";
             // Only ever open a GitHub page for this repository.
-            if (version == null || !url.StartsWith($"https://github.com/{Repo}/", StringComparison.OrdinalIgnoreCase))
+            if (version is null || !url.StartsWith($"https://github.com/{Repo}/", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
             }
@@ -85,14 +85,14 @@ public static class UpdateChecker
             using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases/latest");
             req.Headers.UserAgent.ParseAdd("WinDoctor-UpdateCheck");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using var res = await http.SendAsync(req, ct);
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
 
             if (res.StatusCode == HttpStatusCode.NotFound || !res.IsSuccessStatusCode)
             {
                 return null;
             }
 
-            return ParseLatest(await res.Content.ReadAsStringAsync(ct));
+            return ParseLatest(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
         }
         catch
         {

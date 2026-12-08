@@ -45,16 +45,18 @@ public static class MaintenanceActions
             "$s | ForEach-Object { Start-Service $_ }", false),
     ];
 
-    public static async Task<(bool Success, string Message)> RunAsync(MaintenanceAction a, CancellationToken ct = default)
+    public static async Task<MaintenanceResult> RunAsync(MaintenanceAction a, CancellationToken ct = default)
     {
-        var (result, code) = await Elevation.RunPowerShellWithExitCodeAsync(a.Script, ct);
+        ArgumentNullException.ThrowIfNull(a);
+
+        var (result, code) = await Elevation.RunPowerShellWithExitCodeAsync(a.Script, ct).ConfigureAwait(false);
 
         return result switch
         {
-            Elevation.Result.Declined => (false, "Administrator approval was declined. Nothing was changed."),
-            Elevation.Result.Failed => (false, "Could not start the task."),
-            _ when code == 0 => (true, a.NeedsRestart ? "Done. Restart your PC to finish." : "Done."),
-            _ => (false, $"Finished with errors (exit code {code})."),
+            Elevation.Result.Declined => MaintenanceResult.Declined(),
+            Elevation.Result.Failed => MaintenanceResult.CouldNotStart(),
+            _ when code == 0 => MaintenanceResult.Succeeded(a.NeedsRestart),
+            _ => MaintenanceResult.FinishedWithErrors(code),
         };
     }
 }

@@ -82,6 +82,8 @@ public static partial class CrashAnalyzer
 
     public static IReadOnlyList<CrashGroup> Group(IEnumerable<CrashEvent> events, DateTime nowUtc)
     {
+        ArgumentNullException.ThrowIfNull(events);
+
         var groups = new List<CrashGroup>();
         foreach (var g in events.GroupBy(e => (e.Kind, Key: e.Kind switch
         {

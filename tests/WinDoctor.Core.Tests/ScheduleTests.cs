@@ -18,7 +18,7 @@ public class ScheduleTests
         var now = DateTime.UtcNow;
         var s = new AppSettings { ScheduledScan = "Daily", LastScheduledScanUtc = now.AddHours(-23) };
         Assert.False(s.ScheduledScanDue(now));
-        s.LastScheduledScanUtc = now.AddHours(-25);
+        s = s with { LastScheduledScanUtc = now.AddHours(-25) };
         Assert.True(s.ScheduledScanDue(now));
     }
 

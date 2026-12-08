@@ -14,6 +14,9 @@ public static class InstalledApps
     /// </summary>
     public static IReadOnlyList<InstalledApp> Filter(IEnumerable<InstalledApp> apps, string query)
     {
+        ArgumentNullException.ThrowIfNull(apps);
+        ArgumentNullException.ThrowIfNull(query);
+
         var q = query.Trim();
         return apps.Where(a => q.Length == 0
             || a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
@@ -33,7 +36,7 @@ public static class InstalledApps
             try
             {
                 using var k = hive.OpenSubKey(path);
-                if (k == null)
+                if (k is null)
                 {
                     continue;
                 }
@@ -41,13 +44,13 @@ public static class InstalledApps
                 foreach (var sub in k.GetSubKeyNames())
                 {
                     using var a = k.OpenSubKey(sub);
-                    if (a == null)
+                    if (a is null)
                     {
                         continue;
                     }
 
                     var app = Read(a);
-                    if (app != null)
+                    if (app is not null)
                     {
                         list.Add(app);
                     }

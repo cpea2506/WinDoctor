@@ -20,14 +20,14 @@ public sealed class TrayController : IDisposable
         _system.SnapshotTaken += OnSnapshot;
     }
 
-    public bool IsActive => _tray != null;
+    public bool IsActive => _tray is not null;
 
     /// <summary>
     /// Creates or removes the icon to match the settings. Safe to call repeatedly.
     /// </summary>
     public void Apply()
     {
-        if (_settings.Current.ShowInTray && _tray == null)
+        if (_settings.Current.ShowInTray && _tray is null)
         {
             try
             {
@@ -46,13 +46,13 @@ public sealed class TrayController : IDisposable
             }
             // no tray is better than no app
         }
-        else if (!_settings.Current.ShowInTray && _tray != null)
+        else if (!_settings.Current.ShowInTray && _tray is not null)
         {
             _tray.Dispose();
             _tray = null;
         }
 
-        _system.SetBackgroundSampling(_tray != null);
+        _system.SetBackgroundSampling(_tray is not null);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed class TrayController : IDisposable
     /// </summary>
     public bool Balloon(string title, string message, bool warning = true)
     {
-        if (_tray == null)
+        if (_tray is null)
         {
             return false;
         }
@@ -78,7 +78,7 @@ public sealed class TrayController : IDisposable
 
     private void OnSnapshot(WinDoctor.Core.Diagnostics.HealthSnapshot snap, Severity verdict)
     {
-        if (_tray == null)
+        if (_tray is null)
         {
             return;
         }

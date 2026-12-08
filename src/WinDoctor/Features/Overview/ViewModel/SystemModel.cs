@@ -205,8 +205,7 @@ public sealed partial class SystemModel : ObservableObject
             var lvl = HealthScore.Compute(_liveVerdict, results).Level;
             _taskbar.SetBadge(lvl == Severity.Critical ? "tray-critical.ico" : lvl == Severity.Warn ? "tray-warn.ico" : null,
                 lvl == Severity.Critical ? Strings.Get("S_a126722ec0", "Needs attention") : Strings.Get("S_828c96a933", "Something to look at"));
-            _settings.Current.LastScanUtc = DateTime.UtcNow;
-            _settings.Save();
+            _settings.Update(s => s with { LastScanUtc = DateTime.UtcNow });
             RefreshHero();
             Replace(Checks, results.Select(r => new CheckItem(r)));
             var warn = results.Count(r => r.Severity == Severity.Warn);
@@ -248,7 +247,7 @@ public sealed partial class SystemModel : ObservableObject
     private void RefreshHero()
     {
         var r = HealthScore.Compute(_liveVerdict, LastResults.Count > 0 ? LastResults : null);
-        Score = r.Score;
+        Score = r.Score.Value;
         ScoreText = r.Score.ToString();
         HeroTitle = r.Headline;
         HeroMessage = r.Verdict;

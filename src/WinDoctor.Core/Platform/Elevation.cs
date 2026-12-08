@@ -14,7 +14,7 @@ public static class Elevation
     public enum Result { Completed, Declined, Failed }
 
     public static async Task<Result> RunPowerShellAsync(string script, CancellationToken ct = default) =>
-        (await RunPowerShellWithExitCodeAsync(script, ct)).Result;
+        (await RunPowerShellWithExitCodeAsync(script, ct).ConfigureAwait(false)).Result;
 
     public static async Task<(Result Result, int ExitCode)> RunPowerShellWithExitCodeAsync(string script, CancellationToken ct = default)
     {
@@ -31,12 +31,12 @@ public static class Elevation
         {
             using var p = Process.Start(psi);
 
-            if (p == null)
+            if (p is null)
             {
                 return (Result.Failed, -1);
             }
 
-            await p.WaitForExitAsync(ct);
+            await p.WaitForExitAsync(ct).ConfigureAwait(false);
 
             return (Result.Completed, p.ExitCode);
         }

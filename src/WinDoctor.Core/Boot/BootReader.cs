@@ -6,7 +6,40 @@ namespace WinDoctor.Core.Boot;
 
 public enum BootReadStatus { Ok, NeedsAdministrator, NoData, Declined, Failed }
 
-public sealed record BootReadResult(BootReadStatus Status, BootReport Report, string Message);
+/// <summary>
+/// The outcome of reading the boot log. Made only through the factory methods.
+/// </summary>
+public sealed record BootReadResult
+{
+    private static readonly BootReport Empty = new([], []);
+
+    private BootReadResult(BootReadStatus status, BootReport report, string message)
+    {
+        Status = status;
+        Report = report;
+        Message = message;
+    }
+
+    public BootReadStatus Status { get; }
+
+    public BootReport Report { get; }
+
+    public string Message { get; }
+
+    public bool IsSuccess => Status == BootReadStatus.Ok;
+
+    public static BootReadResult Read(BootReport report) => new(BootReadStatus.Ok, report, "");
+
+    public static BootReadResult NoData(string message, BootReport? report = null) => new(BootReadStatus.NoData, report ?? Empty, message);
+
+    public static BootReadResult NeedsAdministrator() =>
+        new(BootReadStatus.NeedsAdministrator, Empty, "Windows only lets administrators read the boot performance log.");
+
+    public static BootReadResult Declined() =>
+        new(BootReadStatus.Declined, Empty, "Administrator approval was declined, so nothing was read.");
+
+    public static BootReadResult Failed(string message) => new(BootReadStatus.Failed, Empty, message);
+}
 
 /// <summary>
 /// Reads the boot performance log. Windows restricts it to administrators on most PCs, so a second read can ask for approval.
@@ -26,7 +59,7 @@ public static class BootReader
             using var reader = new EventLogReader(new EventLogQuery(BootAnalyzer.LogName, PathType.LogName, Query) { ReverseDirection = true });
             var n = 0;
 
-            for (EventRecord? r = reader.ReadEvent(); r != null && n < maxEvents; r = reader.ReadEvent(), n++)
+            for (EventRecord? r = reader.ReadEvent(); r is not null && n < maxEvents; r = reader.ReadEvent(), n++)
             {
                 using (r)
                 {
@@ -38,16 +71,15 @@ public static class BootReader
         }
         catch (UnauthorizedAccessException)
         {
-            return new BootReadResult(BootReadStatus.NeedsAdministrator, new BootReport([], []),
-                "Windows only lets administrators read the boot performance log.");
+            return BootReadResult.NeedsAdministrator();
         }
         catch (Exception ex) when (ex is EventLogNotFoundException or EventLogException)
         {
-            return new BootReadResult(BootReadStatus.NoData, new BootReport([], []), "This PC has no boot performance log.");
+            return BootReadResult.NoData("This PC has no boot performance log.");
         }
         catch (Exception ex)
         {
-            return new BootReadResult(BootReadStatus.Failed, new BootReport([], []), ex.Message);
+            return BootReadResult.Failed(ex.Message);
         }
     }
 
@@ -61,19 +93,19 @@ public static class BootReader
         try
         {
             var script = $"wevtutil qe {BootAnalyzer.LogName} /q:{Elevation.Quote(Query)} /c:60 /rd:true /f:xml | Out-File -LiteralPath {Elevation.Quote(file)} -Encoding utf8";
-            var result = await Elevation.RunPowerShellAsync(script, ct);
+            var result = await Elevation.RunPowerShellAsync(script, ct).ConfigureAwait(false);
 
             if (result == Elevation.Result.Declined)
             {
-                return new BootReadResult(BootReadStatus.Declined, new BootReport([], []), "Administrator approval was declined, so nothing was read.");
+                return BootReadResult.Declined();
             }
 
             if (result == Elevation.Result.Failed || !File.Exists(file))
             {
-                return new BootReadResult(BootReadStatus.Failed, new BootReport([], []), "The elevated read did not complete.");
+                return BootReadResult.Failed("The elevated read did not complete.");
             }
 
-            return Finish(await File.ReadAllTextAsync(file, ct));
+            return Finish(await File.ReadAllTextAsync(file, ct).ConfigureAwait(false));
         }
         finally
         {
@@ -92,7 +124,7 @@ public static class BootReader
         var report = BootAnalyzer.Parse(xml);
 
         return report.Boots.Count == 0 && report.Apps.Count == 0
-            ? new BootReadResult(BootReadStatus.NoData, report, "Windows has not recorded any boot timings yet.")
-            : new BootReadResult(BootReadStatus.Ok, report, "");
+            ? BootReadResult.NoData("Windows has not recorded any boot timings yet.", report)
+            : BootReadResult.Read(report);
     }
 }

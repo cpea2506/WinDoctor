@@ -16,7 +16,7 @@ public interface IUpdateService
     /// <summary>
     /// Automatic checks respect the daily limit and a dismissed version; manual ones always run. Returns null when the check failed.
     /// </summary>
-    Task<ReleaseInfo?> CheckAsync(bool manual);
+    Task<ReleaseInfo?> CheckAsync(bool manual, CancellationToken ct = default);
 
     /// <summary>
     /// Opens the release page, only ever an https github.com URL.
@@ -36,7 +36,7 @@ public sealed class UpdateService(ISettingsService settings) : IUpdateService
 
     public event Action<ReleaseInfo, string>? UpdateAvailable;
 
-    public async Task<ReleaseInfo?> CheckAsync(bool manual)
+    public async Task<ReleaseInfo?> CheckAsync(bool manual, CancellationToken ct = default)
     {
         var s = settings.Current;
 
@@ -45,15 +45,14 @@ public sealed class UpdateService(ISettingsService settings) : IUpdateService
             return null;
         }
 
-        var release = await UpdateChecker.GetLatestAsync(Http);
+        var release = await UpdateChecker.GetLatestAsync(Http, ct);
 
-        if (release != null) // a failed check (offline, no release yet) must not delay the next attempt by a day
+        if (release is not null) // a failed check (offline, no release yet) must not delay the next attempt by a day
         {
-            s.LastUpdateCheckUtc = DateTime.UtcNow;
-            settings.Save();
+            settings.Update(s => s with { LastUpdateCheckUtc = DateTime.UtcNow });
         }
 
-        if (release != null && UpdateChecker.IsNewer(release.Version, AppInfo.Version) && (manual || release.Tag != s.DismissedUpdate))
+        if (release is not null && UpdateChecker.IsNewer(release.Version, AppInfo.Version) && (manual || release.Tag != s.DismissedUpdate))
         {
             _pending = release;
             UpdateAvailable?.Invoke(release, Strings.F("S_c8326f2cfc", "WinDoctor {0}.{1}.{2} is available. You have {3}.",
@@ -82,12 +81,11 @@ public sealed class UpdateService(ISettingsService settings) : IUpdateService
 
     public void Dismiss()
     {
-        if (_pending == null)
+        if (_pending is null)
         {
             return;
         }
 
-        settings.Current.DismissedUpdate = _pending.Tag;
-        settings.Save();
+        settings.Update(s => s with { DismissedUpdate = _pending.Tag });
     }
 }

@@ -84,7 +84,7 @@ public static class TaskbarButton
     /// </summary>
     public static void SetBadge(string? iconFileName, string description)
     {
-        if (_list == null)
+        if (_list is null)
         {
             return;
         }
@@ -93,12 +93,12 @@ public static class TaskbarButton
 
         try
         {
-            if (iconFileName != null)
+            if (iconFileName is not null)
             {
                 icon = LoadImage(0, Path.Combine(AppContext.BaseDirectory, "Assets", iconFileName), ImageIcon, 16, 16, LrLoadFromFile);
             }
 
-            _list.SetOverlayIcon(_hwnd, icon, iconFileName == null ? null : description);
+            _list.SetOverlayIcon(_hwnd, icon, iconFileName is null ? null : description);
         }
         catch
         {

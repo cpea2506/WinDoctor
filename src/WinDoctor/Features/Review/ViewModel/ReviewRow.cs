@@ -23,5 +23,5 @@ public sealed partial class ReviewRow : ObservableObject
     public string? ValueText { get; init; }
 
     public string SizeText => ValueText ?? FileSize.Format(Bytes);
-    public bool HasPath => Path != null;
+    public bool HasPath => Path is not null;
 }

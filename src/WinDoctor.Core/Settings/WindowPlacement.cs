@@ -17,7 +17,7 @@ public static class WindowPlacement
     /// </summary>
     public static WindowBounds? Fit(WindowBounds? saved, IReadOnlyList<WorkArea> areas, int minWidth = MinWidth, int minHeight = MinHeight)
     {
-        if (saved == null || areas.Count == 0 || saved.Width < minWidth || saved.Height < minHeight)
+        if (saved is null || areas.Count == 0 || saved.Width < minWidth || saved.Height < minHeight)
         {
             return null;
         }

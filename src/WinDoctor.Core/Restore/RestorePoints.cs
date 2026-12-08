@@ -7,8 +7,58 @@ public sealed record RestorePointInfo(int Sequence, string Description, DateTime
 
 public enum RestoreStatus { Ok, Declined, Failed }
 
-public sealed record RestoreReadResult(RestoreStatus Status, IReadOnlyList<RestorePointInfo> Points, string Message);
-public sealed record RestoreCreateResult(RestoreStatus Status, string Message);
+/// <summary>
+/// The outcome of listing restore points. Made only through the factory methods.
+/// </summary>
+public sealed record RestoreReadResult
+{
+    private RestoreReadResult(RestoreStatus status, IReadOnlyList<RestorePointInfo> points, string message)
+    {
+        Status = status;
+        Points = points;
+        Message = message;
+    }
+
+    public RestoreStatus Status { get; }
+
+    public IReadOnlyList<RestorePointInfo> Points { get; }
+
+    public string Message { get; }
+
+    public bool IsSuccess => Status == RestoreStatus.Ok;
+
+    public static RestoreReadResult Read(IReadOnlyList<RestorePointInfo> points) => new(RestoreStatus.Ok, points, "");
+
+    public static RestoreReadResult Declined() =>
+        new(RestoreStatus.Declined, [], "Administrator approval was declined, so nothing was read.");
+
+    public static RestoreReadResult Failed(string message) => new(RestoreStatus.Failed, [], message);
+}
+
+/// <summary>
+/// The outcome of creating a restore point. Made only through the factory methods.
+/// </summary>
+public sealed record RestoreCreateResult
+{
+    private RestoreCreateResult(RestoreStatus status, string message)
+    {
+        Status = status;
+        Message = message;
+    }
+
+    public RestoreStatus Status { get; }
+
+    public string Message { get; }
+
+    public bool IsSuccess => Status == RestoreStatus.Ok;
+
+    public static RestoreCreateResult Created() => new(RestoreStatus.Ok, "Restore point created.");
+
+    public static RestoreCreateResult Declined() =>
+        new(RestoreStatus.Declined, "Administrator approval was declined, so no restore point was made.");
+
+    public static RestoreCreateResult Failed(string message) => new(RestoreStatus.Failed, message);
+}
 
 /// <summary>
 /// Lists and creates System Restore points. Windows restricts both to administrators, so each runs behind one UAC prompt.
@@ -20,6 +70,8 @@ public static class RestorePoints
     /// </summary>
     public static IReadOnlyList<RestorePointInfo> ParseJson(string json)
     {
+        ArgumentNullException.ThrowIfNull(json);
+
         var list = new List<RestorePointInfo>();
 
         if (string.IsNullOrWhiteSpace(json))
@@ -62,11 +114,6 @@ public static class RestorePoints
         _ => type.Length > 0 ? type : "Restore point",
     };
 
-    /// <summary>
-    /// Only plain text goes into the checkpoint description.
-    /// </summary>
-    public static bool IsSafeDescription(string d) => d.Length is > 0 and <= 100 && d.All(ch => char.IsLetterOrDigit(ch) || " .-_:()".Contains(ch));
-
     public static async Task<RestoreReadResult> ReadAsync(CancellationToken ct = default)
     {
         var file = Path.Combine(Path.GetTempPath(), "windoctor-rp-" + Guid.NewGuid().ToString("N") + ".json");
@@ -76,21 +123,21 @@ public static class RestorePoints
             var script = "Get-ComputerRestorePoint | ForEach-Object { [pscustomobject]@{ Sequence=$_.SequenceNumber; Description=$_.Description; " +
                 "Type=$_.RestorePointType.ToString(); Created=[Management.ManagementDateTimeConverter]::ToDateTime($_.CreationTime).ToString('o') } } | " +
                 $"ConvertTo-Json -Compress | Out-File -LiteralPath {Elevation.Quote(file)} -Encoding utf8";
-            var r = await Elevation.RunPowerShellAsync(script, ct);
+            var r = await Elevation.RunPowerShellAsync(script, ct).ConfigureAwait(false);
 
             if (r == Elevation.Result.Declined)
             {
-                return new RestoreReadResult(RestoreStatus.Declined, [], "Administrator approval was declined, so nothing was read.");
+                return RestoreReadResult.Declined();
             }
 
             if (r == Elevation.Result.Failed)
             {
-                return new RestoreReadResult(RestoreStatus.Failed, [], "The read did not complete.");
+                return RestoreReadResult.Failed("The read did not complete.");
             }
             // An empty or missing file means Windows has no restore points (or System Protection is off).
-            var json = File.Exists(file) ? await File.ReadAllTextAsync(file, ct) : "";
+            var json = File.Exists(file) ? await File.ReadAllTextAsync(file, ct).ConfigureAwait(false) : "";
 
-            return new RestoreReadResult(RestoreStatus.Ok, ParseJson(json), "");
+            return RestoreReadResult.Read(ParseJson(json));
         }
         finally
         {
@@ -104,34 +151,30 @@ public static class RestorePoints
         }
     }
 
-    public static async Task<RestoreCreateResult> CreateAsync(string description, CancellationToken ct = default)
+    public static async Task<RestoreCreateResult> CreateAsync(RestorePointDescription description, CancellationToken ct = default)
     {
-        if (!IsSafeDescription(description))
-        {
-            return new RestoreCreateResult(RestoreStatus.Failed, "That description is not allowed.");
-        }
 
         var file = Path.Combine(Path.GetTempPath(), "windoctor-rpc-" + Guid.NewGuid().ToString("N") + ".txt");
 
         try
         {
-            var script = $"& {{ try {{ Checkpoint-Computer -Description {Elevation.Quote(description)} -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; 'OK' }} " +
+            var script = $"& {{ try {{ Checkpoint-Computer -Description {Elevation.Quote(description.Value)} -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; 'OK' }} " +
                 $"catch {{ $_.Exception.Message }} }} | Out-File -LiteralPath {Elevation.Quote(file)} -Encoding utf8";
-            var r = await Elevation.RunPowerShellAsync(script, ct);
+            var r = await Elevation.RunPowerShellAsync(script, ct).ConfigureAwait(false);
 
             if (r == Elevation.Result.Declined)
             {
-                return new RestoreCreateResult(RestoreStatus.Declined, "Administrator approval was declined, so no restore point was made.");
+                return RestoreCreateResult.Declined();
             }
 
-            var text = File.Exists(file) ? (await File.ReadAllTextAsync(file, ct)).Trim() : "";
+            var text = File.Exists(file) ? (await File.ReadAllTextAsync(file, ct).ConfigureAwait(false)).Trim() : "";
 
             if (text == "OK")
             {
-                return new RestoreCreateResult(RestoreStatus.Ok, "Restore point created.");
+                return RestoreCreateResult.Created();
             }
 
-            return new RestoreCreateResult(RestoreStatus.Failed, text.Length > 0
+            return RestoreCreateResult.Failed(text.Length > 0
                 ? $"Windows did not create it: {text}"
                 : "Windows did not confirm the restore point. System Protection may be off for the system drive.");
         }

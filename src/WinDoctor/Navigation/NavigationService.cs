@@ -38,7 +38,7 @@ public sealed class NavigationService : INavigationService
     /// <summary>
     /// The page now showing in the active section (inside a tab host, the host itself).
     /// </summary>
-    public Page? CurrentPage => _currentTag != null && _sections.TryGetValue(_currentTag, out var f) ? f.Content as Page : null;
+    public Page? CurrentPage => _currentTag is not null && _sections.TryGetValue(_currentTag, out var f) ? f.Content as Page : null;
 
     /// <summary>
     /// Tags of the sidebar pages in order (the footer entries are not numbered shortcuts).
@@ -54,7 +54,7 @@ public sealed class NavigationService : INavigationService
     {
         var dest = NavMap.Find(key);
 
-        if (dest == null)
+        if (dest is null)
         {
             SelectTag(key);
 
@@ -100,20 +100,20 @@ public sealed class NavigationService : INavigationService
     /// </summary>
     public void OnSelectionChanged(NavigationViewSelectionChangedEventArgs args)
     {
-        if (_host == null || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag)
+        if (_host is null || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag)
         {
             return;
         }
 
         // Remember where we were so Back (button, Alt+Left, mouse back) can return to it.
-        if (_currentTag != null && !_goingBack)
+        if (_currentTag is not null && !_goingBack)
         {
             _back.Push((_currentTag, (CurrentPage as TabHostPage)?.CurrentKey));
         }
 
         (CurrentPage as IShowHide)?.OnHidden();
 
-        if (_currentTag != null && _sections.TryGetValue(_currentTag, out var old))
+        if (_currentTag is not null && _sections.TryGetValue(_currentTag, out var old))
         {
             old.Visibility = Visibility.Collapsed;
         }
@@ -128,7 +128,7 @@ public sealed class NavigationService : INavigationService
             var tabs = NavMap.TabsFor(tag);
             var transition = Motion.Transition();
 
-            if (tabs != null)
+            if (tabs is not null)
             {
                 frame.Navigate(typeof(TabHostPage), new TabHostArgs(tabs, _pendingTab), transition);
             }
@@ -138,7 +138,7 @@ public sealed class NavigationService : INavigationService
                 frame.Navigate(page, parameter, transition);
             }
         }
-        else if (_pendingTab != null && frame.Content is TabHostPage existing)
+        else if (_pendingTab is not null && frame.Content is TabHostPage existing)
         {
             existing.SelectTab(_pendingTab);
         }
@@ -162,7 +162,7 @@ public sealed class NavigationService : INavigationService
 
     private void SelectTag(string tag)
     {
-        if (_nav == null)
+        if (_nav is null)
         {
             return;
         }

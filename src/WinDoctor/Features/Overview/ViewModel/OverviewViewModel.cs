@@ -46,8 +46,7 @@ public sealed partial class OverviewViewModel : ObservableObject
 
     public void MarkFirstRunShown()
     {
-        _settings.Current.FirstRunShown = true;
-        _settings.Save();
+        _settings.Update(s => s with { FirstRunShown = true });
     }
 
     public async Task LoadFreedAsync()

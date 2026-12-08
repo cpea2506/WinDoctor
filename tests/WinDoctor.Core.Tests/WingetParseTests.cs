@@ -25,7 +25,7 @@ public class WingetParseTests
         var p = WingetUpgrades.Parse(Plain);
         Assert.Equal(2, p.Count);
         Assert.Equal("Claude Code", p[0].Name);
-        Assert.Equal("Anthropic.ClaudeCode", p[0].Id);
+        Assert.Equal("Anthropic.ClaudeCode", p[0].Id.Value);
         Assert.Equal("2.1.317", p[0].Version);
         Assert.Equal("2.1.332", p[0].Available);
         Assert.Equal("PowerShell 7.6.10.0-x64", p[1].Name);
@@ -61,5 +61,5 @@ public class WingetParseTests
     [InlineData("x; rm -rf", false)]
     [InlineData("--source", false)]
     [InlineData("", false)]
-    public void Only_plain_package_ids_are_accepted(string id, bool ok) => Assert.Equal(ok, WingetUpgrades.IsSafeId(id));
+    public void Only_plain_package_ids_are_accepted(string id, bool ok) => Assert.Equal(ok, WingetPackageId.TryCreate(id, out _));
 }

@@ -116,7 +116,7 @@ public sealed partial class InsightModel : ObservableObject
             HasNotice = notes.Count > 0;
             NoticeText = string.Join(" ", notes);
             NoticeSeverity = NoticeLevel.Info;
-            HasAction = action != null;
+            HasAction = action is not null;
             ActionText = action ?? "";
             IsEmpty = rows.Count == 0;
             Status = rows.Count == 0 ? Strings.Get("S_ef7ddcd452", "Nothing to show.") : Strings.F("S_b2dc10d0c7", "{0} item(s).", rows.Count);
@@ -260,7 +260,10 @@ public sealed partial class InsightModel : ObservableObject
 
         try
         {
-            var r = await RestorePoints.CreateAsync(Strings.F("S_c75cfb1304", "WinDoctor {0:yyyy-MM-dd HH:mm}", DateTime.Now));
+            var text = Strings.F("S_c75cfb1304", "WinDoctor {0:yyyy-MM-dd HH:mm}", DateTime.Now);
+            var r = RestorePointDescription.TryCreate(text, out var description)
+                ? await RestorePoints.CreateAsync(description)
+                : RestoreCreateResult.Failed("That description is not allowed.");
             HasNotice = true;
             NoticeSeverity = r.Status == RestoreStatus.Ok ? NoticeLevel.Success : NoticeLevel.Warning;
             NoticeText = r.Status == RestoreStatus.Ok ? Strings.Get("S_4051b27c86", "Restore point created. Press Read with administrator approval to see it in the list.") : r.Message;
@@ -430,14 +433,14 @@ public sealed partial class InsightModel : ObservableObject
                     var rows = new List<InsightRow>();
                     var wifi = await NetworkInfo.ReadWifiAsync(ct);
 
-                    if (wifi != null)
+                    if (wifi is not null)
                     {
                         var (level, text) = NetworkInfo.RateSignal(wifi.SignalPercent);
                         var link = string.Join(" · ", new[]
                         {
-                        wifi.RadioType, wifi.Channel != null ? Strings.F("S_b58282bfab", "channel {0}", wifi.Channel) : null,
-                        wifi.ReceiveMbps != null ? Strings.F("S_ec5cb01678", "down {0} Mbps", wifi.ReceiveMbps) : null,
-                        wifi.TransmitMbps != null ? Strings.F("S_1efd4361f6", "up {0} Mbps", wifi.TransmitMbps) : null,
+                        wifi.RadioType, wifi.Channel is not null ? Strings.F("S_b58282bfab", "channel {0}", wifi.Channel) : null,
+                        wifi.ReceiveMbps is not null ? Strings.F("S_ec5cb01678", "down {0} Mbps", wifi.ReceiveMbps) : null,
+                        wifi.TransmitMbps is not null ? Strings.F("S_1efd4361f6", "up {0} Mbps", wifi.TransmitMbps) : null,
                     }.Where(s => !string.IsNullOrEmpty(s)));
                         rows.Add(new InsightRow(level, $"Wi-Fi: {wifi.Ssid}", $"{text} {link}".Trim(), $"{wifi.SignalPercent}%"));
                     }
@@ -447,7 +450,7 @@ public sealed partial class InsightModel : ObservableObject
                         rows.Add(new InsightRow(Severity.Skipped, Strings.F("S_6eacfddc54", "DNS: {0}", d.Adapter), string.Join(", ", d.Servers), Strings.F("S_649df36bc2", "{0} server(s)", d.Servers.Count)));
                     }
 
-                    return (rows, wifi == null ? [Strings.Get("S_6e4683ab86", "No Wi-Fi connection was found (or Windows is not set to English, which the Wi-Fi reader needs). Wired and DNS details are shown when available.")] : [], Strings.Get("S_a2b1e58a1b", "Test latency"));
+                    return (rows, wifi is null ? [Strings.Get("S_6e4683ab86", "No Wi-Fi connection was found (or Windows is not set to English, which the Wi-Fi reader needs). Wired and DNS details are shown when available.")] : [], Strings.Get("S_a2b1e58a1b", "Test latency"));
                 }
         }
     }

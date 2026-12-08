@@ -25,7 +25,7 @@ public sealed partial class MaintenanceViewModel(IDialogService dialogs) : Obser
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task RunAsync(MaintenanceAction? action)
     {
-        if (action == null)
+        if (action is null)
         {
             return;
         }
@@ -46,10 +46,10 @@ public sealed partial class MaintenanceViewModel(IDialogService dialogs) : Obser
 
         try
         {
-            var (ok, message) = await MaintenanceActions.RunAsync(action);
-            ResultLevel = ok ? NoticeLevel.Success : NoticeLevel.Warning;
+            var outcome = await MaintenanceActions.RunAsync(action);
+            ResultLevel = outcome.IsSuccess ? NoticeLevel.Success : NoticeLevel.Warning;
             ResultTitle = action.Title;
-            ResultMessage = message;
+            ResultMessage = outcome.Message;
             HasResult = true;
         }
         finally

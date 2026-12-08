@@ -13,7 +13,7 @@ public sealed class CheckItem
         Summary = r.Summary;
         Detail = r.Detail;
         Remedy = r.Remedy ?? "";
-        HasRemedy = r.Remedy != null;
+        HasRemedy = r.Remedy is not null;
         HasDetail = r.Detail.Length > 0;
         (Glyph, SeverityText) = r.Severity switch
         {

@@ -12,8 +12,9 @@ internal static class Removal
     /// <summary>
     /// Sends the items to the Recycle Bin through the given guard (which returns a rejection reason or null).
     /// </summary>
-    public static async Task<ReviewResult> RecycleAsync(string title, IEnumerable<ReviewRow> rows, Func<string, string?> guard, IEnumerable<string>? extraNotes = null) =>
-        Describe(title, await Cleaner.RecycleAsync(rows.Where(r => r.Path != null).Select(r => (r.Path!, r.Bytes)), guard), permanent: false, extraNotes);
+    public static async Task<ReviewResult> RecycleAsync(
+        string title, IEnumerable<ReviewRow> rows, Func<string, string?> guard, CancellationToken ct, IEnumerable<string>? extraNotes = null) =>
+        Describe(title, await Cleaner.RecycleAsync(rows.Where(r => r.Path is not null).Select(r => (r.Path!, r.Bytes)), guard, ct), permanent: false, extraNotes);
 
     public static ReviewResult Describe(string title, CleanOutcome outcome, bool permanent, IEnumerable<string>? extraNotes = null)
     {

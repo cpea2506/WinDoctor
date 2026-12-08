@@ -11,19 +11,19 @@ public class LocalizationWiringTests
     private static string? AppFolder()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src", "WinDoctor")))
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "src", "WinDoctor")))
         {
             dir = dir.Parent;
         }
 
-        return dir == null ? null : Path.Combine(dir.FullName, "src", "WinDoctor");
+        return dir is null ? null : Path.Combine(dir.FullName, "src", "WinDoctor");
     }
 
     [Fact]
     public void No_uid_is_used_twice_on_one_page_unless_it_is_a_shared_name()
     {
         var app = AppFolder();
-        if (app == null)
+        if (app is null)
         {
             return; // sources not next to the tests
         }
@@ -41,7 +41,7 @@ public class LocalizationWiringTests
     public void Resource_file_has_no_duplicate_names_and_every_xaml_uid_has_an_entry()
     {
         var app = AppFolder();
-        if (app == null)
+        if (app is null)
         {
             return;
         }

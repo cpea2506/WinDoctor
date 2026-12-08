@@ -7,7 +7,7 @@ public sealed class ReviewModelFactory(IDialogService dialogs, ITaskbarService t
 {
     public ReviewModel Create(ReviewKind kind) => new(CreateSource(kind), dialogs, taskbar);
 
-    public static ReviewSource CreateSource(ReviewKind kind) => kind switch
+    public static IReviewSource CreateSource(ReviewKind kind) => kind switch
     {
         ReviewKind.Clean => new TargetCleanSource(TargetFlavor.Clean),
         ReviewKind.Developer => new TargetCleanSource(TargetFlavor.Developer),

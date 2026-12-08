@@ -8,15 +8,15 @@ namespace WinDoctor.Features.Review;
 /// <summary>
 /// Items in Downloads nobody has touched for a while. They go to the Recycle Bin.
 /// </summary>
-public sealed class DownloadsSource : ReviewSource
+public sealed class DownloadsSource : IReviewSource
 {
-    public override string Title => Strings.Get("S_a862c2b21b", "Downloads");
-    public override string Description => Strings.F("S_31aa132fa1", "Items in Downloads that you have not touched for {0} days. They go to the Recycle Bin, so you can restore them.", DownloadsAudit.StaleDays);
-    public override string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
-    public override string EmptyTitle => Strings.Get("S_bb57e0ee9c", "Downloads is tidy");
-    public override string EmptyMessage => Strings.Get("S_23f6ce793f", "Nothing in Downloads has gone untouched long enough to suggest.");
+    public string Title => Strings.Get("S_a862c2b21b", "Downloads");
+    public string Description => Strings.F("S_31aa132fa1", "Items in Downloads that you have not touched for {0} days. They go to the Recycle Bin, so you can restore them.", DownloadsAudit.StaleDays);
+    public string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
+    public string EmptyTitle => Strings.Get("S_bb57e0ee9c", "Downloads is tidy");
+    public string EmptyMessage => Strings.Get("S_23f6ce793f", "Nothing in Downloads has gone untouched long enough to suggest.");
 
-    public override Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
+    public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var now = DateTime.UtcNow;
         var rows = DownloadsAudit.Scan(KnownFolders.Downloads, now).Select(d => new ReviewRow
@@ -31,25 +31,30 @@ public sealed class DownloadsSource : ReviewSource
         return new ReviewScan(rows);
     }, ct);
 
-    public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) =>
-        Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard);
+    public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
+
+    public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: false);
+
+    public bool ShowsSize => true;
+
+    public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) =>
+        Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard, ct);
 }
 
 /// <summary>
 /// Big files nobody has opened for a long time, in your personal folders (and any folder dropped on the page).
 /// </summary>
-public sealed class LargeOldSource : ReviewSource
+public sealed class LargeOldSource : IReviewSource, IDropTargetSource
 {
     private readonly List<string> _extraRoots = [];
 
-    public override string Title => Strings.Get("S_9c6b5bc8fb", "Large and old");
-    public override string Description => Strings.F("S_19d190d99f", "Files over {0} MB in your personal folders, untouched for {1} days. They go to the Recycle Bin.", LargeOldFiles.MinBytes / (1024 * 1024), LargeOldFiles.MinAgeDays);
-    public override string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
-    public override string EmptyTitle => Strings.Get("S_6f1f9b4fa2", "No large old files");
-    public override string EmptyMessage => Strings.Get("S_e0a7cc4b95", "No big files have sat untouched in your personal folders.");
-    public override bool AcceptsDrops => true;
-
-    public override bool AddRoot(string folder)
+    public string Title => Strings.Get("S_9c6b5bc8fb", "Large and old");
+    public string Description => Strings.F("S_19d190d99f", "Files over {0} MB in your personal folders, untouched for {1} days. They go to the Recycle Bin.", LargeOldFiles.MinBytes / (1024 * 1024), LargeOldFiles.MinAgeDays);
+    public string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
+    public string EmptyTitle => Strings.Get("S_6f1f9b4fa2", "No large old files");
+    public string EmptyMessage => Strings.Get("S_e0a7cc4b95", "No big files have sat untouched in your personal folders.");
+    
+    public bool AddRoot(string folder)
     {
         if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase))
         {
@@ -61,7 +66,7 @@ public sealed class LargeOldSource : ReviewSource
         return true;
     }
 
-    public override Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
+    public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var now = DateTime.UtcNow;
         var roots = KnownFolders.PersonalFolders().Concat(_extraRoots).Distinct(StringComparer.OrdinalIgnoreCase);
@@ -77,22 +82,28 @@ public sealed class LargeOldSource : ReviewSource
         return new ReviewScan(rows);
     }, ct);
 
-    public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) =>
-        Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard);
+    public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
+
+    public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: false);
+
+    public bool ShowsSize => true;
+
+    public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) =>
+        Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard, ct);
 }
 
 /// <summary>
 /// App data folders with no matching installed app. A best guess, so every folder is shown and checked before it goes to the Recycle Bin.
 /// </summary>
-public sealed class LeftoversSource : ReviewSource
+public sealed class LeftoversSource : IReviewSource
 {
-    public override string Title => Strings.Get("S_79dfeb52ec", "Leftovers");
-    public override string Description => Strings.F("S_bb2ba641cc", "App data folders with no matching installed app, untouched for {0} days. This is a best guess, so check each one. They go to the Recycle Bin.", LeftoverFinder.MinAgeDays);
-    public override string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
-    public override string EmptyTitle => Strings.Get("S_5e90064fab", "No leftovers found");
-    public override string EmptyMessage => Strings.Get("S_a1b01ad97a", "Every app data folder matches an installed app or is too recent to flag.");
+    public string Title => Strings.Get("S_79dfeb52ec", "Leftovers");
+    public string Description => Strings.F("S_bb2ba641cc", "App data folders with no matching installed app, untouched for {0} days. This is a best guess, so check each one. They go to the Recycle Bin.", LeftoverFinder.MinAgeDays);
+    public string ActionText => Strings.Get("S_9176708b1e", "Move to Recycle Bin");
+    public string EmptyTitle => Strings.Get("S_5e90064fab", "No leftovers found");
+    public string EmptyMessage => Strings.Get("S_a1b01ad97a", "Every app data folder matches an installed app or is too recent to flag.");
 
-    public override Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
+    public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var now = DateTime.UtcNow;
         var rows = LeftoverFinder.Scan(now, ct: ct).Select(l => new ReviewRow
@@ -107,6 +118,12 @@ public sealed class LeftoversSource : ReviewSource
         return new ReviewScan(rows);
     }, ct);
 
-    public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) =>
-        Removal.RecycleAsync(Title, chosen, p => DeletionGuard.RejectLeftover(p, LeftoverFinder.Roots()));
+    public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
+
+    public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: false);
+
+    public bool ShowsSize => true;
+
+    public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) =>
+        Removal.RecycleAsync(Title, chosen, p => DeletionGuard.RejectLeftover(p, LeftoverFinder.Roots()), ct);
 }

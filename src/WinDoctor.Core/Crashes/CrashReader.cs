@@ -37,7 +37,7 @@ public static class CrashReader
                 {
                     // Kernel-Power 41: BugcheckCode is the first property; 0 means a hard reset or power loss, not a blue screen.
                     var code = r.Properties.Count > 0 ? CrashAnalyzer.ParseBugCheckCode("0x" + Convert.ToUInt32(r.Properties[0].Value ?? 0).ToString("X")) : null;
-                    events.Add(code != null
+                    events.Add(code is not null
                         ? new CrashEvent(Utc(r), CrashKind.BlueScreen, "Blue screen", "Kernel-Power 41", code)
                         : new CrashEvent(Utc(r), CrashKind.UnexpectedShutdown, "Unexpected shutdown", "Kernel-Power 41"));
                 }
@@ -78,7 +78,7 @@ public static class CrashReader
         var deduped = events
             .OrderBy(e => e.TimeUtc)
             .GroupBy(e => e.Kind is CrashKind.BlueScreen or CrashKind.UnexpectedShutdown ? (e.TimeUtc.Ticks / TimeSpan.TicksPerMinute / 5, e.Kind) : (e.TimeUtc.Ticks, e.Kind))
-            .Select(g => g.OrderByDescending(e => e.Code != null).First())
+            .Select(g => g.OrderByDescending(e => e.Code is not null).First())
             .ToList();
 
         return new CrashReport(deduped, ListMinidumps(notes), notes);
@@ -115,7 +115,7 @@ public static class CrashReader
         {
             using var reader = new EventLogReader(new EventLogQuery(log, PathType.LogName, xpath));
 
-            for (EventRecord? r = reader.ReadEvent(); r != null; r = reader.ReadEvent())
+            for (EventRecord? r = reader.ReadEvent(); r is not null; r = reader.ReadEvent())
             {
                 ct.ThrowIfCancellationRequested();
 

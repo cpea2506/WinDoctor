@@ -38,8 +38,7 @@ public sealed class ScanScheduler(ISettingsService settings, SystemModel system,
             return;
         }
 
-        settings.Current.LastScheduledScanUtc = now;
-        settings.Save();
+        settings.Update(s => s with { LastScheduledScanUtc = now });
         await system.RunChecksAsync();
 
         var summary = ScanSummary.Build(system.LastResults);

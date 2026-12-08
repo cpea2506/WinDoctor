@@ -66,7 +66,7 @@ public sealed partial class StartupViewModel(IDialogService dialogs) : Observabl
     [RelayCommand]
     private async Task RemoveAsync(StartupRow? row)
     {
-        if (row == null)
+        if (row is null)
         {
             return;
         }

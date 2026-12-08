@@ -16,7 +16,7 @@ public class ReportHeadlineTests
     [Fact]
     public void Html_report_includes_the_headline_and_encodes_it()
     {
-        var html = ReportWriter.ToHtml([], DateTime.Now, "PC", "Windows", new ReportWriter.Headline(92, "Healthy <b>", "All good.", 2048));
+        var html = ReportWriter.ToHtml([], DateTime.Now, "PC", "Windows", new ReportWriter.Headline(new Percent(92), "Healthy <b>", "All good.", 2048));
         Assert.Contains("92 / 100", html);
         Assert.Contains("Healthy &lt;b&gt;", html);
         Assert.Contains("2 KB", html);

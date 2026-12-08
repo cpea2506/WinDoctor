@@ -23,7 +23,7 @@ public class DuplicateFinderTests : IDisposable
         var p = Path.Combine(_dir, name);
         Directory.CreateDirectory(Path.GetDirectoryName(p)!);
         File.WriteAllBytes(p, data);
-        if (when != null)
+        if (when is not null)
         {
             File.SetLastWriteTimeUtc(p, when.Value);
         }

@@ -71,7 +71,7 @@ public static class LeftoverFinder
         return false;
     }
 
-    public static HashSet<string> InstalledNames()
+    public static IReadOnlySet<string> InstalledNames()
     {
         var set = new HashSet<string>();
         void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) { set.Add(Normalize(v)); } }
@@ -86,7 +86,7 @@ public static class LeftoverFinder
             try
             {
                 using var k = hive.OpenSubKey(path);
-                if (k == null)
+                if (k is null)
                 {
                     continue;
                 }

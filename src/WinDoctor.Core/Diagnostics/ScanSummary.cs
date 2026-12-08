@@ -14,6 +14,8 @@ public static class ScanSummary
     /// </summary>
     public static ScanSummaryResult Build(IReadOnlyList<CheckResult> results)
     {
+        ArgumentNullException.ThrowIfNull(results);
+
         var crit = results.Where(r => r.Severity == Severity.Critical).ToList();
         var warn = results.Where(r => r.Severity == Severity.Warn).ToList();
 

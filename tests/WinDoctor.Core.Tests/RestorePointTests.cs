@@ -35,5 +35,5 @@ public class RestorePointTests
     [InlineData("WinDoctor 2026-12-08 22:00", true)]
     [InlineData("x'; calc; '", false)]
     [InlineData("", false)]
-    public void Descriptions_are_plain_text_only(string d, bool ok) => Assert.Equal(ok, RestorePoints.IsSafeDescription(d));
+    public void Descriptions_are_plain_text_only(string d, bool ok) => Assert.Equal(ok, RestorePointDescription.TryCreate(d, out _));
 }

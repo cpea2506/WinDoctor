@@ -53,6 +53,8 @@ public static class NetworkInfo
     /// </summary>
     public static WifiInfo? ParseWifi(string netsh)
     {
+        ArgumentNullException.ThrowIfNull(netsh);
+
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var line in netsh.Replace("\r\n", "\n").Split('\n'))
@@ -93,8 +95,16 @@ public static class NetworkInfo
             map.GetValueOrDefault("Radio type"), map.GetValueOrDefault("Channel"));
     }
 
+    /// <summary>
+    /// How long "netsh" may take before the Wi-Fi reading is given up.
+    /// </summary>
+    public static readonly TimeSpan WifiTimeout = TimeSpan.FromSeconds(10);
+
     public static async Task<WifiInfo?> ReadWifiAsync(CancellationToken ct = default)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(WifiTimeout);
+
         try
         {
             var psi = new ProcessStartInfo("netsh", "wlan show interfaces")
@@ -106,15 +116,19 @@ public static class NetworkInfo
             };
             using var p = Process.Start(psi);
 
-            if (p == null)
+            if (p is null)
             {
                 return null;
             }
 
-            var text = await p.StandardOutput.ReadToEndAsync(ct);
-            await p.WaitForExitAsync(ct);
+            var text = await p.StandardOutput.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+            await p.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
 
             return ParseWifi(text);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return null; // netsh did not answer in time
         }
         catch (OperationCanceledException)
         {
@@ -183,7 +197,7 @@ public static class NetworkInfo
 
             try
             {
-                var reply = await ping.SendPingAsync(host, 1500);
+                var reply = await ping.SendPingAsync(host, 1500).ConfigureAwait(false);
 
                 if (reply.Status == IPStatus.Success)
                 {

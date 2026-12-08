@@ -66,9 +66,11 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _settings.Current.ScheduledScan = SettingChoices.At(SettingChoices.Schedules, value);
-        _settings.Current.LastScheduledScanUtc = _clock.GetUtcNow().UtcDateTime; // the first scan comes one full interval from now
-        _settings.Save();
+        var schedule = SettingChoices.At(SettingChoices.Schedules, value);
+        var now = _clock.GetUtcNow().UtcDateTime;
+
+        // The first scan comes one full interval from now.
+        _settings.Update(s => s with { ScheduledScan = schedule, LastScheduledScanUtc = now });
     }
 
     partial void OnTrayOnChanged(bool value)
@@ -78,8 +80,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _settings.Current.ShowInTray = value;
-        _settings.Save();
+        _settings.Update(s => s with { ShowInTray = value });
         _tray.Apply();
     }
 
@@ -90,8 +91,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _settings.Current.Nudges = value;
-        _settings.Save();
+        _settings.Update(s => s with { Nudges = value });
     }
 
     partial void OnUpdatesOnChanged(bool value)
@@ -101,8 +101,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _settings.Current.CheckForUpdates = value;
-        _settings.Save();
+        _settings.Update(s => s with { CheckForUpdates = value });
     }
 
     async partial void OnStartupOnChanged(bool value)
@@ -123,8 +122,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _settings.Current.LaunchAtSignIn = value;
-        _settings.Save();
+        _settings.Update(s => s with { LaunchAtSignIn = value });
     }
 
     /// <summary>
@@ -152,7 +150,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         CheckResult = Strings.Get("S_820d6004b0", "Checking…");
         var release = await _updates.CheckAsync(manual: true);
-        CheckResult = release == null
+        CheckResult = release is null
             ? Strings.Get("S_d3ef021021", "Could not find a release. You may be offline, or none is published yet.")
             : UpdateChecker.IsNewer(release.Version, AppInfo.Version)
                 ? Strings.F("S_6de04fe824", "Version {0}.{1}.{2} is available.", release.Version.Major, release.Version.Minor, Math.Max(release.Version.Build, 0))

@@ -49,7 +49,7 @@ public sealed partial class TabHostPage : Page, IShowHide
     {
         var item = Bar.Items.FirstOrDefault(i => (string?)i.Tag == key);
 
-        if (item == null)
+        if (item is null)
         {
             return false;
         }
@@ -73,13 +73,13 @@ public sealed partial class TabHostPage : Page, IShowHide
 
         var tab = _tabs.FirstOrDefault(t => t.Key == key);
 
-        if (tab == null)
+        if (tab is null)
         {
             return;
         }
 
         // One Frame per tab, kept once opened, so each tab keeps its scroll position and results.
-        if (_current != null && _frames.TryGetValue(_current, out var prev))
+        if (_current is not null && _frames.TryGetValue(_current, out var prev))
         {
             (prev.Content as IShowHide)?.OnHidden();
             prev.Visibility = Visibility.Collapsed;
@@ -102,7 +102,7 @@ public sealed partial class TabHostPage : Page, IShowHide
     public void OnShown() => (CurrentFrame?.Content as IShowHide)?.OnShown();
     public void OnHidden() => (CurrentFrame?.Content as IShowHide)?.OnHidden();
 
-    private Frame? CurrentFrame => _current != null && _frames.TryGetValue(_current, out var f) ? f : null;
+    private Frame? CurrentFrame => _current is not null && _frames.TryGetValue(_current, out var f) ? f : null;
 }
 
 /// <summary>

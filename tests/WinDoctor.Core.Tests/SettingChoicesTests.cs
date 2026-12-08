@@ -15,7 +15,7 @@ public class SettingChoicesTests
     {
         Assert.Equal(index, SettingChoices.IndexOf(SettingChoices.Themes, saved));
 
-        if (saved != null && index > 0)
+        if (saved is not null && index > 0)
         {
             Assert.Equal(saved, SettingChoices.At(SettingChoices.Themes, index));
         }

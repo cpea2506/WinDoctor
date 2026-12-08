@@ -81,7 +81,7 @@ public static class CleanRules
         isRunning ??= name => Process.GetProcessesByName(name).Length > 0;
 
         var blocker = target.BlockingProcesses?.FirstOrDefault(isRunning);
-        if (blocker != null)
+        if (blocker is not null)
         {
             return new CleanCandidate(target, [], $"{blocker} is running. Close it to include this.");
         }

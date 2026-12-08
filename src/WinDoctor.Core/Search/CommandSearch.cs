@@ -11,6 +11,10 @@ public static class CommandSearch
     /// </summary>
     public static int Score(string query, string title, string keywords = "")
     {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(keywords);
+
         var q = query.Trim();
 
         if (q.Length == 0)

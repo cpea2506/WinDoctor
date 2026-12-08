@@ -31,9 +31,27 @@ public sealed partial class ReviewPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e) => Model.CancelScan();
 
     // Shell menu on rows (the row's path or details travel in the item's Tag).
-    private void Reveal_Click(object sender, RoutedEventArgs e) => _shell.OpenLocation(((FrameworkElement)sender).Tag as string);
-    private void CopyPath_Click(object sender, RoutedEventArgs e) => _shell.Copy(((FrameworkElement)sender).Tag as string);
-    private void Properties_Click(object sender, RoutedEventArgs e) => _shell.ShowProperties(((FrameworkElement)sender).Tag as string);
+    private void Reveal_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string path })
+        {
+            _shell.OpenLocation(path);
+        }
+    }
+    private void CopyPath_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string text })
+        {
+            _shell.Copy(text);
+        }
+    }
+    private void Properties_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string path })
+        {
+            _shell.ShowProperties(path);
+        }
+    }
 
     private void EmptyScan_Click(object sender, RoutedEventArgs e) => Model.ScanCommand.Execute(null);
     private void SelectAll_Click(object sender, RoutedEventArgs e) => RowList.SelectAll();
