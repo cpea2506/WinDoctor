@@ -15,9 +15,9 @@ It shows what it will touch, asks before anything irreversible, and sends undoab
 - **Notification area icon** with the health verdict; optional notifications for lasting problems.
 
 ## Build
-    dotnet build src/WinDoctor.App -p:Platform=x64
+    dotnet build src/WinDoctor -p:Platform=x64
     dotnet test tests/WinDoctor.Core.Tests
-    src\WinDoctor.App\bin\x64\Debug\net10.0-windows10.0.19041.0\WinDoctor.App.exe
+    src\WinDoctor\bin\x64\Debug\net10.0-windows10.0.19041.0\WinDoctor.exe
 
 Needs the .NET 10 SDK on Windows 10 1809 or newer. See `docs/ARCHITECTURE.md` for the layout and the rules the code follows.
 
@@ -31,5 +31,5 @@ The release workflow tests, publishes a self-contained x64 build, zips it with a
 
 ## Layout
     src/WinDoctor.Core   checks, rules, scanners, guards (no UI, unit tested)
-    src/WinDoctor.App    WinUI 3 app
+    src/WinDoctor    WinUI 3 app
     tests/               xUnit tests

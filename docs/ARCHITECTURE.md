@@ -5,7 +5,7 @@ This file is the plan for the source layout and the rules the code follows. Beha
 ## Layers
 
     WinDoctor.Core        pure .NET (Windows APIs allowed, no WinUI). Scans, rules, parsing, formatting, decisions. Unit tested.
-    WinDoctor.App         WinUI 3 shell, views, view models, platform integration. Wires Core to the UI.
+    WinDoctor         WinUI 3 shell, views, view models, platform integration. Wires Core to the UI.
     WinDoctor.Core.Tests  xUnit tests for Core, plus guards on App wiring that need no UI (resources, uids).
 
 Dependency flow is one way: App -> Core. Core must not reference WinUI, Windows App SDK or any App type. Anything testable
@@ -13,7 +13,7 @@ Dependency flow is one way: App -> Core. Core must not reference WinUI, Windows 
 
 ## Source layout
 
-    src/WinDoctor.App
+    src/WinDoctor
       App.xaml(.cs)            application object, composition root (DI container)
       Shell/                   MainWindow, title bar search, window bounds, scheduler, notifications host
       Navigation/              NavMap, navigation service, tab host
@@ -50,7 +50,7 @@ Dependency flow is one way: App -> Core. Core must not reference WinUI, Windows 
 ## What the restructure changed
 
 - Layout: `Shell/`, `Navigation/`, `Services/`, `Platform/` (with `Tray/`), `Features/<Feature>/{View,ViewModel}`, `Controls/`, `Styles/`, `Resources/`.
-  Namespaces mirror the folders (`WinDoctor.App.Features.Overview` covers both View and ViewModel); App namespaces are imported globally in `GlobalUsings.cs`.
+  Namespaces mirror the folders (`WinDoctor.Features.Overview` covers both View and ViewModel); App namespaces are imported globally in `GlobalUsings.cs`.
 - Composition: `App.xaml.cs` is the only composition root (Microsoft.Extensions.DependencyInjection). Pages get their view model with `App.GetService<T>()`;
   everything else receives its dependencies through constructors. Services: settings, navigation, dialogs, theme, notifications, updates,
   taskbar, timers, shell actions, `TimeProvider`.

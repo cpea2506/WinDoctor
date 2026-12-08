@@ -2,7 +2,7 @@
 # Run from the repo root:  .\tests\ui\ui-tests.ps1
 param(
     [int]$AppPid = 0,
-    [string]$ExePath = (Join-Path $PSScriptRoot '..\..\src\WinDoctor.App\bin\x64\Debug\net10.0-windows10.0.19041.0\WinDoctor.App.exe'),
+    [string]$ExePath = (Join-Path $PSScriptRoot '..\..\src\WinDoctor\bin\x64\Debug\net10.0-windows10.0.19041.0\WinDoctor.exe'),
     [ValidateNotNullOrEmpty()][string]$WorkflowId = [guid]::NewGuid().ToString('N'),
     [string]$ArtifactDirectory = (Join-Path $PSScriptRoot ('artifacts\' + [guid]::NewGuid().ToString('N')))
 )
@@ -55,7 +55,7 @@ try {
     $ArtifactDirectory = [IO.Path]::GetFullPath($ArtifactDirectory)
     New-Item -ItemType Directory -Force -Path $ArtifactDirectory | Out-Null
     if ($AppPid -le 0) {
-        if (Get-Process WinDoctor.App -ErrorAction SilentlyContinue) {
+        if (Get-Process WinDoctor -ErrorAction SilentlyContinue) {
             throw 'WinDoctor is already running (single-instance). Close it, or pass -AppPid.'
         }
         $startedProc = Start-Process -FilePath (Resolve-Path $ExePath) -PassThru
@@ -122,9 +122,9 @@ try {
         Start-Sleep -Seconds 2   # the page takes a second sample about 1 s after load to fill in CPU %; wait it out
         Save-Screenshot '10-processes.png'
         # Pick WinDoctor itself: its PID is known, and it always has loaded files and a command line.
-        Invoke-Ui @('set-value', 'ProcessSearchBox', 'WinDoctor.App')
+        Invoke-Ui @('set-value', 'ProcessSearchBox', 'WinDoctor')
         Invoke-Ui @('wait-for', 'ProcessStatus', '--contains', '--value', 'match', '-t', '5000')
-        Invoke-Ui @('click', "WinDoctor.App, PID $AppPid")
+        Invoke-Ui @('click', "WinDoctor, PID $AppPid")
         Invoke-Ui @('wait-for', 'ProcessDetailTitle', '--contains', '--value', "PID $AppPid", '-t', '8000')
         Invoke-Ui @('wait-for', 'ProcessFilesExpander', '-t', '8000')
         Invoke-Ui @('invoke', 'ProcessFilesExpander')            # expand "Loaded files"
@@ -132,38 +132,38 @@ try {
         Save-Screenshot '11-process-detail.png'
     }
     Test-UI 'Clicking the open sidebar entry returns to its first tab' {
-    Go 'files:leftovers' 'ReviewStatus'
-    Invoke-Ui @('invoke', 'Nav_files')
-    Invoke-Ui @('wait-for', 'Tab_downloads', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
-}
-Test-UI 'A section remembers its open tab when you leave and come back' {
-    Go 'files:leftovers' 'ReviewStatus'
-    Invoke-Ui @('invoke', 'Nav_processes')
-    Invoke-Ui @('wait-for', 'ProcessList', '-t', '8000')
-    Invoke-Ui @('invoke', 'Nav_files')
-    Invoke-Ui @('wait-for', 'Tab_leftovers', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
-}
-Test-UI 'A second launch hands its request to the running app and exits' {
-    Go 'overview' 'Nav_overview'
-    $second = Start-Process -FilePath (Resolve-Path $ExePath) -ArgumentList '--settings' -PassThru
-    if (-not $second.WaitForExit(15000)) { try { $second.Kill() } catch { }; throw 'The second copy did not exit (single-instance redirect failed).' }
-    Invoke-Ui @('wait-for', 'TrayToggle', '-t', '10000')   # the first copy opened Settings
-}
-Test-UI 'Right-click on a startup row opens the shell menu' {
-    Go 'startup:startup' 'StartupList'
-    Invoke-Ui @('wait-for', 'StartupStatus', '--contains', '--value', 'startup item(s)', '-t', '20000')
-    Invoke-Ui @('click', 'StartupList', '--right')   # centre of the list lands on a row
-    Invoke-Ui @('wait-for', 'Copy path', '-t', '5000')
-    Invoke-Ui @('wait-for', 'Properties', '-t', '5000')
-    Invoke-Ui @('click', 'Copy path')    # harmless: puts the path on the clipboard and closes the menu
-}
-Test-UI 'Back button returns to the previous section' {
-    Go 'checks' 'RunChecksButton'
-    Go 'processes' 'ProcessList'
-    Invoke-Ui @('invoke', 'PART_BackButton')
-    Invoke-Ui @('wait-for', 'RunChecksButton', '-t', '8000')   # back on Checks, not Overview
-}
-Test-UI 'Maintenance page lists actions' { Go 'maintenance:maintenance' 'RunMaintenanceButton'; Save-Screenshot '07-maintenance.png' }
+        Go 'files:leftovers' 'ReviewStatus'
+        Invoke-Ui @('invoke', 'Nav_files')
+        Invoke-Ui @('wait-for', 'Tab_downloads', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
+    }
+    Test-UI 'A section remembers its open tab when you leave and come back' {
+        Go 'files:leftovers' 'ReviewStatus'
+        Invoke-Ui @('invoke', 'Nav_processes')
+        Invoke-Ui @('wait-for', 'ProcessList', '-t', '8000')
+        Invoke-Ui @('invoke', 'Nav_files')
+        Invoke-Ui @('wait-for', 'Tab_leftovers', '-p', 'IsSelected', '--value', 'True', '-t', '8000')
+    }
+    Test-UI 'A second launch hands its request to the running app and exits' {
+        Go 'overview' 'Nav_overview'
+        $second = Start-Process -FilePath (Resolve-Path $ExePath) -ArgumentList '--settings' -PassThru
+        if (-not $second.WaitForExit(15000)) { try { $second.Kill() } catch { }; throw 'The second copy did not exit (single-instance redirect failed).' }
+        Invoke-Ui @('wait-for', 'TrayToggle', '-t', '10000')   # the first copy opened Settings
+    }
+    Test-UI 'Right-click on a startup row opens the shell menu' {
+        Go 'startup:startup' 'StartupList'
+        Invoke-Ui @('wait-for', 'StartupStatus', '--contains', '--value', 'startup item(s)', '-t', '20000')
+        Invoke-Ui @('click', 'StartupList', '--right')   # centre of the list lands on a row
+        Invoke-Ui @('wait-for', 'Copy path', '-t', '5000')
+        Invoke-Ui @('wait-for', 'Properties', '-t', '5000')
+        Invoke-Ui @('click', 'Copy path')    # harmless: puts the path on the clipboard and closes the menu
+    }
+    Test-UI 'Back button returns to the previous section' {
+        Go 'checks' 'RunChecksButton'
+        Go 'processes' 'ProcessList'
+        Invoke-Ui @('invoke', 'PART_BackButton')
+        Invoke-Ui @('wait-for', 'RunChecksButton', '-t', '8000')   # back on Checks, not Overview
+    }
+    Test-UI 'Maintenance page lists actions' { Go 'maintenance:maintenance' 'RunMaintenanceButton'; Save-Screenshot '07-maintenance.png' }
     Test-UI 'Settings page shows toggles' {
         Go 'settings' 'TrayToggle'
         foreach ($id in 'NudgeToggle', 'UpdateToggle', 'CheckNowButton') { Invoke-Ui @('wait-for', $id, '-t', '3000') }

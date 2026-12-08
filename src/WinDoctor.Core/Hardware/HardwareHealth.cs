@@ -123,6 +123,12 @@ public static class HardwareHealth
 
     private static string BusName(object? v) => Convert.ToInt32(v ?? 0) switch
     {
-        17 => "NVMe", 11 => "SATA", 8 => "RAID", 7 => "USB", 3 => "ATA", 10 => "SAS", _ => "",
+        17 => "NVMe",
+        11 => "SATA",
+        8 => "RAID",
+        7 => "USB",
+        3 => "ATA",
+        10 => "SAS",
+        _ => "",
     };
 }

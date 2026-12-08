@@ -23,6 +23,6 @@ public class LaunchArgumentTests
 
     [Fact]
     public void Sign_in_command_is_quoted_and_hidden() =>
-        Assert.Equal("\"C:\\Program Files\\WinDoctor\\WinDoctor.App.exe\" --background", LaunchArguments.SignInCommand(@"C:\Program Files\WinDoctor\WinDoctor.App.exe"));
+        Assert.Equal("\"C:\\Program Files\\WinDoctor\\WinDoctor.exe\" --background", LaunchArguments.SignInCommand(@"C:\Program Files\WinDoctor\WinDoctor.exe"));
 }
 

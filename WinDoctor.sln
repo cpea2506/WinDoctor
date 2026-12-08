@@ -11,7 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinDoctor.Core.Tests", "tests\WinDoctor.Core.Tests\WinDoctor.Core.Tests.csproj", "{E3450F92-9281-419B-8DCC-F22FD60976C7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinDoctor.App", "src\WinDoctor.App\WinDoctor.App.csproj", "{1C6B4BFF-675B-48A5-B339-AF9CCD154D59}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinDoctor", "src\WinDoctor\WinDoctor.csproj", "{1C6B4BFF-675B-48A5-B339-AF9CCD154D59}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

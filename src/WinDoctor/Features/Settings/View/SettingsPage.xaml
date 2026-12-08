@@ -1,0 +1,114 @@
+﻿<Page
+  x:Class="WinDoctor.Features.Settings.SettingsPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinDoctor.Controls">
+
+  <ScrollViewer>
+    <StackPanel
+      MaxWidth="1000"
+      Margin="{StaticResource PageMargin}"
+      HorizontalAlignment="Stretch"
+      Spacing="4">
+      <TextBlock
+        x:Uid="Title_settings"
+        Margin="0,0,0,12"
+        Style="{StaticResource TitleTextBlockStyle}" />
+
+      <TextBlock x:Uid="L3_SettingsPage_1" Style="{StaticResource SectionHeaderStyle}" />
+      <controls:SettingsRow x:Uid="L3_SettingsPage_2" Glyph="&#xE790;">
+        <ComboBox
+          x:Uid="L3_SettingsPage_3"
+          MinWidth="200"
+          AutomationProperties.AutomationId="ThemeBox"
+          SelectedIndex="{x:Bind Vm.ThemeIndex, Mode=TwoWay}">
+          <ComboBoxItem x:Uid="L3_SettingsPage_4" Tag="System" />
+          <ComboBoxItem x:Uid="L3_SettingsPage_5" Tag="Light" />
+          <ComboBoxItem x:Uid="L3_SettingsPage_6" Tag="Dark" />
+        </ComboBox>
+      </controls:SettingsRow>
+
+      <TextBlock x:Uid="L3_SettingsPage_7" Style="{StaticResource SectionHeaderStyle}" />
+      <controls:SettingsRow x:Uid="L3_SettingsPage_8" Glyph="&#xE7E8;">
+        <ToggleSwitch
+          x:Uid="L3_SettingsPage_9"
+          MinWidth="0"
+          AutomationProperties.AutomationId="StartupToggle"
+          IsOn="{x:Bind Vm.StartupOn, Mode=TwoWay}" />
+      </controls:SettingsRow>
+      <StackPanel Spacing="2">
+        <controls:SettingsRow x:Uid="L3_SettingsPage_10" Glyph="&#xEA8F;">
+          <ToggleSwitch
+            x:Uid="L3_SettingsPage_11"
+            MinWidth="0"
+            AutomationProperties.AutomationId="TrayToggle"
+            IsOn="{x:Bind Vm.TrayOn, Mode=TwoWay}" />
+        </controls:SettingsRow>
+
+        <controls:SettingsRow x:Uid="L3_SettingsPage_12">
+          <ToggleSwitch
+            x:Uid="L3_SettingsPage_13"
+            MinWidth="0"
+            AutomationProperties.AutomationId="NudgeToggle"
+            IsEnabled="{x:Bind Vm.CanChangeNudges, Mode=OneWay}"
+            IsOn="{x:Bind Vm.NudgesOn, Mode=TwoWay}" />
+        </controls:SettingsRow>
+
+      </StackPanel>
+      <controls:SettingsRow x:Uid="L3_SettingsPage_14" Glyph="&#xE7E7;">
+        <Button
+          x:Uid="L3_SettingsPage_15"
+          AutomationProperties.AutomationId="TestNotificationButton"
+          Command="{x:Bind Vm.SendTestNotificationCommand, Mode=OneTime}" />
+      </controls:SettingsRow>
+
+      <TextBlock x:Uid="L3_SettingsPage_16" Style="{StaticResource SectionHeaderStyle}" />
+      <controls:SettingsRow x:Uid="L3_SettingsPage_17" Glyph="&#xE787;">
+        <ComboBox
+          x:Uid="L3_SettingsPage_18"
+          MinWidth="200"
+          AutomationProperties.AutomationId="ScheduleBox"
+          SelectedIndex="{x:Bind Vm.ScheduleIndex, Mode=TwoWay}">
+          <ComboBoxItem x:Uid="L3_SettingsPage_19" Tag="Off" />
+          <ComboBoxItem x:Uid="L3_SettingsPage_20" Tag="Daily" />
+          <ComboBoxItem x:Uid="L3_SettingsPage_21" Tag="Weekly" />
+        </ComboBox>
+      </controls:SettingsRow>
+
+      <TextBlock x:Uid="L3_SettingsPage_22" Style="{StaticResource SectionHeaderStyle}" />
+      <StackPanel Spacing="2">
+        <controls:SettingsRow x:Uid="L3_SettingsPage_23" Glyph="&#xE895;">
+          <ToggleSwitch
+            x:Uid="L3_SettingsPage_24"
+            MinWidth="0"
+            AutomationProperties.AutomationId="UpdateToggle"
+            IsOn="{x:Bind Vm.UpdatesOn, Mode=TwoWay}" />
+        </controls:SettingsRow>
+
+        <controls:SettingsRow x:Uid="L3_SettingsPage_25">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock
+              VerticalAlignment="Center"
+              AutomationProperties.AutomationId="CheckResult"
+              Style="{StaticResource SecondaryCaptionStyle}"
+              Text="{x:Bind Vm.CheckResult, Mode=OneWay}" />
+
+            <Button
+              x:Uid="L3_SettingsPage_26"
+              AutomationProperties.AutomationId="CheckNowButton"
+              Command="{x:Bind Vm.CheckNowCommand, Mode=OneTime}" />
+          </StackPanel>
+        </controls:SettingsRow>
+
+      </StackPanel>
+      <controls:SettingsRow x:Uid="L3_SettingsPage_27" Glyph="&#xE8B7;">
+        <TextBlock
+          MaxWidth="360"
+          IsTextSelectionEnabled="True"
+          Style="{StaticResource SecondaryCaptionStyle}"
+          Text="{x:Bind Vm.SettingsPath, Mode=OneTime}"
+          TextWrapping="Wrap" />
+      </controls:SettingsRow>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

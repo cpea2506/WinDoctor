@@ -82,28 +82,28 @@ public static partial class CrashAnalyzer
             switch (g.Key.Kind)
             {
                 case CrashKind.BlueScreen:
-                {
-                    string code = g.Key.Key;
-                    string title = BugChecks.TryGetValue(code, out var b) ? $"Blue screen: {b.Name}" : $"Blue screen {code}";
-                    groups.Add(new CrashGroup(CrashKind.BlueScreen, code, title,
-                        code == "unknown" ? "Windows restarted after a stop error but did not record the code." : DescribeBugCheck(code),
-                        count, list[0].TimeUtc, last.TimeUtc, recent || count >= 3 ? Severity.Critical : Severity.Warn));
-                    break;
-                }
+                    {
+                        string code = g.Key.Key;
+                        string title = BugChecks.TryGetValue(code, out var b) ? $"Blue screen: {b.Name}" : $"Blue screen {code}";
+                        groups.Add(new CrashGroup(CrashKind.BlueScreen, code, title,
+                            code == "unknown" ? "Windows restarted after a stop error but did not record the code." : DescribeBugCheck(code),
+                            count, list[0].TimeUtc, last.TimeUtc, recent || count >= 3 ? Severity.Critical : Severity.Warn));
+                        break;
+                    }
                 case CrashKind.UnexpectedShutdown:
                     groups.Add(new CrashGroup(CrashKind.UnexpectedShutdown, "power", "Unexpected shutdowns",
                         "Windows was not shut down cleanly: a power cut, a held power button, or a freeze. If it repeats, check the power supply, temperatures and drivers.",
                         count, list[0].TimeUtc, last.TimeUtc, count >= 3 ? Severity.Critical : Severity.Warn));
                     break;
                 case CrashKind.AppCrash:
-                {
-                    string module = list.GroupBy(e => e.Detail).OrderByDescending(x => x.Count()).First().Key;
-                    string hint = ModuleHints.GetValueOrDefault(module,
-                        module.Length > 0 ? $"It failed inside {module}. If this repeats, update or reinstall the app." : "If this repeats, update or reinstall the app.");
-                    groups.Add(new CrashGroup(CrashKind.AppCrash, g.Key.Key, $"{last.Name} keeps closing unexpectedly",
-                        hint, count, list[0].TimeUtc, last.TimeUtc, count >= 5 && recent ? Severity.Warn : Severity.Ok));
-                    break;
-                }
+                    {
+                        string module = list.GroupBy(e => e.Detail).OrderByDescending(x => x.Count()).First().Key;
+                        string hint = ModuleHints.GetValueOrDefault(module,
+                            module.Length > 0 ? $"It failed inside {module}. If this repeats, update or reinstall the app." : "If this repeats, update or reinstall the app.");
+                        groups.Add(new CrashGroup(CrashKind.AppCrash, g.Key.Key, $"{last.Name} keeps closing unexpectedly",
+                            hint, count, list[0].TimeUtc, last.TimeUtc, count >= 5 && recent ? Severity.Warn : Severity.Ok));
+                        break;
+                    }
                 default:
                     groups.Add(new CrashGroup(CrashKind.AppHang, g.Key.Key, $"{last.Name} stopped responding",
                         "The app froze long enough for Windows to flag it. Close extra apps, update it, or check whether it is waiting on a slow disk or network.",

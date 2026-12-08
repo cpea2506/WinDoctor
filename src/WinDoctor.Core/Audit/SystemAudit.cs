@@ -234,7 +234,10 @@ public static class SystemAuditReader
         {
             var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command -")
             {
-                RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
                 StandardOutputEncoding = Encoding.UTF8,
             };
             using var p = Process.Start(psi);

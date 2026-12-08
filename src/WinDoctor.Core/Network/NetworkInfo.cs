@@ -59,7 +59,10 @@ public static class NetworkInfo
         {
             var psi = new ProcessStartInfo("netsh", "wlan show interfaces")
             {
-                RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8,
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8,
             };
             using var p = Process.Start(psi);
             if (p == null) return null;

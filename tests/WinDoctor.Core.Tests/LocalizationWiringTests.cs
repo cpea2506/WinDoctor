@@ -9,8 +9,8 @@ public class LocalizationWiringTests
     private static string? AppFolder()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src", "WinDoctor.App"))) dir = dir.Parent;
-        return dir == null ? null : Path.Combine(dir.FullName, "src", "WinDoctor.App");
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src", "WinDoctor"))) dir = dir.Parent;
+        return dir == null ? null : Path.Combine(dir.FullName, "src", "WinDoctor");
     }
 
     [Fact]

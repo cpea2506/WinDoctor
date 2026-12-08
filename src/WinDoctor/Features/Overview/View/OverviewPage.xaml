@@ -1,0 +1,464 @@
+﻿<Page
+  x:Class="WinDoctor.Features.Overview.OverviewPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:conv="using:WinDoctor.Services"
+  xmlns:vm="using:WinDoctor.Features.Overview">
+
+  <ScrollViewer>
+    <StackPanel
+      x:Name="Root"
+      MaxWidth="1000"
+      Margin="{StaticResource PageMargin}"
+      HorizontalAlignment="Stretch"
+      Spacing="16">
+      <TextBlock
+        x:Name="TitleText"
+        x:Uid="Title_overview"
+        Style="{StaticResource TitleTextBlockStyle}" />
+      <TeachingTip
+        x:Name="FirstRunTip"
+        x:Uid="L_OverviewPage_1"
+        ActionButtonClick="FirstRunTip_Action"
+        Closed="FirstRunTip_Closed"
+        IsLightDismissEnabled="True"
+        Target="{x:Bind TitleText, Mode=OneTime}" />
+
+      <!--  Hero: the one answer the page exists to give, plus the primary action.  -->
+      <Border x:Name="HeroBox" Style="{StaticResource HeroBorderStyle}">
+        <Grid x:Name="HeroGrid" ColumnSpacing="24">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <Grid
+            Width="112"
+            Height="112"
+            VerticalAlignment="Top"
+            AutomationProperties.AutomationId="HealthScore"
+            AutomationProperties.Name="{x:Bind conv:Converters.ScoreLabel(Health.ScoreText, Health.HeroTitle), Mode=OneWay}">
+            <!--  One ring per state so each uses a theme-aware status brush.  -->
+            <ProgressRing
+              Width="112"
+              Height="112"
+              AutomationProperties.AccessibilityView="Raw"
+              Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+              Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+              IsIndeterminate="False"
+              Maximum="100"
+              Minimum="0"
+              Visibility="{x:Bind conv:Converters.IsLevel(Health.HeroLevel, 0), Mode=OneWay}"
+              Value="{x:Bind Health.Score, Mode=OneWay}" />
+            <ProgressRing
+              Width="112"
+              Height="112"
+              AutomationProperties.AccessibilityView="Raw"
+              Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+              Foreground="{ThemeResource SystemFillColorCautionBrush}"
+              IsIndeterminate="False"
+              Maximum="100"
+              Minimum="0"
+              Visibility="{x:Bind conv:Converters.IsLevel(Health.HeroLevel, 1), Mode=OneWay}"
+              Value="{x:Bind Health.Score, Mode=OneWay}" />
+            <ProgressRing
+              Width="112"
+              Height="112"
+              AutomationProperties.AccessibilityView="Raw"
+              Background="{ThemeResource ControlAltFillColorTertiaryBrush}"
+              Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+              IsIndeterminate="False"
+              Maximum="100"
+              Minimum="0"
+              Visibility="{x:Bind conv:Converters.IsLevel(Health.HeroLevel, 2), Mode=OneWay}"
+              Value="{x:Bind Health.Score, Mode=OneWay}" />
+            <ProgressRing
+              Width="112"
+              Height="112"
+              AutomationProperties.AccessibilityView="Raw"
+              IsActive="True"
+              IsIndeterminate="True"
+              Visibility="{x:Bind conv:Converters.Hidden(Health.HasSample), Mode=OneWay}" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleLargeTextBlockStyle}"
+                Text="{x:Bind Health.ScoreText, Mode=OneWay}" />
+              <TextBlock
+                x:Uid="L_OverviewPage_2"
+                HorizontalAlignment="Center"
+                Style="{StaticResource SecondaryCaptionStyle}" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            Spacing="8">
+            <TextBlock
+              AutomationProperties.AutomationId="HeroTitle"
+              Style="{StaticResource TitleLargeTextBlockStyle}"
+              Text="{x:Bind Health.HeroTitle, Mode=OneWay}" />
+            <TextBlock
+              AutomationProperties.AutomationId="HeroMessage"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Text="{x:Bind Health.HeroMessage, Mode=OneWay}"
+              TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Health.LastScanText, Mode=OneWay}" />
+            <StackPanel
+              Margin="0,8,0,0"
+              Orientation="Horizontal"
+              Spacing="8">
+              <Button
+                x:Uid="L_OverviewPage_3"
+                AutomationProperties.AutomationId="ScanNowButton"
+                Command="{x:Bind Vm.ScanNowCommand, Mode=OneTime}"
+                Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon FontSize="16" Glyph="&#xE721;" />
+                  <TextBlock x:Uid="Btn_scanNow" />
+                </StackPanel>
+              </Button>
+              <Button
+                x:Uid="L_OverviewPage_4"
+                AutomationProperties.AutomationId="GoCleanButton"
+                Command="{x:Bind Vm.GoCleanCommand, Mode=OneTime}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon FontSize="16" Glyph="&#xEB42;" />
+                  <TextBlock x:Uid="Btn_cleanUp" />
+                </StackPanel>
+              </Button>
+              <Button
+                x:Uid="L_OverviewPage_5"
+                AutomationProperties.AutomationId="ExportHealthButton"
+                Command="{x:Bind Vm.ExportCommand, Mode=OneTime}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <FontIcon FontSize="16" Glyph="&#xE78C;" />
+                  <TextBlock x:Uid="Btn_exportReport" />
+                </StackPanel>
+              </Button>
+              <ProgressRing
+                Width="20"
+                Height="20"
+                VerticalAlignment="Center"
+                IsActive="{x:Bind Health.IsRunningChecks, Mode=OneWay}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <InfoBar
+        x:Uid="L_OverviewPage_6"
+        Title="{x:Bind Vm.ExportTitle, Mode=OneWay}"
+        AutomationProperties.AutomationId="ExportBar"
+        IsClosable="True"
+        IsOpen="{x:Bind Vm.HasExport, Mode=TwoWay}"
+        Message="{x:Bind Vm.ExportMessage, Mode=OneWay}"
+        Severity="{x:Bind conv:Converters.ToSeverity(Vm.ExportLevel), Mode=OneWay}">
+        <InfoBar.ActionButton>
+          <Button x:Uid="L_OverviewPage_7" Command="{x:Bind Vm.ShowExportCommand, Mode=OneTime}" />
+        </InfoBar.ActionButton>
+      </InfoBar>
+
+      <Grid ColumnSpacing="12" RowSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border
+          x:Name="CardCpu"
+          Grid.Column="0"
+          Style="{StaticResource CardBorderStyle}">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Style="{StaticResource IconTileStyle}">
+                <FontIcon
+                  AutomationProperties.AccessibilityView="Raw"
+                  FontSize="20"
+                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                  Glyph="&#xEEA1;" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Card_processor" Style="{StaticResource SecondaryCaptionStyle}" />
+                <TextBlock
+                  AutomationProperties.AutomationId="CpuValue"
+                  Style="{StaticResource TitleTextBlockStyle}"
+                  Text="{x:Bind conv:Converters.Percent(Health.Cpu), Mode=OneWay}" />
+              </StackPanel>
+            </Grid>
+            <Polyline
+              x:Name="CpuLine"
+              Height="40"
+              AutomationProperties.AccessibilityView="Raw"
+              Stretch="Fill"
+              Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+              StrokeThickness="2" />
+            <TextBlock x:Uid="L_OverviewPage_8" Style="{StaticResource SecondaryCaptionStyle}" />
+          </StackPanel>
+        </Border>
+
+        <Border
+          x:Name="CardMem"
+          Grid.Column="1"
+          Style="{StaticResource CardBorderStyle}">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Style="{StaticResource IconTileStyle}">
+                <FontIcon
+                  AutomationProperties.AccessibilityView="Raw"
+                  FontSize="20"
+                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                  Glyph="&#xE964;" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Card_memory" Style="{StaticResource SecondaryCaptionStyle}" />
+                <TextBlock
+                  AutomationProperties.AutomationId="MemoryValue"
+                  Style="{StaticResource TitleTextBlockStyle}"
+                  Text="{x:Bind conv:Converters.Percent(Health.MemoryPercent), Mode=OneWay}" />
+              </StackPanel>
+            </Grid>
+            <Polyline
+              x:Name="MemLine"
+              Height="40"
+              AutomationProperties.AccessibilityView="Raw"
+              Stretch="Fill"
+              Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+              StrokeThickness="2" />
+            <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Health.MemoryText, Mode=OneWay}" />
+          </StackPanel>
+        </Border>
+
+        <Border
+          x:Name="CardDisk"
+          Grid.Column="2"
+          Style="{StaticResource CardBorderStyle}">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Style="{StaticResource IconTileStyle}">
+                <FontIcon
+                  AutomationProperties.AccessibilityView="Raw"
+                  FontSize="20"
+                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                  Glyph="&#xEDA2;" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Card_storage" Style="{StaticResource SecondaryCaptionStyle}" />
+                <TextBlock
+                  AutomationProperties.AutomationId="DiskValue"
+                  Style="{StaticResource TitleTextBlockStyle}"
+                  Text="{x:Bind conv:Converters.Percent(Health.DiskUsedPercent), Mode=OneWay}" />
+              </StackPanel>
+            </Grid>
+            <!--  Storage barely moves in a session, so a fill gauge is more honest than a sparkline.  -->
+            <ProgressBar
+              x:Uid="L_OverviewPage_9"
+              Height="40"
+              Maximum="100"
+              Minimum="0"
+              Value="{x:Bind Health.DiskUsedPercent, Mode=OneWay}" />
+            <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Health.DiskText, Mode=OneWay}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Style="{StaticResource CardBorderStyle}" Visibility="{x:Bind Health.HasCauses, Mode=OneWay}">
+        <StackPanel Spacing="8">
+          <TextBlock x:Uid="L_OverviewPage_10" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <ListView
+            x:Uid="L_OverviewPage_11"
+            AutomationProperties.AutomationId="CausesList"
+            IsItemClickEnabled="False"
+            ItemsSource="{x:Bind Health.Causes, Mode=OneTime}"
+            ScrollViewer.VerticalScrollBarVisibility="Hidden"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            SelectionMode="None">
+            <ListView.ItemContainerStyle>
+              <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
+              </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+              <DataTemplate x:DataType="vm:CauseItem">
+                <Grid Padding="0,8,0,8" ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <FontIcon
+                    VerticalAlignment="Top"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="18"
+                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                    Glyph="&#xE7BA;" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{x:Bind Title, Mode=OneTime}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Detail, Mode=OneTime}" />
+                  </StackPanel>
+                  <TextBlock
+                    Grid.Column="2"
+                    VerticalAlignment="Top"
+                    Style="{StaticResource SecondaryCaptionStyle}"
+                    Text="{x:Bind ConfidenceText, Mode=OneTime}" />
+                </Grid>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource CardBorderStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock x:Uid="Card_busiest" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <ListView
+            x:Uid="L_OverviewPage_12"
+            AutomationProperties.AutomationId="BusiestList"
+            IsItemClickEnabled="False"
+            ItemsSource="{x:Bind Health.TopProcesses, Mode=OneTime}"
+            ScrollViewer.VerticalScrollBarVisibility="Hidden"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            SelectionMode="None">
+            <ListView.ItemContainerStyle>
+              <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
+              </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProcessItem">
+                <Grid Padding="0,6,0,6" ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="80" />
+                  </Grid.ColumnDefinitions>
+                  <FontIcon
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="18"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE8A5;" />
+                  <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Spacing="4">
+                    <TextBlock Text="{x:Bind Name, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                    <ProgressBar
+                      AutomationProperties.AccessibilityView="Raw"
+                      Maximum="100"
+                      Minimum="0"
+                      Value="{x:Bind CpuValue, Mode=OneTime}" />
+                  </StackPanel>
+                  <TextBlock
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Text="{x:Bind Cpu, Mode=OneTime}" />
+                  <TextBlock
+                    Grid.Column="3"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Memory, Mode=OneTime}" />
+                </Grid>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+          <TextBlock Style="{StaticResource SecondaryCaptionStyle}" Text="{x:Bind Health.UptimeText, Mode=OneWay}" />
+        </StackPanel>
+      </Border>
+
+      <!--  Space freed: real history written after each cleanup. Empty until the first one.  -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <StackPanel Spacing="8">
+          <Grid>
+            <TextBlock x:Uid="Card_freed" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock
+              HorizontalAlignment="Right"
+              AutomationProperties.AutomationId="FreedTotal"
+              Style="{StaticResource SecondaryCaptionStyle}"
+              Text="{x:Bind Vm.FreedTotalText, Mode=OneWay}" />
+          </Grid>
+          <ItemsControl
+            x:Uid="L_OverviewPage_13"
+            Height="72"
+            AutomationProperties.AutomationId="FreedChart"
+            ItemsSource="{x:Bind Vm.FreedBars, Mode=OneTime}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel
+                  VerticalAlignment="Bottom"
+                  Orientation="Horizontal"
+                  Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FreedBar">
+                <Border
+                  Width="24"
+                  Height="{x:Bind Height, Mode=OneTime}"
+                  VerticalAlignment="Bottom"
+                  Background="{ThemeResource AccentFillColorDefaultBrush}"
+                  CornerRadius="{StaticResource ControlCornerRadius}"
+                  ToolTipService.ToolTip="{x:Bind Tip, Mode=OneTime}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock
+            x:Uid="L_OverviewPage_14"
+            Style="{StaticResource SecondaryCaptionStyle}"
+            Visibility="{x:Bind conv:Converters.Hidden(Vm.HasFreed), Mode=OneWay}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <!--  Wide: three cards in a row. Narrow: stacked, one per row.  -->
+        <VisualState x:Name="Wide">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="820" />
+          </VisualState.StateTriggers>
+        </VisualState>
+        <VisualState x:Name="Narrow">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="0" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="CardCpu.(Grid.ColumnSpan)" Value="3" />
+            <Setter Target="CardMem.(Grid.ColumnSpan)" Value="3" />
+            <Setter Target="CardDisk.(Grid.ColumnSpan)" Value="3" />
+            <Setter Target="CardMem.(Grid.Column)" Value="0" />
+            <Setter Target="CardMem.(Grid.Row)" Value="1" />
+            <Setter Target="CardDisk.(Grid.Column)" Value="0" />
+            <Setter Target="CardDisk.(Grid.Row)" Value="2" />
+            <Setter Target="Root.Margin" Value="16,16,16,16" />
+            <Setter Target="HeroGrid.ColumnSpacing" Value="16" />
+            <Setter Target="HeroBox.Padding" Value="16" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+  </ScrollViewer>
+</Page>

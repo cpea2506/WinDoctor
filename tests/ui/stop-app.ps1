@@ -1,13 +1,13 @@
-# Shows what is holding WinDoctor's build output, and (with -Kill) stops only WinDoctor.App.
+# Shows what is holding WinDoctor's build output, and (with -Kill) stops only WinDoctor.
 #   .\tests\ui\stop-app.ps1          list only (safe)
-#   .\tests\ui\stop-app.ps1 -Kill    list, then stop WinDoctor.App processes
+#   .\tests\ui\stop-app.ps1 -Kill    list, then stop WinDoctor processes
 param([switch]$Kill)
 
 $ErrorActionPreference = 'Stop'
-$bin = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\src\WinDoctor.App\bin'))
+$bin = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\src\WinDoctor\bin'))
 
 # 1. WinDoctor itself (the usual culprit: closing the window only hides it in the tray).
-$app = @(Get-Process -Name 'WinDoctor.App' -ErrorAction SilentlyContinue)
+$app = @(Get-Process -Name 'WinDoctor' -ErrorAction SilentlyContinue)
 
 # 2. Any other process that has a file loaded from the build output (build servers, test hosts, debuggers).
 $holders = foreach ($p in Get-Process) {
@@ -22,10 +22,10 @@ else { $holders | Format-Table Id, Name, Started, Holding -AutoSize | Out-String
 
 if ($Kill) {
     foreach ($p in $app) {
-        Write-Host "Stopping WinDoctor.App (PID $($p.Id))"
+        Write-Host "Stopping WinDoctor (PID $($p.Id))"
         $null = $p.CloseMainWindow()          # hides to tray when the tray is on, so do not rely on it
         if (-not $p.WaitForExit(2000)) { Stop-Process -Id $p.Id -Force }
     }
-    $others = @($holders | Where-Object { $_.Name -ne 'WinDoctor.App' })
+    $others = @($holders | Where-Object { $_.Name -ne 'WinDoctor' })
     if ($others) { Write-Host "Not stopping other processes: $(($others | ForEach-Object { "$($_.Name) ($($_.Id))" }) -join ', ')" }
 }

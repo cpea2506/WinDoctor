@@ -1,0 +1,118 @@
+﻿<Page
+  x:Class="WinDoctor.Features.Apps.AppsPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinDoctor.Controls"
+  xmlns:conv="using:WinDoctor.Services"
+  xmlns:vm="using:WinDoctor.Features.Apps">
+
+  <Grid
+    MaxWidth="1000"
+    Margin="{StaticResource PageMargin}"
+    HorizontalAlignment="Stretch"
+    RowSpacing="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="Title_apps" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="L_AppsPage_1" Style="{StaticResource PageDescriptionStyle}" />
+      </StackPanel>
+      <StackPanel
+        Grid.Column="1"
+        VerticalAlignment="Top"
+        Orientation="Horizontal"
+        Spacing="8">
+        <HyperlinkButton x:Uid="L_AppsPage_2" NavigateUri="ms-settings:appsfeatures" />
+        <Button
+          x:Uid="L_AppsPage_3"
+          AutomationProperties.AutomationId="RefreshButton"
+          Command="{x:Bind Vm.RefreshCommand, Mode=OneTime}">
+          <Button.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F5" />
+            <KeyboardAccelerator Key="R" Modifiers="Control" />
+          </Button.KeyboardAccelerators>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon FontSize="16" Glyph="&#xE72C;" />
+            <TextBlock x:Uid="Btn_refresh" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <TextBox
+      x:Uid="L_AppsPage_4"
+      Grid.Row="1"
+      AutomationProperties.AutomationId="AppSearchBox"
+      Text="{x:Bind Vm.Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+    <StackPanel Grid.Row="2" Spacing="8">
+      <InfoBar
+        IsClosable="True"
+        IsOpen="{x:Bind Vm.HasResult, Mode=TwoWay}"
+        Message="{x:Bind Vm.ResultMessage, Mode=OneWay}"
+        Severity="{x:Bind conv:Converters.ToSeverity(Vm.ResultLevel), Mode=OneWay}" />
+      <TextBlock
+        AutomationProperties.AutomationId="AppStatus"
+        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+        Text="{x:Bind Vm.Status, Mode=OneWay}" />
+    </StackPanel>
+
+    <ListView
+      x:Uid="L_AppsPage_5"
+      Grid.Row="3"
+      AutomationProperties.AutomationId="AppList"
+      ItemsSource="{x:Bind Vm.Rows, Mode=OneTime}"
+      SelectionMode="None">
+      <ListView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:AppRow">
+          <Grid Padding="0,8,0,8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Name, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+              <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Detail, Mode=OneTime}"
+                TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock
+              Grid.Column="1"
+              VerticalAlignment="Center"
+              Text="{x:Bind SizeText, Mode=OneTime}" />
+            <Button
+              x:Uid="L_AppsPage_6"
+              Grid.Column="2"
+              AutomationProperties.AutomationId="UninstallButton"
+              AutomationProperties.Name="{x:Bind UninstallLabel, Mode=OneTime}"
+              Click="Uninstall_Click" />
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+    <controls:EmptyState
+      x:Uid="L_AppsPage_7"
+      Grid.Row="3"
+      ActionClick="ClearSearch_Click"
+      Glyph="&#xE721;"
+      Visibility="{x:Bind conv:Converters.Visible(Vm.IsEmpty), Mode=OneWay}" />
+  </Grid>
+</Page>

@@ -1,0 +1,46 @@
+﻿<UserControl
+  x:Class="WinDoctor.Controls.EmptyState"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <StackPanel
+    MaxWidth="440"
+    Padding="24,32,24,32"
+    HorizontalAlignment="Center"
+    VerticalAlignment="Center"
+    Spacing="8">
+    <Grid
+      Width="64"
+      Height="64"
+      HorizontalAlignment="Center">
+      <Ellipse Fill="{ThemeResource ControlAltFillColorSecondaryBrush}" />
+      <FontIcon
+        x:Name="GlyphIcon"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        AutomationProperties.AccessibilityView="Raw"
+        FontSize="28"
+        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+        Glyph="&#xE946;" />
+    </Grid>
+    <TextBlock
+      x:Name="TitleText"
+      HorizontalAlignment="Center"
+      Style="{StaticResource SubtitleTextBlockStyle}"
+      TextAlignment="Center"
+      TextWrapping="Wrap" />
+    <TextBlock
+      x:Name="MessageText"
+      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+      TextAlignment="Center"
+      TextWrapping="Wrap" />
+    <Button
+      x:Name="ActionButton"
+      Margin="0,8,0,0"
+      HorizontalAlignment="Center"
+      AutomationProperties.AutomationId="EmptyStateAction"
+      Click="ActionButton_Click"
+      Style="{StaticResource AccentButtonStyle}"
+      Visibility="Collapsed" />
+  </StackPanel>
+</UserControl>

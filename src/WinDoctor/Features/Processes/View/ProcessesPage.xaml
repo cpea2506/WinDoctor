@@ -1,0 +1,297 @@
+﻿<Page
+  x:Class="WinDoctor.Features.Processes.ProcessesPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinDoctor.Controls"
+  xmlns:conv="using:WinDoctor.Services"
+  xmlns:vm="using:WinDoctor.Features.Processes">
+
+  <Grid
+    MaxWidth="1000"
+    Margin="{StaticResource PageMargin}"
+    HorizontalAlignment="Stretch"
+    RowSpacing="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="2*" MinHeight="128" />
+      <RowDefinition Height="3*" MinHeight="180" />
+    </Grid.RowDefinitions>
+
+    <Grid ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="Title_processes" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="L_ProcessesPage_1" Style="{StaticResource PageDescriptionStyle}" />
+      </StackPanel>
+      <StackPanel
+        Grid.Column="1"
+        VerticalAlignment="Top"
+        Orientation="Horizontal"
+        Spacing="8">
+        <ToggleSwitch
+          x:Uid="L_ProcessesPage_2"
+          MinWidth="0"
+          AutomationProperties.AutomationId="ProcessLiveToggle"
+          IsOn="{x:Bind Model.IsLive, Mode=TwoWay}" />
+        <Button
+          x:Uid="L_ProcessesPage_3"
+          AutomationProperties.AutomationId="ProcessRefreshButton"
+          Command="{x:Bind Model.RefreshCommand, Mode=OneTime}">
+          <Button.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F5" />
+            <KeyboardAccelerator Key="R" Modifiers="Control" />
+          </Button.KeyboardAccelerators>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon FontSize="16" Glyph="&#xE72C;" />
+            <TextBlock x:Uid="Btn_refresh" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnSpacing="8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox
+        x:Uid="L_ProcessesPage_4"
+        AutomationProperties.AutomationId="ProcessSearchBox"
+        Text="{x:Bind Model.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+      <ComboBox
+        x:Uid="L_ProcessesPage_5"
+        Grid.Column="1"
+        MinWidth="160"
+        AutomationProperties.AutomationId="ProcessSortBox"
+        Header=""
+        SelectedIndex="{x:Bind Model.SortIndex, Mode=TwoWay}">
+        <ComboBoxItem x:Uid="L_ProcessesPage_6" />
+        <ComboBoxItem x:Uid="L_ProcessesPage_7" />
+        <ComboBoxItem x:Uid="L_ProcessesPage_8" />
+        <ComboBoxItem x:Uid="L_ProcessesPage_9" />
+      </ComboBox>
+    </Grid>
+
+    <TextBlock
+      Grid.Row="2"
+      AutomationProperties.AutomationId="ProcessStatus"
+      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+      Text="{x:Bind Model.Status, Mode=OneWay}" />
+
+    <ListView
+      x:Name="List"
+      x:Uid="L_ProcessesPage_10"
+      Grid.Row="3"
+      AutomationProperties.AutomationId="ProcessList"
+      ItemsSource="{x:Bind Model.Rows, Mode=OneTime}"
+      SelectedItem="{x:Bind Model.Selected, Mode=TwoWay}"
+      SelectionMode="Single">
+      <ListView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:ProcessRow">
+          <Grid Padding="0,4,0,4" ColumnSpacing="12">
+            <Grid.ContextFlyout>
+              <MenuFlyout>
+                <MenuFlyoutItem
+                  x:Uid="L3_ProcessesPage_1"
+                  Click="Reveal_Click"
+                  IsEnabled="{x:Bind HasMenuPath, Mode=OneTime}"
+                  Tag="{x:Bind PathForMenu, Mode=OneTime}">
+                  <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE838;" />
+                  </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem
+                  x:Uid="L3_ProcessesPage_2"
+                  Click="CopyPath_Click"
+                  IsEnabled="{x:Bind HasMenuPath, Mode=OneTime}"
+                  Tag="{x:Bind PathForMenu, Mode=OneTime}">
+                  <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE8C8;" />
+                  </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem
+                  x:Uid="L3_ProcessesPage_3"
+                  Click="Properties_Click"
+                  IsEnabled="{x:Bind HasMenuPath, Mode=OneTime}"
+                  Tag="{x:Bind PathForMenu, Mode=OneTime}">
+                  <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE946;" />
+                  </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+              </MenuFlyout>
+            </Grid.ContextFlyout>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="64" />
+              <ColumnDefinition Width="88" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Name, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+              <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Caption, Mode=OneTime}"
+                TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock
+              Grid.Column="1"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Text="{x:Bind CpuText, Mode=OneWay}" />
+            <TextBlock
+              Grid.Column="2"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Text="{x:Bind MemoryText, Mode=OneWay}" />
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+
+    <controls:EmptyState
+      x:Uid="L_ProcessesPage_11"
+      Grid.Row="3"
+      ActionClick="EmptyClear_Click"
+      Glyph="&#xE721;"
+      Visibility="{x:Bind conv:Converters.Visible(Model.ShowNoMatches), Mode=OneWay}" />
+
+    <Border
+      Grid.Row="4"
+      Padding="0"
+      Style="{StaticResource CardBorderStyle}">
+      <Grid>
+        <TextBlock
+          x:Uid="L_ProcessesPage_12"
+          Margin="16"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          Visibility="{x:Bind Model.HasNoSelection, Mode=OneWay}" />
+        <ScrollViewer Visibility="{x:Bind Model.HasSelection, Mode=OneWay}">
+          <StackPanel Padding="16" Spacing="12">
+            <TextBlock
+              AutomationProperties.AutomationId="ProcessDetailTitle"
+              Style="{StaticResource SubtitleTextBlockStyle}"
+              Text="{x:Bind Model.DetailTitle, Mode=OneWay}" />
+
+            <Grid ColumnSpacing="24">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ItemsControl
+                Grid.Column="0"
+                AutomationProperties.AutomationId="ProcessFacts"
+                ItemsSource="{x:Bind Model.Facts, Mode=OneTime}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FactRow">
+                    <Grid Margin="0,4,0,4" ColumnSpacing="12">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Label, Mode=OneTime}" />
+                      <TextBlock
+                        Grid.Column="1"
+                        IsTextSelectionEnabled="True"
+                        Text="{x:Bind Value, Mode=OneTime}"
+                        TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <StackPanel Grid.Column="1" Spacing="8">
+                <Expander
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch"
+                  AutomationProperties.AutomationId="ProcessConnectionsExpander"
+                  Header="{x:Bind Model.ConnectionsHeader, Mode=OneWay}"
+                  IsExpanded="True">
+                  <ListView
+                    x:Uid="L_ProcessesPage_13"
+                    MaxHeight="200"
+                    AutomationProperties.AutomationId="ProcessConnectionsList"
+                    ItemsSource="{x:Bind Model.Connections, Mode=OneTime}"
+                    SelectionMode="None">
+                    <ListView.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ConnectionRow">
+                        <Grid ColumnSpacing="12">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock
+                            IsTextSelectionEnabled="True"
+                            Text="{x:Bind Endpoint, Mode=OneTime}"
+                            TextWrapping="Wrap" />
+                          <TextBlock
+                            Grid.Column="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind State, Mode=OneTime}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListView.ItemTemplate>
+                  </ListView>
+                </Expander>
+
+                <Expander
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch"
+                  AutomationProperties.AutomationId="ProcessFilesExpander"
+                  Header="{x:Bind Model.FilesHeader, Mode=OneWay}">
+                  <StackPanel Spacing="8">
+                    <TextBlock
+                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                      Text="{x:Bind Model.FilesNote, Mode=OneWay}"
+                      TextWrapping="Wrap" />
+                    <ListView
+                      x:Uid="L_ProcessesPage_14"
+                      MaxHeight="240"
+                      AutomationProperties.AutomationId="ProcessFilesList"
+                      ItemsSource="{x:Bind Model.Files, Mode=OneTime}"
+                      SelectionMode="None">
+                      <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FileRow">
+                          <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                              <TextBlock Text="{x:Bind Name, Mode=OneTime}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Path, Mode=OneTime}"
+                                TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock
+                              Grid.Column="1"
+                              VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                              Text="{x:Bind SizeText, Mode=OneTime}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ListView.ItemTemplate>
+                    </ListView>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</Page>

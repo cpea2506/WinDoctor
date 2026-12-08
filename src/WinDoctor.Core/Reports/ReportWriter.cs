@@ -24,7 +24,12 @@ public static class ReportWriter
             },
             checks = results.Select(r => new
             {
-                id = r.Id, title = r.Title, status = r.Severity.ToString(), summary = r.Summary, detail = r.Detail, remedy = r.Remedy,
+                id = r.Id,
+                title = r.Title,
+                status = r.Severity.ToString(),
+                summary = r.Summary,
+                detail = r.Detail,
+                remedy = r.Remedy,
             }),
         }, new JsonSerializerOptions { WriteIndented = true });
 
