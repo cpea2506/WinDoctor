@@ -1,0 +1,48 @@
+<UserControl
+    x:Class="WinDoctor.App.Controls.CommandPalette"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:WinDoctor.App.Controls"
+    Visibility="Collapsed">
+
+    <!-- Scrim: clicking outside the card closes the palette. -->
+    <Grid x:Name="Scrim" Background="{ThemeResource SmokeFillColorDefaultBrush}" Tapped="Scrim_Tapped">
+        <Border x:Name="Card" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="16,72,16,16"
+                Width="560" MaxWidth="560"
+                Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}" BorderThickness="1"
+                CornerRadius="{StaticResource OverlayCornerRadius}" Padding="12" Tapped="Card_Tapped"
+                Translation="0,0,32">
+            <Border.Shadow>
+                <ThemeShadow />
+            </Border.Shadow>
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBox x:Uid="L_CommandPalette_1" x:Name="QueryBox" AutomationProperties.AutomationId="PaletteSearchBox"
+                         TextChanged="QueryBox_TextChanged" PreviewKeyDown="QueryBox_PreviewKeyDown" />
+                <ListView x:Uid="L_CommandPalette_2" x:Name="ResultList" Grid.Row="1" MaxHeight="360" SelectionMode="Single" IsItemClickEnabled="True"
+                          ItemClick="ResultList_ItemClick" AutomationProperties.AutomationId="PaletteList">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="local:PaletteCommand">
+                            <Grid ColumnSpacing="12" Padding="0,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" VerticalAlignment="Center"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{x:Bind Hint}" VerticalAlignment="Center"
+                                           Style="{StaticResource SecondaryCaptionStyle}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

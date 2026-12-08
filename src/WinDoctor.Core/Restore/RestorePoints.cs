@@ -1,0 +1,87 @@
+using System.Text.Json;
+using WinDoctor.Core.Platform;
+
+namespace WinDoctor.Core.Restore;
+
+public sealed record RestorePointInfo(int Sequence, string Description, DateTime CreatedLocal, string Type);
+
+public enum RestoreStatus { Ok, Declined, Failed }
+
+public sealed record RestoreReadResult(RestoreStatus Status, IReadOnlyList<RestorePointInfo> Points, string Message);
+public sealed record RestoreCreateResult(RestoreStatus Status, string Message);
+
+/// <summary>Lists and creates System Restore points. Windows restricts both to administrators, so each runs behind one UAC prompt.</summary>
+public static class RestorePoints
+{
+    /// <summary>Pure: parses the JSON written by Get-ComputerRestorePoint (one object or an array).</summary>
+    public static IReadOnlyList<RestorePointInfo> ParseJson(string json)
+    {
+        var list = new List<RestorePointInfo>();
+        if (string.IsNullOrWhiteSpace(json)) return list;
+        try
+        {
+            using var doc = JsonDocument.Parse(json.TrimStart('﻿'));
+            var items = doc.RootElement.ValueKind == JsonValueKind.Array ? doc.RootElement.EnumerateArray().ToList() : [doc.RootElement];
+            foreach (var p in items)
+            {
+                if (!p.TryGetProperty("Created", out var c) || !DateTime.TryParse(c.GetString(), null, System.Globalization.DateTimeStyles.RoundtripKind, out var when)) continue;
+                int seq = p.TryGetProperty("Sequence", out var s) && s.TryGetInt32(out var n) ? n : 0;
+                string desc = p.TryGetProperty("Description", out var d) ? d.GetString() ?? "" : "";
+                string type = p.TryGetProperty("Type", out var t) ? t.GetString() ?? "" : "";
+                list.Add(new RestorePointInfo(seq, desc, when, TypeText(type)));
+            }
+        }
+        catch { }
+        return list.OrderByDescending(p => p.CreatedLocal).ToList();
+    }
+
+    public static string TypeText(string type) => type switch
+    {
+        "APPLICATION_INSTALL" => "App install",
+        "APPLICATION_UNINSTALL" => "App uninstall",
+        "DEVICE_DRIVER_INSTALL" => "Driver install",
+        "MODIFY_SETTINGS" => "Settings change",
+        "CANCELLED_OPERATION" => "Cancelled operation",
+        _ => type.Length > 0 ? type : "Restore point",
+    };
+
+    /// <summary>Only plain text goes into the checkpoint description.</summary>
+    public static bool IsSafeDescription(string d) => d.Length is > 0 and <= 100 && d.All(ch => char.IsLetterOrDigit(ch) || " .-_:()".Contains(ch));
+
+    public static async Task<RestoreReadResult> ReadAsync(CancellationToken ct = default)
+    {
+        string file = Path.Combine(Path.GetTempPath(), "windoctor-rp-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            string script = "Get-ComputerRestorePoint | ForEach-Object { [pscustomobject]@{ Sequence=$_.SequenceNumber; Description=$_.Description; " +
+                "Type=$_.RestorePointType.ToString(); Created=[Management.ManagementDateTimeConverter]::ToDateTime($_.CreationTime).ToString('o') } } | " +
+                $"ConvertTo-Json -Compress | Out-File -LiteralPath {Elevation.Quote(file)} -Encoding utf8";
+            var r = await Elevation.RunPowerShellAsync(script, ct);
+            if (r == Elevation.Result.Declined) return new RestoreReadResult(RestoreStatus.Declined, [], "Administrator approval was declined, so nothing was read.");
+            if (r == Elevation.Result.Failed) return new RestoreReadResult(RestoreStatus.Failed, [], "The read did not complete.");
+            // An empty or missing file means Windows has no restore points (or System Protection is off).
+            string json = File.Exists(file) ? await File.ReadAllTextAsync(file, ct) : "";
+            return new RestoreReadResult(RestoreStatus.Ok, ParseJson(json), "");
+        }
+        finally { try { File.Delete(file); } catch { } }
+    }
+
+    public static async Task<RestoreCreateResult> CreateAsync(string description, CancellationToken ct = default)
+    {
+        if (!IsSafeDescription(description)) return new RestoreCreateResult(RestoreStatus.Failed, "That description is not allowed.");
+        string file = Path.Combine(Path.GetTempPath(), "windoctor-rpc-" + Guid.NewGuid().ToString("N") + ".txt");
+        try
+        {
+            string script = $"& {{ try {{ Checkpoint-Computer -Description {Elevation.Quote(description)} -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; 'OK' }} " +
+                $"catch {{ $_.Exception.Message }} }} | Out-File -LiteralPath {Elevation.Quote(file)} -Encoding utf8";
+            var r = await Elevation.RunPowerShellAsync(script, ct);
+            if (r == Elevation.Result.Declined) return new RestoreCreateResult(RestoreStatus.Declined, "Administrator approval was declined, so no restore point was made.");
+            string text = File.Exists(file) ? (await File.ReadAllTextAsync(file, ct)).Trim() : "";
+            if (text == "OK") return new RestoreCreateResult(RestoreStatus.Ok, "Restore point created.");
+            return new RestoreCreateResult(RestoreStatus.Failed, text.Length > 0
+                ? $"Windows did not create it: {text}"
+                : "Windows did not confirm the restore point. System Protection may be off for the system drive.");
+        }
+        finally { try { File.Delete(file); } catch { } }
+    }
+}

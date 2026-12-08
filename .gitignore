@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+
+artifacts/
+tests/ui/artifacts/
+tests/ui/test-results.json

@@ -1,0 +1,272 @@
+using System.Diagnostics;
+using System.Management;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using WinDoctor.Core.Models;
+
+namespace WinDoctor.Core.Audit;
+
+public enum AuditKind { Task, Service }
+
+/// <summary>One non-Microsoft scheduled task or service, with what WinDoctor could learn about its program.</summary>
+public sealed record AuditEntry(
+    AuditKind Kind, string Id, string Path, string DisplayName, string Command, string RunsAs,
+    bool IsEnabled, string PreviousStart, DateTime? AddedUtc, bool BinaryMissing, bool? HasSignature, string Company);
+
+public sealed record AuditFinding(AuditEntry Entry, Severity Level, IReadOnlyList<string> Reasons);
+
+/// <summary>Pure rules that decide what looks unusual. Unit tested.</summary>
+public static class AuditRules
+{
+    public const int RecentDays = 30;
+
+    private static readonly string[] OddFolders =
+    [
+        @"\temp\", @"\tmp\", @"\downloads\", @"\users\public\", @"\appdata\local\temp\", @"\$recycle.bin\", @"\windows\temp\",
+    ];
+
+    /// <summary>The first quoted token, or the first word ending in .exe/.dll/.bat/.cmd/.ps1/.vbs, with variables expanded.</summary>
+    public static string? ExtractProgram(string command)
+    {
+        string c = Environment.ExpandEnvironmentVariables(command.Trim());
+        if (c.Length == 0) return null;
+        if (c[0] == '"') { int end = c.IndexOf('"', 1); return end > 1 ? c[1..end] : null; }
+        var m = Regex.Match(c, @"^.*?\.(exe|dll|bat|cmd|ps1|vbs|com)\b", RegexOptions.IgnoreCase);
+        return m.Success ? m.Value : c.Split(' ')[0];
+    }
+
+    public static bool IsOddLocation(string program)
+    {
+        string p = program.Replace('/', '\\').ToLowerInvariant();
+        return OddFolders.Any(f => p.Contains(f));
+    }
+
+    public static bool IsMicrosoft(string company, string program)
+    {
+        if (company.Contains("Microsoft", StringComparison.OrdinalIgnoreCase)) return true;
+        string p = program.ToLowerInvariant();
+        return p.StartsWith(@"c:\windows\", StringComparison.Ordinal) && company.Length == 0;
+    }
+
+    public static AuditFinding Evaluate(AuditEntry e, DateTime nowUtc)
+    {
+        var reasons = new List<string>();
+        var level = Severity.Ok;
+        void Flag(Severity s, string why) { reasons.Add(why); if (s > level && s != Severity.Skipped) level = s; }
+
+        string program = ExtractProgram(e.Command) ?? "";
+        if (e.BinaryMissing) Flag(Severity.Warn, "The program it runs is missing, so it fails every time (a leftover from an uninstalled app).");
+        if (program.Length > 0 && IsOddLocation(program)) Flag(Severity.Warn, "It runs from a temporary or shared folder, which legitimate software rarely does.");
+        if (e.HasSignature == false && !e.BinaryMissing) Flag(Severity.Ok, "Its program has no embedded digital signature.");
+        if (e.AddedUtc is { } added && (nowUtc - added).TotalDays <= RecentDays) Flag(Severity.Ok, $"Added in the last {RecentDays} days.");
+        if (e.HasSignature == false && e.AddedUtc is { } a2 && (nowUtc - a2).TotalDays <= RecentDays && e.RunsAs.Contains("SYSTEM", StringComparison.OrdinalIgnoreCase))
+            Flag(Severity.Warn, "It is new, unsigned and runs with the highest privileges.");
+        return new AuditFinding(e, level, reasons);
+    }
+
+    public static IReadOnlyList<AuditFinding> Rank(IEnumerable<AuditEntry> entries, DateTime nowUtc) =>
+        entries.Select(e => Evaluate(e, nowUtc))
+            .OrderByDescending(f => f.Level).ThenByDescending(f => f.Reasons.Count).ThenBy(f => f.Entry.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+}
+
+/// <summary>What WinDoctor changed, so it can be undone. Stored in %LocalAppData%\WinDoctor\undo.json.</summary>
+public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc);
+
+public static class UndoLog
+{
+    public static string DefaultPath { get; } = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDoctor", "undo.json");
+
+    public static IReadOnlyList<UndoRecord> Load(string? path = null)
+    {
+        try
+        {
+            string p = path ?? DefaultPath;
+            if (File.Exists(p)) return JsonSerializer.Deserialize<List<UndoRecord>>(File.ReadAllText(p)) ?? [];
+        }
+        catch { }
+        return [];
+    }
+
+    private static bool Save(IEnumerable<UndoRecord> all, string? path)
+    {
+        try
+        {
+            string p = path ?? DefaultPath;
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(p)!);
+            string tmp = p + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(all));
+            File.Move(tmp, p, overwrite: true);
+            return true;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>Adds a record, keeping the earliest one for the same item (so undo restores the original state, not a later "disabled").</summary>
+    public static bool Add(UndoRecord r, string? path = null)
+    {
+        var all = Load(path).ToList();
+        if (all.Any(x => x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase)))
+            return true;
+        all.Add(r);
+        return Save(all, path);
+    }
+
+    public static bool Remove(UndoRecord r, string? path = null) =>
+        Save(Load(path).Where(x => !(x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase))), path);
+}
+
+/// <summary>Builds the exact PowerShell run (behind UAC) to disable or re-enable an item. Names are validated and single-quoted.</summary>
+public static partial class AuditActions
+{
+    [GeneratedRegex(@"^[^\x00-\x1F""<>|*?]{1,256}$")]
+    private static partial Regex SafeNameRegex();
+
+    public static bool IsSafeName(string s) => SafeNameRegex().IsMatch(s);
+
+    private static string Q(string s) => "'" + s.Replace("'", "''") + "'";
+
+    /// <summary>Maps a stored start mode to the value sc.exe expects.</summary>
+    public static string ScStart(string previous) => previous switch
+    {
+        "AutomaticDelayed" => "delayed-auto",
+        "Automatic" or "Auto" => "auto",
+        "Boot" => "boot",
+        "System" => "system",
+        "Disabled" => "disabled",
+        _ => "demand",
+    };
+
+    /// <summary>Null when the item cannot be changed safely.</summary>
+    public static string? DisableScript(AuditEntry e)
+    {
+        if (!IsSafeName(e.Id) || (e.Kind == AuditKind.Task && !IsSafeName(e.Path))) return null;
+        return e.Kind == AuditKind.Task
+            ? $"Disable-ScheduledTask -TaskPath {Q(e.Path)} -TaskName {Q(e.Id)} -ErrorAction Stop | Out-Null"
+            : $"sc.exe config {Q(e.Id)} start= disabled | Out-Null";
+    }
+
+    public static string? EnableScript(UndoRecord r)
+    {
+        if (!IsSafeName(r.Id) || (r.Kind == AuditKind.Task && !IsSafeName(r.Path))) return null;
+        return r.Kind == AuditKind.Task
+            ? $"Enable-ScheduledTask -TaskPath {Q(r.Path)} -TaskName {Q(r.Id)} -ErrorAction Stop | Out-Null"
+            : $"sc.exe config {Q(r.Id)} start= {ScStart(r.PreviousStart)} | Out-Null";
+    }
+}
+
+/// <summary>Reads tasks and services. Read-only; changes are made separately, one UAC prompt at a time.</summary>
+public static class SystemAuditReader
+{
+    public static async Task<IReadOnlyList<AuditEntry>> ReadAsync(CancellationToken ct = default)
+    {
+        var tasks = await ReadTasksAsync(ct);
+        var services = await Task.Run(ReadServices, ct);
+        return tasks.Concat(services).ToList();
+    }
+
+    /// <summary>Pure: turns the JSON written by the task query into entries.</summary>
+    public static IReadOnlyList<AuditEntry> ParseTasks(string json)
+    {
+        var list = new List<AuditEntry>();
+        if (string.IsNullOrWhiteSpace(json)) return list;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var items = doc.RootElement.ValueKind == JsonValueKind.Array ? doc.RootElement.EnumerateArray().ToList() : [doc.RootElement];
+            foreach (var t in items)
+            {
+                string S(string n) => t.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+                string name = S("Name"), path = S("Path"), exec = S("Execute"), args = S("Arguments");
+                if (name.Length == 0 || path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase)) continue;
+                string command = (exec + " " + args).Trim();
+                DateTime? added = DateTime.TryParse(S("Date"), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeLocal, out var d) ? d : null;
+                var (missing, sig, company) = Inspect(command);
+                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(command) ?? "")) continue;
+                bool enabled = !S("State").Equals("Disabled", StringComparison.OrdinalIgnoreCase);
+                list.Add(new AuditEntry(AuditKind.Task, name, path, name, command, S("UserId"), enabled, "", added, missing, sig, company));
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    private static async Task<IReadOnlyList<AuditEntry>> ReadTasksAsync(CancellationToken ct)
+    {
+        const string script = "Get-ScheduledTask | ForEach-Object { $a = $_.Actions | Select-Object -First 1; " +
+            "[pscustomobject]@{ Name=$_.TaskName; Path=$_.TaskPath; State=[string]$_.State; UserId=$_.Principal.UserId; " +
+            "Date=[string]$_.Date; Execute=$a.Execute; Arguments=$a.Arguments } } | ConvertTo-Json -Compress";
+        try
+        {
+            var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command -")
+            {
+                RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8,
+            };
+            using var p = Process.Start(psi);
+            if (p == null) return [];
+            await p.StandardInput.WriteAsync("[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + script);
+            p.StandardInput.Close();
+            string json = await p.StandardOutput.ReadToEndAsync(ct);
+            await p.WaitForExitAsync(ct);
+            return await Task.Run(() => ParseTasks(json), ct);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { return []; }
+    }
+
+    private static List<AuditEntry> ReadServices()
+    {
+        var list = new List<AuditEntry>();
+        try
+        {
+            using var s = new ManagementObjectSearcher("SELECT Name, DisplayName, PathName, StartMode, StartName FROM Win32_Service");
+            foreach (ManagementBaseObject o in s.Get())
+            {
+                string name = o["Name"]?.ToString() ?? "";
+                string path = o["PathName"]?.ToString() ?? "";
+                string mode = o["StartMode"]?.ToString() ?? "";
+                if (name.Length == 0 || path.Length == 0) continue;
+                var (missing, sig, company) = Inspect(path);
+                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(path) ?? "")) continue;
+                string prev = mode == "Auto" && IsDelayed(name) ? "AutomaticDelayed" : mode;
+                DateTime? added = null;
+                try { if (AuditRules.ExtractProgram(path) is { } prog && File.Exists(prog)) added = File.GetCreationTimeUtc(prog); } catch { }
+                list.Add(new AuditEntry(AuditKind.Service, name, "", o["DisplayName"]?.ToString() ?? name, path,
+                    o["StartName"]?.ToString() ?? "", !mode.Equals("Disabled", StringComparison.OrdinalIgnoreCase), prev, added, missing, sig, company));
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    private static bool IsDelayed(string service)
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + service);
+            return k?.GetValue("DelayedAutostart") is int i && i == 1;
+        }
+        catch { return false; }
+    }
+
+    private static (bool Missing, bool? Signed, string Company) Inspect(string command)
+    {
+        string? prog = AuditRules.ExtractProgram(command);
+        if (prog == null || !System.IO.Path.IsPathRooted(prog)) return (false, null, "");
+        if (!File.Exists(prog)) return (true, null, "");
+        string company = "";
+        try { company = FileVersionInfo.GetVersionInfo(prog).CompanyName ?? ""; } catch { }
+        bool? signed;
+        // X509CertificateLoader cannot read the Authenticode signature embedded in an .exe; CreateFromSignedFile can, so the obsolete warning is suppressed on this line only.
+#pragma warning disable SYSLIB0057
+        try { _ = X509Certificate.CreateFromSignedFile(prog); signed = true; }
+#pragma warning restore SYSLIB0057
+        catch (System.Security.Cryptography.CryptographicException) { signed = false; }
+        catch { signed = null; }
+        return (false, signed, company);
+    }
+}
