@@ -210,6 +210,8 @@ public sealed class AuditSource : IReviewSource, ISecondaryActionSource, IDelete
 
         progress.Report(Strings.Get("S_52326b87ca", "Checking the result…"));
         var after = await SystemAuditReader.ReadAsync(ct);
+        // Record what the backup files hold now, so a restore can tell if they were damaged or changed since.
+        RemovalBackup.SaveManifest(folder, RemovalBackup.WithHashes(RemovalBackup.ToManifest(now, plan), folder));
         var removed = entries.Where(e => !after.Any(a => a.Kind == e.Kind && a.Id.Equals(e.Id, StringComparison.OrdinalIgnoreCase) && a.Path.Equals(e.Path, StringComparison.OrdinalIgnoreCase))).ToList();
 
         foreach (var e in removed)
@@ -260,7 +262,7 @@ public sealed class AuditSource : IReviewSource, ISecondaryActionSource, IDelete
             var folder = System.IO.Path.Combine(RemovalBackup.DefaultRoot, rec.BackupFolder!);
             var item = RemovalBackup.LoadManifest(folder)?.Items.FirstOrDefault(i => i.Kind == rec.Kind && i.Id.Equals(rec.Id, StringComparison.OrdinalIgnoreCase) && i.Path.Equals(rec.Path, StringComparison.OrdinalIgnoreCase));
 
-            if (item is not null && !IsRestoreFileTrusted(folder, item))
+            if (item is not null && (!RemovalBackup.MatchesRecordedHashes(folder, item) || !IsRestoreFileTrusted(folder, item)))
             {
                 continue;
             }

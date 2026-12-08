@@ -6,7 +6,9 @@
 - Tasks and services: you can now remove entries that are clearly unused (their program is gone, or they are already disabled), not only disable them. Microsoft and Windows entries, running or system-critical services and anything that cannot be verified are never offered. Each removal asks for administrator approval once and is backed up first; Restore removed entries puts them back.
 - Wi-Fi quality now shows on Windows in other languages.
 - A failure while a page loads is now logged instead of closing the app.
-- Review pages keep one highlighted Scan button; the action at the bottom is a plain button. Two Settings rows now line up with the others.
+- Review pages keep one highlighted Scan button; the action at the bottom is a plain button, and Restore, Re-enable and Remove sit in a More actions menu so the bottom bar always fits.
+- Large text (200%) and high contrast: the health score stays inside its ring, the graphs and the space-freed chart are drawn in high contrast, and the search box fits its hint. Tab labels line up with the page title.
+- Restoring a removed service or task now checks that its backup was not damaged or changed.
 ## 0.1.0
 
 First release.

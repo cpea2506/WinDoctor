@@ -39,6 +39,32 @@ public class RemovalBackupTests
     }
 
     [Fact]
+    public void Recorded_hashes_catch_a_changed_backup_but_do_not_block_old_backups()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "windoctor-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "task-001.xml"), "<Task/>");
+            var manifest = RemovalBackup.WithHashes(RemovalBackup.ToManifest(DateTime.UtcNow, RemovalBackup.Plan([Task("A")])), folder);
+            var item = manifest.Items[0];
+
+            Assert.NotNull(item.BackupSha256);
+            Assert.True(RemovalBackup.MatchesRecordedHashes(folder, item));
+
+            File.WriteAllText(Path.Combine(folder, "task-001.xml"), "<Task>changed</Task>");
+
+            Assert.False(RemovalBackup.MatchesRecordedHashes(folder, item));
+            Assert.True(RemovalBackup.MatchesRecordedHashes(folder, item with { BackupSha256 = null }));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_second_batch_in_the_same_second_gets_a_suffix()
     {
         var root = Path.Combine(Path.GetTempPath(), "windoctor-" + Guid.NewGuid().ToString("N"));

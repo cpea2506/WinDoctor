@@ -101,3 +101,10 @@ Rejected, and why:
 - `RemovalBackup` names the batch folder (`removed-entries\<utc time>`), plans generated backup file names and reads and writes `manifest.json`. `RemovalScripts` builds the elevated PowerShell: every name is validated and single-quoted, file names are generated, and an entry is deleted only after its backup file exists and is not empty. A batch is capped at 8 entries to stay inside the command-line limit.
 - `AuditSource` re-checks the guard at removal time, runs one UAC prompt, re-reads Windows to see what really went away, and records each removal in the undo log (`UndoRecord.BackupFolder`). Removed entries stay listed until restored; Restore recreates tasks with `schtasks /create /xml` and services with `reg import`.
 - `ReviewModel` gains the optional `IDeleteActionSource` and `IRestoreActionSource` capabilities, the same way it already had `ISecondaryActionSource`. The review list uses `SelectionMode=Multiple`, so every row has a checkbox.
+
+## UI conventions added in 0.2.0
+
+- Page-load handlers (sync void) run their work through UiGuard.RunAsync, which logs a failure to native.log instead of ending the app.
+- A review page shows one accent button (Scan or Refresh) in the header. Secondary actions sit in the More actions menu in the footer; the main action stays a plain button next to it.
+- Brushes that must also draw in high contrast (the sparklines) are defined in a theme dictionary with an explicit HighContrast entry.
+- Backup files are hashed (SHA-256) after a removal, and the hashes are checked before a restore.

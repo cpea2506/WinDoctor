@@ -21,7 +21,11 @@ public sealed record RemovalPlanItem(AuditEntry Entry, string BackupFile, string
 /// <param name="PreviousStart">For a service, its start mode before removal.</param>
 /// <param name="BackupFile">The exported definition, relative to the backup folder.</param>
 /// <param name="RegFile">For a service, the .reg export, relative to the backup folder.</param>
-public sealed record RemovalManifestItem(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, string BackupFile, string? RegFile);
+/// <param name="BackupSha256">The SHA-256 of the backup file, written after the backup was made; null when it was not recorded.</param>
+/// <param name="RegSha256">The SHA-256 of the .reg file, written after the backup was made; null when it was not recorded.</param>
+public sealed record RemovalManifestItem(
+    AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, string BackupFile, string? RegFile,
+    string? BackupSha256 = null, string? RegSha256 = null);
 
 /// <summary>
 /// The list of entries removed in one batch, saved as manifest.json beside their backups.
@@ -139,6 +143,60 @@ public static class RemovalBackup
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Returns the SHA-256 of a file as lowercase hex, or null when it cannot be read.
+    /// </summary>
+    public static string? HashFile(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        try
+        {
+            using var stream = File.OpenRead(path);
+
+            return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Adds the SHA-256 of every backup file that exists to the manifest. Called after the backup was written.
+    /// The hashes detect a damaged or edited backup; they cannot stop a program running as the same user from rewriting both the file and the manifest.
+    /// </summary>
+    public static RemovalManifest WithHashes(RemovalManifest manifest, string folder)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(folder);
+
+        return manifest with
+        {
+            Items = manifest.Items.Select(i => i with
+            {
+                BackupSha256 = HashFile(Path.Combine(folder, i.BackupFile)),
+                RegSha256 = i.RegFile is null ? null : HashFile(Path.Combine(folder, i.RegFile)),
+            }).ToList(),
+        };
+    }
+
+    /// <summary>
+    /// Returns whether the backup files still match the hashes recorded for them. An item with no recorded hash is not blocked
+    /// (the backup may predate hashing), but a recorded hash that does not match refuses the restore.
+    /// </summary>
+    public static bool MatchesRecordedHashes(string folder, RemovalManifestItem item)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(item);
+
+        return Matches(Path.Combine(folder, item.BackupFile), item.BackupSha256)
+            && (item.RegFile is null || Matches(Path.Combine(folder, item.RegFile), item.RegSha256));
+
+        static bool Matches(string file, string? expected) =>
+            expected is null || string.Equals(HashFile(file), expected, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

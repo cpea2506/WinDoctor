@@ -25,3 +25,28 @@ Each round audits the app from one angle, ranks the findings by value and risk, 
 - Found: the keyboard shortcut table did not mention Space on review rows (low). Fixed. README feature table and Safety section were updated with the removal feature earlier. Nothing at medium value.
 
 Stopped after round 4: rounds 3 and 4 found nothing of medium or higher value.
+## Code review (winui-code-review checklist, whole solution)
+
+- Checked: hard-coded colours (none), UI types in view models (none; converters hold the Visibility helpers), blocking calls (none; the `.Result` hits were enum members), raw `FontSize` (only on icons), unlocalised text (only the app name), event unsubscription (page handlers are removed on hide; the rest are singletons), HttpClient (one static instance with a timeout).
+- Fixed: six interactive controls had no AutomationId (the report buttons, the Settings links, the Apps link). The update check now refuses a reply over 1 MB.
+- Rejected: AutomationIds on the Reveal button and Expander inside list rows. A template cannot give each row a unique id; the buttons already have localized names.
+- Rejected: replacing `x:Bind` OneTime on commands and static texts. They never change.
+- Rejected: a Native AOT check. The app ships self-contained, not AOT.
+
+## Round 5: runtime (every page, resize, hand-off, idle)
+
+- Ran the app and did: 48 rapid page switches, a scan, a scan abandoned by leaving the page, four window sizes from 640 by 480 to 1400 by 900, and second launches with `--scan` and `--clean`. The app never hung, native.log stayed empty, and every second launch exited and handed over.
+- Idle for 160 s: 0.13% CPU, working set steady at 265 MB.
+- The scan finishes in under a second on this PC, so the Stop button could not be pressed in time; cancellation is covered by the Core cancellation tests.
+- Nothing at medium value.
+
+## Round 6: runtime (memory under navigation)
+
+- 18 full cycles through all 12 pages: working set 253, 268, 273 MB after 2, 10 and 18 cycles, flattening out, with 66 threads and about 1500 handles. No leak shown. Nothing at medium value.
+
+## Backup integrity (open risk from round 1)
+
+- Decision: implemented a SHA-256 per backup file, written to manifest.json after the backup is made and checked before a restore. It catches a damaged or edited backup and never blocks the user's own restore. A backup made without hashes is still allowed (and still goes through the .reg check).
+- Limit: a program running as the same user can rewrite both the file and the manifest, so this is not protection against that. No key the user's own session cannot read exists to sign with.
+
+Stopped after round 6: rounds 5 and 6 found nothing of medium or higher value.
