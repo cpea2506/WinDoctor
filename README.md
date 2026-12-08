@@ -4,7 +4,7 @@
 
 WinDoctor looks at your PC, tells you in plain language what is wrong, and helps you fix it. It shows exactly what it would touch, asks before anything is removed, and sends undoable things to the Recycle Bin. It is a native Windows 11 app built with WinUI 3, and it is the Windows sibling of [MacDoctor](https://github.com/cpea2506/MacDoctor).
 
-![Overview: health score, CPU, memory and storage at a glance](docs/images/overview.png)
+<img width="1106" height="570" alt="Overview: health score, CPU, memory and storage at a glance" src="https://github.com/user-attachments/assets/82e6b990-c768-4cc9-be8b-d79b6c48862c" />
 
 ## Why use it
 
@@ -46,8 +46,8 @@ Press **Ctrl+K** at any time to search every page and action.
 
 | | |
 | --- | --- |
-| ![Checks: 15 health checks with advice](docs/images/checks.png) | ![Clean: review what can be freed before removing anything](docs/images/clean.png) |
-| ![Diagnostics: drive health, crashes, boot time and network](docs/images/diagnostics.png) | ![Maintenance: repair tasks that ask before they run](docs/images/maintenance.png) |
+| <img width="1106" height="772" alt="Checks: 15 health checks with advice" src="https://github.com/user-attachments/assets/93259bfe-e4e5-4a43-91d7-221960bc0e2d" /> | <img width="1106" height="772" alt="Clean: review what can be freed before removing anything" src="https://github.com/user-attachments/assets/0765c63a-08a6-487f-8127-98e42d2247d3" /> |
+| <img width="1106" height="470" alt="Diagnostics: drive health, crashes, boot time and network" src="https://github.com/user-attachments/assets/15b5bd50-fcf0-4221-81b7-126fcdbd72ae" /> | <img width="1106" height="773" alt="Maintenance: repair tasks that ask before they run" src="https://github.com/user-attachments/assets/559677a1-a107-439e-ad32-7bb8c43d8387" /> |
 
 ## Everyday features
 
@@ -57,8 +57,7 @@ Press **Ctrl+K** at any time to search every page and action.
 - **Start at sign-in**, theme (match Windows, light or dark) and notifications are in **Settings**.
 - **Native feel.** Light and dark themes, Mica backdrop, high contrast, keyboard navigation, saved window position, and a screen-reader friendly layout.
 
-
-![Settings: theme, sign-in, notifications and scheduled scans](docs/images/settings.png)
+<img width="1106" height="773" alt="Settings: theme, sign-in, notifications and scheduled scans" src="https://github.com/user-attachments/assets/acaea83b-e690-44aa-8910-f5200f5a0a7c" />
 
 ### Keyboard shortcuts
 
