@@ -1,5 +1,17 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--  Surfaces: cards, the accent-tinted hero, and the rounded icon tile. All colours are system theme brushes.  -->
+  <!--  The sparkline colour. High contrast needs its own entry: the accent fill is not drawn as a line there.  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <StaticResource x:Key="SparklineBrush" ResourceKey="AccentFillColorDefaultBrush" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <StaticResource x:Key="SparklineBrush" ResourceKey="AccentFillColorDefaultBrush" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="HighContrast">
+      <StaticResource x:Key="SparklineBrush" ResourceKey="SystemColorHighlightColorBrush" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
   <Style x:Key="CardBorderStyle" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
     <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />

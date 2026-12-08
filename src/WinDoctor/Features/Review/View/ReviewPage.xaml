@@ -218,39 +218,45 @@
             AutomationProperties.AutomationId="SelectNoneButton"
             Click="SelectNone_Click" />
         </Grid>
-        <ScrollViewer
+        <StackPanel
           Grid.Row="1"
           HorizontalAlignment="Right"
-          HorizontalScrollBarVisibility="Auto"
-          HorizontalScrollMode="Auto"
-          VerticalScrollBarVisibility="Disabled"
-          VerticalScrollMode="Disabled">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button
-              AutomationProperties.AutomationId="ReviewRestoreButton"
-              Command="{x:Bind Model.RestoreCommand, Mode=OneTime}"
-              Content="{x:Bind Model.RestoreText, Mode=OneTime}"
-              Visibility="{x:Bind conv:Converters.Visible(Model.HasRestore), Mode=OneTime}" />
-            <Button
-              AutomationProperties.AutomationId="ReviewSecondaryButton"
-              Command="{x:Bind Model.SecondaryCommand, Mode=OneTime}"
-              Content="{x:Bind Model.SecondaryText, Mode=OneTime}"
-              Visibility="{x:Bind conv:Converters.Visible(Model.HasSecondary), Mode=OneTime}" />
-            <Button
-              AutomationProperties.AutomationId="ReviewDeleteButton"
-              Command="{x:Bind Model.DeleteCommand, Mode=OneTime}"
-              Content="{x:Bind Model.DeleteText, Mode=OneTime}"
-              Visibility="{x:Bind conv:Converters.Visible(Model.HasDelete), Mode=OneTime}" />
-            <Button
-              AutomationProperties.AutomationId="ReviewActionButton"
-              Command="{x:Bind Model.RemoveCommand, Mode=OneTime}"
-              Content="{x:Bind Model.ActionText, Mode=OneTime}">
-              <Button.KeyboardAccelerators>
-                <KeyboardAccelerator Key="Delete" />
-              </Button.KeyboardAccelerators>
-            </Button>
-          </StackPanel>
-        </ScrollViewer>
+          Orientation="Horizontal"
+          Spacing="8">
+          <!--  Secondary actions live in one menu, so the footer always fits (also at large text sizes) and the main action stays visible.  -->
+          <DropDownButton
+            x:Uid="Btn_moreActions"
+            AutomationProperties.AutomationId="ReviewMoreButton"
+            Visibility="{x:Bind conv:Converters.Visible(Model.HasMoreActions), Mode=OneTime}">
+            <DropDownButton.Flyout>
+              <MenuFlyout Placement="TopEdgeAlignedRight">
+                <MenuFlyoutItem
+                  AutomationProperties.AutomationId="ReviewRestoreButton"
+                  Command="{x:Bind Model.RestoreCommand, Mode=OneTime}"
+                  Text="{x:Bind Model.RestoreText, Mode=OneTime}"
+                  Visibility="{x:Bind conv:Converters.Visible(Model.HasRestore), Mode=OneTime}" />
+                <MenuFlyoutItem
+                  AutomationProperties.AutomationId="ReviewSecondaryButton"
+                  Command="{x:Bind Model.SecondaryCommand, Mode=OneTime}"
+                  Text="{x:Bind Model.SecondaryText, Mode=OneTime}"
+                  Visibility="{x:Bind conv:Converters.Visible(Model.HasSecondary), Mode=OneTime}" />
+                <MenuFlyoutItem
+                  AutomationProperties.AutomationId="ReviewDeleteButton"
+                  Command="{x:Bind Model.DeleteCommand, Mode=OneTime}"
+                  Text="{x:Bind Model.DeleteText, Mode=OneTime}"
+                  Visibility="{x:Bind conv:Converters.Visible(Model.HasDelete), Mode=OneTime}" />
+              </MenuFlyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Button
+            AutomationProperties.AutomationId="ReviewActionButton"
+            Command="{x:Bind Model.RemoveCommand, Mode=OneTime}"
+            Content="{x:Bind Model.ActionText, Mode=OneTime}">
+            <Button.KeyboardAccelerators>
+              <KeyboardAccelerator Key="Delete" />
+            </Button.KeyboardAccelerators>
+          </Button>
+        </StackPanel>
       </Grid>
     </Border>
   </Grid>

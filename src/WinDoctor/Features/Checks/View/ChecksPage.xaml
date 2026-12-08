@@ -1,4 +1,4 @@
-﻿<Page
+<Page
   x:Class="WinDoctor.Features.Checks.ChecksPage"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -69,7 +69,7 @@
         Message="{x:Bind Vm.ExportMessage, Mode=OneWay}"
         Severity="{x:Bind conv:Converters.ToSeverity(Vm.ExportLevel), Mode=OneWay}">
         <InfoBar.ActionButton>
-          <Button x:Uid="L_ChecksPage_6" Command="{x:Bind Vm.ShowExportCommand, Mode=OneTime}" />
+          <Button x:Uid="L_ChecksPage_6" AutomationProperties.AutomationId="ChecksOpenReportButton" Command="{x:Bind Vm.ShowExportCommand, Mode=OneTime}" />
         </InfoBar.ActionButton>
       </InfoBar>
 

@@ -87,6 +87,11 @@ public sealed partial class ReviewModel : ObservableObject
     public string EmptyMessage => _source.EmptyMessage;
 
     /// <summary>
+    /// Whether any secondary action (restore, re-enable, delete) is offered, which decides whether the "More actions" menu shows.
+    /// </summary>
+    public bool HasMoreActions => HasRestore || HasSecondary || HasDelete;
+
+    /// <summary>
     /// Whether the list offers a delete action (removing entries for good, after a backup).
     /// </summary>
     public bool HasDelete => _source is IDeleteActionSource;

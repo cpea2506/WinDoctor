@@ -59,6 +59,7 @@
   <data name="Title_settings.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="Title_about.Text" xml:space="preserve"><value>About</value></data>
   <data name="Btn_scan.Text" xml:space="preserve"><value>Scan</value></data>
+  <data name="Btn_moreActions.Content" xml:space="preserve"><value>More actions</value></data>
   <data name="Btn_selectAll.Content" xml:space="preserve"><value>Select all</value></data>
   <data name="Btn_selectNone.Content" xml:space="preserve"><value>Select none</value></data>
   <data name="Btn_stop.Content" xml:space="preserve"><value>Stop</value></data>

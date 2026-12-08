@@ -1,4 +1,4 @@
-﻿<Page
+<Page
   x:Class="WinDoctor.Navigation.TabHostPage"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -12,7 +12,7 @@
     <SelectorBar
       x:Name="Bar"
       x:Uid="L_TabHostPage_1"
-      Margin="36,12,36,0"
+      Margin="24,12,24,0"
       HorizontalAlignment="Left"
       AutomationProperties.AutomationId="PageTabs"
       SelectionChanged="Bar_SelectionChanged" />

@@ -1,4 +1,4 @@
-﻿<Page
+<Page
   x:Class="WinDoctor.Features.Apps.AppsPage"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -32,11 +32,15 @@
         VerticalAlignment="Top"
         Orientation="Horizontal"
         Spacing="8">
-        <HyperlinkButton x:Uid="L_AppsPage_2" NavigateUri="ms-settings:appsfeatures" />
+        <HyperlinkButton
+          x:Uid="L_AppsPage_2"
+          AutomationProperties.AutomationId="OpenAppsFeaturesLink"
+          NavigateUri="ms-settings:appsfeatures" />
         <Button
           x:Uid="L_AppsPage_3"
           AutomationProperties.AutomationId="RefreshButton"
-          Command="{x:Bind Vm.RefreshCommand, Mode=OneTime}">
+          Command="{x:Bind Vm.RefreshCommand, Mode=OneTime}"
+          Style="{StaticResource AccentButtonStyle}">
           <Button.KeyboardAccelerators>
             <KeyboardAccelerator Key="F5" />
             <KeyboardAccelerator Key="R" Modifiers="Control" />

@@ -117,8 +117,11 @@ try {
     Test-UI 'Tasks and services: Remove and Restore are offered, a ticked row is never removed by the test' {
         Go 'startup:tasks' 'ReviewStatus'
         Invoke-Ui @('wait-for', 'ScanButton', '-p', 'IsEnabled', '--value', 'True', '-t', '90000')
+        Invoke-Ui @('wait-for', 'ReviewMoreButton', '-t', '5000')
+        Invoke-Ui @('invoke', 'ReviewMoreButton')                # the menu holds Remove and Restore
         Invoke-Ui @('wait-for', 'ReviewDeleteButton', '-t', '5000')
         Invoke-Ui @('wait-for', 'ReviewRestoreButton', '-t', '5000')
+        Invoke-Ui @('click', 'ReviewStatus')                     # light-dismiss the menu without choosing anything
         $rows = (Invoke-Ui @('get-property', 'ReviewStatus', '--json') | Out-String)
         try {
             Invoke-Ui @('wait-for', 'ReviewRow_1', '-t', '3000')

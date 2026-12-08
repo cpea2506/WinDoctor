@@ -1,4 +1,4 @@
-﻿<Page
+<Page
   x:Class="WinDoctor.Features.Permissions.PermissionsPage"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -31,9 +31,9 @@
         VerticalAlignment="Top"
         Orientation="Horizontal"
         Spacing="8">
-        <HyperlinkButton x:Uid="L_PermissionsPage_3" NavigateUri="ms-settings:privacy-webcam" />
-        <HyperlinkButton x:Uid="L_PermissionsPage_4" NavigateUri="ms-settings:privacy-microphone" />
-        <HyperlinkButton x:Uid="L_PermissionsPage_5" NavigateUri="ms-settings:privacy-location" />
+        <HyperlinkButton x:Uid="L_PermissionsPage_3" AutomationProperties.AutomationId="PermissionsCameraLink" NavigateUri="ms-settings:privacy-webcam" />
+        <HyperlinkButton x:Uid="L_PermissionsPage_4" AutomationProperties.AutomationId="PermissionsMicrophoneLink" NavigateUri="ms-settings:privacy-microphone" />
+        <HyperlinkButton x:Uid="L_PermissionsPage_5" AutomationProperties.AutomationId="PermissionsLocationLink" NavigateUri="ms-settings:privacy-location" />
       </StackPanel>
     </Grid>
 

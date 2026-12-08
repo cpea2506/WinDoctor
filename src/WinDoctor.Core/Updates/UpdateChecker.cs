@@ -89,6 +89,11 @@ public static class UpdateChecker
     }
 
     /// <summary>
+    /// The largest reply the update check will read.
+    /// </summary>
+    public const long MaxReplyBytes = 1_000_000;
+
+    /// <summary>
     /// Returns the newest release, or null when there is none, the network is down, or the reply is odd.
     /// </summary>
     public static async Task<ReleaseInfo?> GetLatestAsync(HttpClient http, CancellationToken ct = default)
@@ -101,6 +106,12 @@ public static class UpdateChecker
             using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
 
             if (res.StatusCode == HttpStatusCode.NotFound || !res.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            // A release description is a few kilobytes; refuse anything absurd rather than buffering it.
+            if (res.Content.Headers.ContentLength > MaxReplyBytes)
             {
                 return null;
             }
