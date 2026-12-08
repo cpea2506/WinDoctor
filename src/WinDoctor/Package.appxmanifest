@@ -2,7 +2,7 @@
 <!--
   Packaging manifest, ready for MSIX. The app runs the same unpackaged (WindowsPackageType=None, the default here) and packaged.
   To package: set <WindowsPackageType>MSIX</WindowsPackageType> in the project, replace Publisher with your certificate subject, then run
-  `winapp cert generate --manifest .\Package.appxmanifest` and `winapp package .\WinDoctor.csproj --arch x64`. Nothing here builds, signs or installs anything.
+  "winapp cert generate" with this manifest, and "winapp package" on the project for x64. Do not put two hyphens in a comment: XML forbids them. Nothing here builds, signs or installs anything.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
