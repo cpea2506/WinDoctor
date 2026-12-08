@@ -108,3 +108,7 @@ Rejected, and why:
 - A review page shows one accent button (Scan or Refresh) in the header. Secondary actions sit in the More actions menu in the footer; the main action stays a plain button next to it.
 - Brushes that must also draw in high contrast (the sparklines) are defined in a theme dictionary with an explicit HighContrast entry.
 - Backup files are hashed (SHA-256) after a removal, and the hashes are checked before a restore.
+
+## Screenshots
+
+Screenshots are never committed. The UI tests write theirs to 	ests/ui/artifacts (ignored by git), and the README images live on the GitHub CDN. Only the app icons and logos in src/WinDoctor/Assets are images in the repository.

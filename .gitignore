@@ -6,3 +6,4 @@ obj/
 artifacts/
 tests/ui/artifacts/
 tests/ui/test-results.json
+tests/ui/screenshots/
