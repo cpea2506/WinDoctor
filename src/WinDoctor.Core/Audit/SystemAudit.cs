@@ -26,10 +26,11 @@ public enum AuditKind
 
 /// <summary>
 /// One non-Microsoft scheduled task or service, with what WinDoctor could learn about its program.
+/// <paramref name="IsRunning"/> is null when the run state could not be read, which counts as "might be running" for any removal.
 /// </summary>
 public sealed record AuditEntry(
     AuditKind Kind, string Id, string Path, string DisplayName, string Command, string RunsAs,
-    bool IsEnabled, string PreviousStart, DateTime? AddedUtc, bool BinaryMissing, bool? HasSignature, string Company);
+    bool IsEnabled, string PreviousStart, DateTime? AddedUtc, bool BinaryMissing, bool? HasSignature, string Company, bool? IsRunning = null);
 
 /// <summary>
 /// An audited item with how unusual it looks and why.
@@ -152,14 +153,16 @@ public static class AuditRules
 
 /// <summary>
 /// What WinDoctor changed, so it can be undone. Stored in %LocalAppData%\WinDoctor\undo.json.
+/// <paramref name="BackupFolder"/> is set only for an entry that was removed: it names the folder under removed-entries that holds
+/// the exported definition. Without it the record is a disable and <paramref name="PreviousStart"/> says how to re-enable.
 /// </summary>
-public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc)
+public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc, string? BackupFolder = null)
 {
     /// <summary>
-    /// True when this record is about the given task or service.
+    /// True when this record is about the given task or service and is a disable record (a removal has nothing left to match).
     /// </summary>
     public bool Matches(AuditEntry e) =>
-        e.Kind == Kind && e.Id.Equals(Id, StringComparison.OrdinalIgnoreCase) && e.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
+        BackupFolder is null && e.Kind == Kind && e.Id.Equals(Id, StringComparison.OrdinalIgnoreCase) && e.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
@@ -255,7 +258,7 @@ public static class UndoLog
     public static bool Add(UndoRecord r, string? path = null)
     {
         var all = Load(path).ToList();
-        if (all.Any(x => x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase)))
+        if (all.Any(x => SameItem(x, r)))
         {
             return true;
         }
@@ -268,7 +271,11 @@ public static class UndoLog
     /// Removes one record from the undo log and returns whether the log was saved.
     /// </summary>
     public static bool Remove(UndoRecord r, string? path = null) =>
-        Save(Load(path).Where(x => !(x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase))), path);
+        Save(Load(path).Where(x => !SameItem(x, r)), path);
+
+    private static bool SameItem(UndoRecord x, UndoRecord r) =>
+        x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(x.BackupFolder, r.BackupFolder, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
@@ -380,7 +387,7 @@ public static class SystemAuditReader
                 }
 
                 var enabled = !S("State").Equals("Disabled", StringComparison.OrdinalIgnoreCase);
-                list.Add(new AuditEntry(AuditKind.Task, name, path, name, command, S("UserId"), enabled, "", added, missing, sig, company));
+                list.Add(new AuditEntry(AuditKind.Task, name, path, name, command, S("UserId"), enabled, "", added, missing, sig, company, TaskIsRunning(S("State"))));
             }
         }
         catch
@@ -388,6 +395,9 @@ public static class SystemAuditReader
         }
         return list;
     }
+
+    private static bool? TaskIsRunning(string state) =>
+        state.Length == 0 ? null : state.Equals("Running", StringComparison.OrdinalIgnoreCase) || state.Equals("Unknown", StringComparison.OrdinalIgnoreCase);
 
     private static async Task<IReadOnlyList<AuditEntry>> ReadTasksAsync(CancellationToken ct)
     {
@@ -431,7 +441,7 @@ public static class SystemAuditReader
         var list = new List<AuditEntry>();
         try
         {
-            using var s = new ManagementObjectSearcher("SELECT Name, DisplayName, PathName, StartMode, StartName FROM Win32_Service");
+            using var s = new ManagementObjectSearcher("SELECT Name, DisplayName, PathName, StartMode, StartName, State FROM Win32_Service");
             foreach (ManagementBaseObject o in s.Get())
             {
                 var name = o["Name"]?.ToString() ?? "";
@@ -461,7 +471,8 @@ public static class SystemAuditReader
                 {
                 }
                 list.Add(new AuditEntry(AuditKind.Service, name, "", o["DisplayName"]?.ToString() ?? name, path,
-                    o["StartName"]?.ToString() ?? "", !mode.Equals("Disabled", StringComparison.OrdinalIgnoreCase), prev, added, missing, sig, company));
+                    o["StartName"]?.ToString() ?? "", !mode.Equals("Disabled", StringComparison.OrdinalIgnoreCase), prev, added, missing, sig, company,
+                    o["State"]?.ToString() is { Length: > 0 } state ? state.Equals("Running", StringComparison.OrdinalIgnoreCase) || state.EndsWith("Pending", StringComparison.OrdinalIgnoreCase) : null));
             }
         }
         catch
