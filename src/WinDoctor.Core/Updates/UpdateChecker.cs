@@ -5,18 +5,30 @@ namespace WinDoctor.Core.Updates;
 
 public sealed record ReleaseInfo(string Tag, Version Version, string PageUrl, string Notes);
 
-/// <summary>Looks for a newer GitHub release. It only reports; installing is left to the user (the release page).</summary>
+/// <summary>
+/// Looks for a newer GitHub release. It only reports; installing is left to the user (the release page).
+/// </summary>
 public static class UpdateChecker
 {
-    /// <summary>Where releases are published. Change this if the repository lives elsewhere.</summary>
+    /// <summary>
+    /// Where releases are published. Change this if the repository lives elsewhere.
+    /// </summary>
     public const string Repo = "cpea2506/WinDoctor";
 
     public static Version? ParseVersion(string? tag)
     {
-        if (string.IsNullOrWhiteSpace(tag)) return null;
-        string t = tag.Trim().TrimStart('v', 'V');
-        int cut = t.IndexOfAny(['-', '+']); // drop pre-release / build suffix
-        if (cut >= 0) t = t[..cut];
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return null;
+        }
+
+        var t = tag.Trim().TrimStart('v', 'V');
+        var cut = t.IndexOfAny(['-', '+']); // drop pre-release / build suffix
+        if (cut >= 0)
+        {
+            t = t[..cut];
+        }
+
         return Version.TryParse(t, out var v) ? v : null;
     }
 
@@ -24,27 +36,48 @@ public static class UpdateChecker
 
     private static Version Normalize(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0), Math.Max(v.Revision, 0));
 
-    /// <summary>Reads the /releases/latest response. Drafts and pre-releases are ignored.</summary>
+    /// <summary>
+    /// Reads the /releases/latest response. Drafts and pre-releases are ignored.
+    /// </summary>
     public static ReleaseInfo? ParseLatest(string json)
     {
         try
         {
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
-            if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) return null;
-            if (r.TryGetProperty("prerelease", out var pre) && pre.GetBoolean()) return null;
-            string tag = r.GetProperty("tag_name").GetString() ?? "";
+
+            if (r.TryGetProperty("draft", out var d) && d.GetBoolean())
+            {
+                return null;
+            }
+
+            if (r.TryGetProperty("prerelease", out var pre) && pre.GetBoolean())
+            {
+                return null;
+            }
+
+            var tag = r.GetProperty("tag_name").GetString() ?? "";
             var version = ParseVersion(tag);
-            string url = r.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "";
+            var url = r.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "";
             // Only ever open a GitHub page for this repository.
-            if (version == null || !url.StartsWith($"https://github.com/{Repo}/", StringComparison.OrdinalIgnoreCase)) return null;
-            string notes = r.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
+            if (version == null || !url.StartsWith($"https://github.com/{Repo}/", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var notes = r.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
+
             return new ReleaseInfo(tag, version, url, notes);
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 
-    /// <summary>Returns the newest release, or null when there is none, the network is down, or the reply is odd.</summary>
+    /// <summary>
+    /// Returns the newest release, or null when there is none, the network is down, or the reply is odd.
+    /// </summary>
     public static async Task<ReleaseInfo?> GetLatestAsync(HttpClient http, CancellationToken ct = default)
     {
         try
@@ -53,9 +86,17 @@ public static class UpdateChecker
             req.Headers.UserAgent.ParseAdd("WinDoctor-UpdateCheck");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var res = await http.SendAsync(req, ct);
-            if (res.StatusCode == HttpStatusCode.NotFound || !res.IsSuccessStatusCode) return null;
+
+            if (res.StatusCode == HttpStatusCode.NotFound || !res.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
             return ParseLatest(await res.Content.ReadAsStringAsync(ct));
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 }

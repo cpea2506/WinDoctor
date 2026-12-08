@@ -14,7 +14,8 @@ public class CleanHistoryTests
     [Fact]
     public void Add_and_load_round_trip()
     {
-        string p = Temp();
+        var p = Temp();
+
         try
         {
             Assert.True(CleanHistory.Add(new CleanEntry(DateTime.UtcNow, 1000, 2, "Clean"), p));
@@ -22,13 +23,16 @@ public class CleanHistoryTests
             Assert.Single(all);
             Assert.Equal(1000, all[0].Bytes);
         }
-        finally { File.Delete(p); }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 
     [Fact]
     public void Zero_byte_cleanups_are_not_recorded()
     {
-        string p = Temp();
+        var p = Temp();
         Assert.False(CleanHistory.Add(new CleanEntry(DateTime.UtcNow, 0, 0, "Clean"), p));
         Assert.False(File.Exists(p));
     }
@@ -36,13 +40,17 @@ public class CleanHistoryTests
     [Fact]
     public void Corrupt_file_gives_empty_history()
     {
-        string p = Temp();
+        var p = Temp();
+
         try
         {
             File.WriteAllText(p, "{not json");
             Assert.Empty(CleanHistory.Load(p));
         }
-        finally { File.Delete(p); }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 
     [Fact]
@@ -64,13 +72,20 @@ public class CleanHistoryTests
     [Fact]
     public void History_is_capped()
     {
-        string p = Temp();
+        var p = Temp();
+
         try
         {
-            for (int i = 0; i < CleanHistory.MaxEntries + 5; i++) CleanHistory.Add(new CleanEntry(DateTime.UtcNow, 1, 1, "x"), p);
+            for (var i = 0; i < CleanHistory.MaxEntries + 5; i++)
+            {
+                CleanHistory.Add(new CleanEntry(DateTime.UtcNow, 1, 1, "x"), p);
+            }
+
             Assert.Equal(CleanHistory.MaxEntries, CleanHistory.Load(p).Count);
         }
-        finally { File.Delete(p); }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 }
-

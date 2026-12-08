@@ -53,4 +53,3 @@ public class NetworkInfoTests
         Assert.Equal(25, new LatencyResult("h", "h", 4, 3, 10).LossPercent);
     }
 }
-

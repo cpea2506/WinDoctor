@@ -26,4 +26,3 @@ public class BootStartupMatchTests
         Assert.False(BootAnalyzer.IsSwitchableInStartup(App, [Item("Spotify", "Spotify.exe", scope: StartupScope.Machine)]));
     }
 }
-

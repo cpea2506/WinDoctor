@@ -10,12 +10,19 @@ public sealed class TempDir : IDisposable
     public TempDir() => Directory.CreateDirectory(Path);
     public string File(string rel, int bytes = 10, DateTime? when = null)
     {
-        string p = System.IO.Path.Combine(Path, rel);
+        var p = System.IO.Path.Combine(Path, rel);
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(p)!);
         System.IO.File.WriteAllBytes(p, new byte[bytes]);
-        if (when is { } w) { System.IO.File.SetLastWriteTimeUtc(p, w); System.IO.File.SetLastAccessTimeUtc(p, w); System.IO.File.SetCreationTimeUtc(p, w); }
+
+        if (when is { } w)
+        {
+            System.IO.File.SetLastWriteTimeUtc(p, w);
+            System.IO.File.SetLastAccessTimeUtc(p, w);
+            System.IO.File.SetCreationTimeUtc(p, w);
+        }
+
         return p;
     }
+
     public void Dispose() { try { Directory.Delete(Path, true); } catch { } }
 }
-

@@ -14,41 +14,81 @@ public sealed record LatencyResult(string Target, string Label, int Sent, int Re
     public int LossPercent => Sent == 0 ? 0 : 100 * (Sent - Received) / Sent;
 }
 
-/// <summary>DNS servers, Wi-Fi link quality and a simple latency test. Everything here only reads, except the ping the user asks for.</summary>
+/// <summary>
+/// DNS servers, Wi-Fi link quality and a simple latency test. Everything here only reads, except the ping the user asks for.
+/// </summary>
 public static class NetworkInfo
 {
     public static IReadOnlyList<DnsInfo> ReadDns()
     {
         var list = new List<DnsInfo>();
+
         try
         {
             foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (nic.OperationalStatus != OperationalStatus.Up
-                    || nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+                    || nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
+                {
+                    continue;
+                }
+
                 var dns = nic.GetIPProperties().DnsAddresses.Select(a => a.ToString()).Where(s => !s.StartsWith("fec0:", StringComparison.Ordinal)).ToList();
-                if (dns.Count > 0) list.Add(new DnsInfo(nic.Name, dns));
+
+                if (dns.Count > 0)
+                {
+                    list.Add(new DnsInfo(nic.Name, dns));
+                }
             }
         }
-        catch { }
+        catch
+        {
+        }
+
         return list;
     }
 
-    /// <summary>Parses "netsh wlan show interfaces" output (English labels). Returns null when not connected or the labels are not English.</summary>
+    /// <summary>
+    /// Parses "netsh wlan show interfaces" output (English labels). Returns null when not connected or the labels are not English.
+    /// </summary>
     public static WifiInfo? ParseWifi(string netsh)
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var line in netsh.Replace("\r\n", "\n").Split('\n'))
         {
-            int i = line.IndexOf(" : ", StringComparison.Ordinal);
-            if (i <= 0) continue;
-            string key = line[..i].Trim();
-            if (!map.ContainsKey(key)) map[key] = line[(i + 3)..].Trim();
+            var i = line.IndexOf(" : ", StringComparison.Ordinal);
+
+            if (i <= 0)
+            {
+                continue;
+            }
+
+            var key = line[..i].Trim();
+
+            if (!map.ContainsKey(key))
+            {
+                map[key] = line[(i + 3)..].Trim();
+            }
         }
-        if (!map.TryGetValue("State", out var state) || !state.Equals("connected", StringComparison.OrdinalIgnoreCase)) return null;
-        if (!map.TryGetValue("SSID", out var ssid)) return null;
-        int signal = map.TryGetValue("Signal", out var sig) && int.TryParse(sig.TrimEnd('%'), out var s) ? s : -1;
-        if (signal < 0) return null;
+
+        if (!map.TryGetValue("State", out var state) || !state.Equals("connected", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        if (!map.TryGetValue("SSID", out var ssid))
+        {
+            return null;
+        }
+
+        var signal = map.TryGetValue("Signal", out var sig) && int.TryParse(sig.TrimEnd('%'), out var s) ? s : -1;
+
+        if (signal < 0)
+        {
+            return null;
+        }
+
         return new WifiInfo(ssid, signal, map.GetValueOrDefault("Receive rate (Mbps)"), map.GetValueOrDefault("Transmit rate (Mbps)"),
             map.GetValueOrDefault("Radio type"), map.GetValueOrDefault("Channel"));
     }
@@ -65,13 +105,25 @@ public static class NetworkInfo
                 StandardOutputEncoding = Encoding.UTF8,
             };
             using var p = Process.Start(psi);
-            if (p == null) return null;
-            string text = await p.StandardOutput.ReadToEndAsync(ct);
+
+            if (p == null)
+            {
+                return null;
+            }
+
+            var text = await p.StandardOutput.ReadToEndAsync(ct);
             await p.WaitForExitAsync(ct);
+
             return ParseWifi(text);
         }
-        catch (OperationCanceledException) { throw; }
-        catch { return null; }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public static (Severity Level, string Text) RateSignal(int percent) => percent switch
@@ -83,13 +135,27 @@ public static class NetworkInfo
 
     public static (Severity Level, string Text) RateLatency(LatencyResult r)
     {
-        if (r.Received == 0) return (Severity.Critical, "No replies. The target may block pings, or the connection is down.");
-        if (r.LossPercent >= 20 || r.AverageMs >= 150) return (Severity.Critical, "Slow or unreliable.");
-        if (r.LossPercent > 0 || r.AverageMs >= 60) return (Severity.Warn, "Noticeable delay or some lost replies.");
+        if (r.Received == 0)
+        {
+            return (Severity.Critical, "No replies. The target may block pings, or the connection is down.");
+        }
+
+        if (r.LossPercent >= 20 || r.AverageMs >= 150)
+        {
+            return (Severity.Critical, "Slow or unreliable.");
+        }
+
+        if (r.LossPercent > 0 || r.AverageMs >= 60)
+        {
+            return (Severity.Warn, "Noticeable delay or some lost replies.");
+        }
+
         return (Severity.Ok, "Fast and steady.");
     }
 
-    /// <summary>The first default gateway of an active adapter, for testing the local link.</summary>
+    /// <summary>
+    /// The first default gateway of an active adapter, for testing the local link.
+    /// </summary>
     public static string? DefaultGateway()
     {
         try
@@ -100,23 +166,36 @@ public static class NetworkInfo
                 .Select(g => g.Address.ToString())
                 .FirstOrDefault(a => a != "0.0.0.0" && a != "::");
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 
     public static async Task<LatencyResult> PingAsync(string host, string label, int count = 4, CancellationToken ct = default)
     {
-        int ok = 0; long total = 0;
+        var ok = 0; long total = 0;
         using var ping = new Ping();
-        for (int i = 0; i < count; i++)
+
+        for (var i = 0; i < count; i++)
         {
             ct.ThrowIfCancellationRequested();
+
             try
             {
                 var reply = await ping.SendPingAsync(host, 1500);
-                if (reply.Status == IPStatus.Success) { ok++; total += reply.RoundtripTime; }
+
+                if (reply.Status == IPStatus.Success)
+                {
+                    ok++;
+                    total += reply.RoundtripTime;
+                }
             }
-            catch (PingException) { }
+            catch (PingException)
+            {
+            }
         }
+
         return new LatencyResult(host, label, count, ok, ok == 0 ? 0 : (double)total / ok);
     }
 }

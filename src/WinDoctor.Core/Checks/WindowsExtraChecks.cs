@@ -5,7 +5,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Checks;
 
-/// <summary>Battery wear: full-charge capacity compared with the design capacity.</summary>
+/// <summary>
+/// Battery wear: full-charge capacity compared with the design capacity.
+/// </summary>
 public sealed class BatteryCheck : IDoctorCheck
 {
     public const double WarnWearPercent = 40;
@@ -17,8 +19,8 @@ public sealed class BatteryCheck : IDoctorCheck
     {
         try
         {
-            long design = Read("BatteryStaticData", "DesignedCapacity");
-            long full = Read("BatteryFullChargedCapacity", "FullChargedCapacity");
+            var design = Read("BatteryStaticData", "DesignedCapacity");
+            var full = Read("BatteryFullChargedCapacity", "FullChargedCapacity");
             return Evaluate(design, full);
         }
         catch (Exception ex)
@@ -30,16 +32,23 @@ public sealed class BatteryCheck : IDoctorCheck
     private static long Read(string cls, string prop)
     {
         using var s = new ManagementObjectSearcher(@"root\WMI", $"SELECT {prop} FROM {cls}");
-        foreach (ManagementBaseObject o in s.Get()) return Convert.ToInt64(o[prop] ?? 0);
+        foreach (ManagementBaseObject o in s.Get())
+        {
+            return Convert.ToInt64(o[prop] ?? 0);
+        }
+
         return 0;
     }
 
     public CheckResult Evaluate(long designMwh, long fullMwh)
     {
         if (designMwh <= 0 || fullMwh <= 0)
+        {
             return new CheckResult(Id, Title, Severity.Skipped, "No battery found (or it does not report capacity).");
-        double wear = Math.Clamp(100.0 * (1 - (double)fullMwh / designMwh), 0, 100);
-        string detail = $"Design capacity: {designMwh / 1000.0:0.#} Wh{Environment.NewLine}Full charge now: {fullMwh / 1000.0:0.#} Wh";
+        }
+
+        var wear = Math.Clamp(100.0 * (1 - (double)fullMwh / designMwh), 0, 100);
+        var detail = $"Design capacity: {designMwh / 1000.0:0.#} Wh{Environment.NewLine}Full charge now: {fullMwh / 1000.0:0.#} Wh";
         return wear >= WarnWearPercent
             ? new CheckResult(Id, Title, Severity.Warn, $"Battery holds {100 - wear:0}% of its original charge.", detail,
                 "Run powercfg /batteryreport for details. Consider a replacement if runtime is too short.")
@@ -47,7 +56,9 @@ public sealed class BatteryCheck : IDoctorCheck
     }
 }
 
-/// <summary>Automatic services that stopped with an error.</summary>
+/// <summary>
+/// Automatic services that stopped with an error.
+/// </summary>
 public sealed class ServicesCheck : IDoctorCheck
 {
     public string Id => "services";
@@ -63,7 +74,10 @@ public sealed class ServicesCheck : IDoctorCheck
             using var s = new ManagementObjectSearcher(
                 "SELECT Name, DisplayName, ExitCode FROM Win32_Service WHERE StartMode='Auto' AND State='Stopped' AND ExitCode<>0 AND ExitCode<>1077");
             foreach (ManagementBaseObject o in s.Get())
+            {
                 failed.Add($"{o["DisplayName"] ?? o["Name"]} (error {o["ExitCode"]})");
+            }
+
             return Evaluate(failed);
         }
         catch (Exception ex)
@@ -80,7 +94,9 @@ public sealed class ServicesCheck : IDoctorCheck
                 "Open services.msc, find the service and try Start. If it fails again, check Event Viewer.");
 }
 
-/// <summary>Proxy setting and hosts-file redirects: two classic causes of "no internet" on one site or app.</summary>
+/// <summary>
+/// Proxy setting and hosts-file redirects: two classic causes of "no internet" on one site or app.
+/// </summary>
 public sealed class NetworkConfigCheck : IDoctorCheck
 {
     public string Id => "network-config";
@@ -94,9 +110,12 @@ public sealed class NetworkConfigCheck : IDoctorCheck
             string? proxy = null;
             using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Internet Settings"))
             {
-                if (k?.GetValue("ProxyEnable") is int e && e != 0) proxy = k.GetValue("ProxyServer") as string ?? "(automatic)";
+                if (k?.GetValue("ProxyEnable") is int e && e != 0)
+                {
+                    proxy = k.GetValue("ProxyServer") as string ?? "(automatic)";
+                }
             }
-            string hostsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
+            var hostsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
             var redirects = File.Exists(hostsPath) ? Redirects(ParseHosts(File.ReadAllText(hostsPath))) : [];
             return Evaluate(proxy, redirects);
         }
@@ -106,22 +125,33 @@ public sealed class NetworkConfigCheck : IDoctorCheck
         }
     }, ct);
 
-    /// <summary>Non-comment lines as (address, host names).</summary>
+    /// <summary>
+    /// Non-comment lines as (address, host names).
+    /// </summary>
     public static IReadOnlyList<(string Ip, string[] Hosts)> ParseHosts(string text)
     {
         var list = new List<(string, string[])>();
         foreach (var raw in text.Split('\n'))
         {
-            string line = raw;
-            int hash = line.IndexOf('#');
-            if (hash >= 0) line = line[..hash];
+            var line = raw;
+            var hash = line.IndexOf('#');
+            if (hash >= 0)
+            {
+                line = line[..hash];
+            }
+
             var parts = line.Split([' ', '\t', '\r'], StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 2) list.Add((parts[0], parts[1..]));
+            if (parts.Length >= 2)
+            {
+                list.Add((parts[0], parts[1..]));
+            }
         }
         return list;
     }
 
-    /// <summary>Entries pointing at a real address. Mapping to 0.0.0.0 or loopback only blocks a name, which ad blockers do on purpose.</summary>
+    /// <summary>
+    /// Entries pointing at a real address. Mapping to 0.0.0.0 or loopback only blocks a name, which ad blockers do on purpose.
+    /// </summary>
     public static IReadOnlyList<string> Redirects(IReadOnlyList<(string Ip, string[] Hosts)> entries) =>
         entries.Where(e => !(e.Ip == "0.0.0.0" || e.Ip == "::" || e.Ip == "::1" || e.Ip.StartsWith("127.")))
                .Select(e => $"{e.Ip}  {string.Join(' ', e.Hosts)}").ToList();
@@ -129,17 +159,30 @@ public sealed class NetworkConfigCheck : IDoctorCheck
     public CheckResult Evaluate(string? proxyServer, IReadOnlyList<string> redirects)
     {
         var problems = new List<string>();
-        if (proxyServer != null) problems.Add($"A proxy is set ({proxyServer})");
-        if (redirects.Count > 0) problems.Add($"{redirects.Count} hosts entr{(redirects.Count == 1 ? "y sends" : "ies send")} a name to another address");
+        if (proxyServer != null)
+        {
+            problems.Add($"A proxy is set ({proxyServer})");
+        }
+
+        if (redirects.Count > 0)
+        {
+            problems.Add($"{redirects.Count} hosts entr{(redirects.Count == 1 ? "y sends" : "ies send")} a name to another address");
+        }
+
         if (problems.Count == 0)
+        {
             return new CheckResult(Id, Title, Severity.Ok, "No proxy, and no redirecting hosts entries.");
+        }
+
         return new CheckResult(Id, Title, Severity.Warn, string.Join("; ", problems) + ".",
             string.Join(Environment.NewLine, redirects.Take(20)),
             "If you did not set these up, check Settings > Network > Proxy, and remove stale lines from C:\\Windows\\System32\\drivers\\etc\\hosts.");
     }
 }
 
-/// <summary>Big system files, so you know where space went (hibernation, pagefile, old Windows copy).</summary>
+/// <summary>
+/// Big system files, so you know where space went (hibernation, pagefile, old Windows copy).
+/// </summary>
 public sealed class StorageCheck : IDoctorCheck
 {
     public const long WindowsOldWarnBytes = 1L << 30;
@@ -151,10 +194,10 @@ public sealed class StorageCheck : IDoctorCheck
     {
         try
         {
-            string root = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows)) ?? @"C:\";
+            var root = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows)) ?? @"C:\";
             long Len(string name) { try { var f = new FileInfo(Path.Combine(root, name)); return f.Exists ? f.Length : 0; } catch { return 0; } }
-            string old = Path.Combine(root, "Windows.old");
-            long oldSize = Directory.Exists(old) ? FileSize.Of(old) : 0;
+            var old = Path.Combine(root, "Windows.old");
+            var oldSize = Directory.Exists(old) ? FileSize.Of(old) : 0;
             return Evaluate(Len("hiberfil.sys"), Len("pagefile.sys") + Len("swapfile.sys"), oldSize);
         }
         catch (Exception ex)
@@ -165,18 +208,23 @@ public sealed class StorageCheck : IDoctorCheck
 
     public CheckResult Evaluate(long hiberfil, long pagefile, long windowsOld)
     {
-        string detail = string.Join(Environment.NewLine,
+        var detail = string.Join(Environment.NewLine,
             $"Hibernation file: {FileSize.Format(hiberfil)}",
             $"Page file: {FileSize.Format(pagefile)}",
             $"Previous Windows (Windows.old): {FileSize.Format(windowsOld)}");
         if (windowsOld >= WindowsOldWarnBytes)
+        {
             return new CheckResult(Id, Title, Severity.Warn, $"An old Windows copy uses {FileSize.Format(windowsOld)}.", detail,
                 "Open Settings > System > Storage > Temporary files and tick \"Previous Windows installation(s)\". You cannot go back to the old version afterwards.");
+        }
+
         return new CheckResult(Id, Title, Severity.Ok, $"Hibernation and page file use {FileSize.Format(hiberfil + pagefile)}.", detail);
     }
 }
 
-/// <summary>WSL and Docker disks only grow. Reports their size so you can compact them.</summary>
+/// <summary>
+/// WSL and Docker disks only grow. Reports their size so you can compact them.
+/// </summary>
 public sealed class WslDisksCheck : IDoctorCheck
 {
     public const long WarnBytes = 20L << 30;
@@ -188,14 +236,24 @@ public sealed class WslDisksCheck : IDoctorCheck
     {
         try
         {
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var found = new List<(string Path, long Bytes)>();
             foreach (var dir in new[] { Path.Combine(local, "Packages"), Path.Combine(local, "Docker"), Path.Combine(local, "wsl") })
             {
-                if (!Directory.Exists(dir)) continue;
+                if (!Directory.Exists(dir))
+                {
+                    continue;
+                }
+
                 foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*.vhdx", FileSize.Recursive))
                 {
-                    try { found.Add((f.FullName, f.Length)); } catch { }
+                    try
+                    {
+                        found.Add((f.FullName, f.Length));
+                    }
+                    catch
+                    {
+                    }
                 }
             }
             return Evaluate(found);
@@ -208,9 +266,13 @@ public sealed class WslDisksCheck : IDoctorCheck
 
     public CheckResult Evaluate(IReadOnlyList<(string Path, long Bytes)> disks)
     {
-        if (disks.Count == 0) return new CheckResult(Id, Title, Severity.Ok, "No WSL or Docker disks found.");
-        long total = disks.Sum(d => d.Bytes);
-        string detail = string.Join(Environment.NewLine, disks.OrderByDescending(d => d.Bytes).Select(d => $"{FileSize.Format(d.Bytes)}  {d.Path}"));
+        if (disks.Count == 0)
+        {
+            return new CheckResult(Id, Title, Severity.Ok, "No WSL or Docker disks found.");
+        }
+
+        var total = disks.Sum(d => d.Bytes);
+        var detail = string.Join(Environment.NewLine, disks.OrderByDescending(d => d.Bytes).Select(d => $"{FileSize.Format(d.Bytes)}  {d.Path}"));
         return total >= WarnBytes
             ? new CheckResult(Id, Title, Severity.Warn, $"Virtual disks use {FileSize.Format(total)}.", detail,
                 "Run wsl --shutdown, then compact: wsl --manage <distro> --set-sparse true, or Optimize-VHD -Mode Full (admin).")
@@ -218,7 +280,9 @@ public sealed class WslDisksCheck : IDoctorCheck
     }
 }
 
-/// <summary>Age of Microsoft Defender's virus definitions.</summary>
+/// <summary>
+/// Age of Microsoft Defender's virus definitions.
+/// </summary>
 public sealed class DefenderDefinitionsCheck : IDoctorCheck
 {
     public const int WarnDays = 7;
@@ -232,10 +296,17 @@ public sealed class DefenderDefinitionsCheck : IDoctorCheck
         {
             using var s = new ManagementObjectSearcher(new ManagementScope(@"\\.\root\Microsoft\Windows\Defender"),
                 new ObjectQuery("SELECT AntivirusSignatureAge FROM MSFT_MpComputerStatus"));
-            foreach (ManagementBaseObject o in s.Get()) return Evaluate(Convert.ToInt32(o["AntivirusSignatureAge"]));
+            foreach (ManagementBaseObject o in s.Get())
+            {
+                return Evaluate(Convert.ToInt32(o["AntivirusSignatureAge"]));
+            }
+
             return Evaluate(null);
         }
-        catch { return Evaluate(null); }
+        catch
+        {
+            return Evaluate(null);
+        }
     }, ct);
 
     public CheckResult Evaluate(int? ageDays) => ageDays switch

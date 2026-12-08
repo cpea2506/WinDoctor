@@ -8,7 +8,9 @@ public enum Severity
     Skipped,
 }
 
-/// <summary>Outcome of one doctor check: a status, a one-line summary, raw detail and an optional remedy.</summary>
+/// <summary>
+/// Outcome of one doctor check: a status, a one-line summary, raw detail and an optional remedy.
+/// </summary>
 public sealed record CheckResult(
     string Id,
     string Title,

@@ -5,7 +5,9 @@ using WinDoctor.Core.Updates;
 
 namespace WinDoctor.Features.Settings;
 
-/// <summary>Everything on the Settings page. Changing a property saves it and applies it right away.</summary>
+/// <summary>
+/// Everything on the Settings page. Changing a property saves it and applies it right away.
+/// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly ISettingsService _settings;
@@ -44,17 +46,26 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool UpdatesOn { get; set; }
     [ObservableProperty] public partial string CheckResult { get; set; } = "";
 
-    /// <summary>Notifications about lasting problems need the notification area icon.</summary>
+    /// <summary>
+    /// Notifications about lasting problems need the notification area icon.
+    /// </summary>
     public bool CanChangeNudges => TrayOn;
 
     partial void OnThemeIndexChanged(int value)
     {
-        if (!_loading) _theme.Set(SettingChoices.At(SettingChoices.Themes, value));
+        if (!_loading)
+        {
+            _theme.Set(SettingChoices.At(SettingChoices.Themes, value));
+        }
     }
 
     partial void OnScheduleIndexChanged(int value)
     {
-        if (_loading) return;
+        if (_loading)
+        {
+            return;
+        }
+
         _settings.Current.ScheduledScan = SettingChoices.At(SettingChoices.Schedules, value);
         _settings.Current.LastScheduledScanUtc = _clock.GetUtcNow().UtcDateTime; // the first scan comes one full interval from now
         _settings.Save();
@@ -62,7 +73,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnTrayOnChanged(bool value)
     {
-        if (_loading) return;
+        if (_loading)
+        {
+            return;
+        }
+
         _settings.Current.ShowInTray = value;
         _settings.Save();
         _tray.Apply();
@@ -70,38 +85,55 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnNudgesOnChanged(bool value)
     {
-        if (_loading) return;
+        if (_loading)
+        {
+            return;
+        }
+
         _settings.Current.Nudges = value;
         _settings.Save();
     }
 
     partial void OnUpdatesOnChanged(bool value)
     {
-        if (_loading) return;
+        if (_loading)
+        {
+            return;
+        }
+
         _settings.Current.CheckForUpdates = value;
         _settings.Save();
     }
 
     async partial void OnStartupOnChanged(bool value)
     {
-        if (_loading) return;
+        if (_loading)
+        {
+            return;
+        }
+
         bool ok = await LaunchAtSignIn.SetAsync(value);
+
         if (!ok)
         {
             // Windows refused (policy, or the user turned it off in Settings > Startup apps): show the truth and point to Windows.
             await SyncStartupAsync();
             SystemSettings.OpenStartupApps();
+
             return;
         }
+
         _settings.Current.LaunchAtSignIn = value;
         _settings.Save();
     }
 
-    /// <summary>Shows what Windows really says (the user can change it in Settings > Startup apps), without re-applying it.</summary>
+    /// <summary>
+    /// Shows what Windows really says (the user can change it in Settings > Startup apps), without re-applying it.
+    /// </summary>
     private async Task SyncStartupAsync()
     {
-        bool on = await LaunchAtSignIn.IsEnabledAsync();
-        bool was = _loading;
+        var on = await LaunchAtSignIn.IsEnabledAsync();
+        var was = _loading;
         _loading = true;
         StartupOn = on;
         _loading = was;
@@ -110,8 +142,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void SendTestNotification()
     {
-        string title = Strings.Get("Test_toastTitle", "WinDoctor test notification");
-        string body = Strings.Get("Test_toastBody", "This is what a scheduled scan summary looks like.");
+        var title = Strings.Get("Test_toastTitle", "WinDoctor test notification");
+        var body = Strings.Get("Test_toastBody", "This is what a scheduled scan summary looks like.");
         _notifications.Notify(title, body, warning: false);
     }
 

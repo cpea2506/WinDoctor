@@ -20,10 +20,14 @@ public class DuplicateFinderTests : IDisposable
 
     private string Write(string name, byte[] data, DateTime? when = null)
     {
-        string p = Path.Combine(_dir, name);
+        var p = Path.Combine(_dir, name);
         Directory.CreateDirectory(Path.GetDirectoryName(p)!);
         File.WriteAllBytes(p, data);
-        if (when != null) File.SetLastWriteTimeUtc(p, when.Value);
+        if (when != null)
+        {
+            File.SetLastWriteTimeUtc(p, when.Value);
+        }
+
         return p;
     }
 
@@ -125,4 +129,3 @@ public class DuplicateFinderTests : IDisposable
         Assert.Throws<OperationCanceledException>(() => DuplicateFinder.Find([_dir], minBytes: 1, ct: cts.Token));
     }
 }
-

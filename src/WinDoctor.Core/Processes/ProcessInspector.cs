@@ -12,7 +12,9 @@ public sealed record TcpConnection(string LocalAddress, int LocalPort, string Re
     public bool IsListening => State == "Listening";
 }
 
-/// <summary>Everything WinDoctor can read about one process without elevation. Read-only.</summary>
+/// <summary>
+/// Everything WinDoctor can read about one process without elevation. Read-only.
+/// </summary>
 public sealed record ProcessDetail(
     int Id, string Name, string? Path, string? CommandLine, int? ParentId, string? ParentName,
     DateTime? StartTimeUtc, int Threads, int Handles, long WorkingSetBytes, long PrivateBytes,
@@ -20,25 +22,58 @@ public sealed record ProcessDetail(
 
 public static class ProcessInspector
 {
-    /// <summary>Reads one process. Returns null if it no longer exists.</summary>
+    /// <summary>
+    /// Reads one process. Returns null if it no longer exists.
+    /// </summary>
     public static ProcessDetail? Describe(int pid)
     {
         Process p;
-        try { p = Process.GetProcessById(pid); } catch { return null; }
+
+        try
+        {
+            p = Process.GetProcessById(pid);
+        }
+        catch
+        {
+            return null;
+        }
+
         using (p)
         {
             try
             {
-                string name = p.ProcessName;
+                var name = p.ProcessName;
                 string? path = null; DateTime? start = null;
-                try { path = p.MainModule?.FileName; } catch { }
-                try { start = p.StartTime.ToUniversalTime(); } catch { }
+
+                try
+                {
+                    path = p.MainModule?.FileName;
+                }
+                catch
+                {
+                }
+
+                try
+                {
+                    start = p.StartTime.ToUniversalTime();
+                }
+                catch
+                {
+                }
 
                 var (cmd, parentId) = ReadWmi(pid);
                 string? parentName = null;
+
                 if (parentId is int pp && pp != pid)
                 {
-                    try { using var parent = Process.GetProcessById(pp); parentName = parent.ProcessName; } catch { }
+                    try
+                    {
+                        using var parent = Process.GetProcessById(pp);
+                        parentName = parent.ProcessName;
+                    }
+                    catch
+                    {
+                    }
                 }
 
                 var (files, filesError) = ReadModules(p);
@@ -48,22 +83,38 @@ public static class ProcessInspector
                 return new ProcessDetail(pid, name, path, cmd, parentId, parentName, start, p.Threads.Count, p.HandleCount,
                     p.WorkingSet64, p.PrivateMemorySize64, files, filesError, conns);
             }
-            catch { return null; } // exited mid-read
+            catch
+            {
+                return null;
+            }
+            // exited mid-read
         }
     }
 
-    /// <summary>The EXE and DLL files this process has loaded. Windows refuses the read for protected processes.</summary>
+    /// <summary>
+    /// The EXE and DLL files this process has loaded. Windows refuses the read for protected processes.
+    /// </summary>
     private static (IReadOnlyList<LoadedFile> Files, string? Error) ReadModules(Process p)
     {
         try
         {
             var list = new List<LoadedFile>();
+
             foreach (ProcessModule m in p.Modules)
             {
                 long size = 0;
-                try { size = m.ModuleMemorySize; } catch { }
+
+                try
+                {
+                    size = m.ModuleMemorySize;
+                }
+                catch
+                {
+                }
+
                 list.Add(new LoadedFile(m.ModuleName, m.FileName, size));
             }
+
             return (list.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(), null);
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
@@ -78,13 +129,19 @@ public static class ProcessInspector
         try
         {
             using var s = new ManagementObjectSearcher($"SELECT CommandLine, ParentProcessId FROM Win32_Process WHERE ProcessId = {pid}");
+
             foreach (ManagementObject o in s.Get())
             {
                 using (o)
+                {
                     return (o["CommandLine"] as string, o["ParentProcessId"] is uint pp ? (int)pp : null);
+                }
             }
         }
-        catch { }
+        catch
+        {
+        }
+
         return (null, null);
     }
 
@@ -97,28 +154,31 @@ public static class ProcessInspector
     private static string StateName(uint s) => s < States.Length ? States[s] : $"State {s}";
     private static int Port(uint raw) => (int)(((raw & 0xFF) << 8) | ((raw >> 8) & 0xFF)); // network byte order
 
-    /// <summary>Every TCP connection on the machine with the process that owns it.</summary>
+    /// <summary>
+    /// Every TCP connection on the machine with the process that owns it.
+    /// </summary>
     public static IReadOnlyList<(int Pid, TcpConnection Connection)> ReadTcp()
     {
         var all = new List<(int, TcpConnection)>();
         ReadTable(AfInet, 24, (b, o) =>
         {
-            uint state = (uint)Marshal.ReadInt32(b, o);
+            var state = (uint)Marshal.ReadInt32(b, o);
             var local = new IPAddress((uint)Marshal.ReadInt32(b, o + 4)).ToString();
-            int lport = Port((uint)Marshal.ReadInt32(b, o + 8));
+            var lport = Port((uint)Marshal.ReadInt32(b, o + 8));
             var remote = new IPAddress((uint)Marshal.ReadInt32(b, o + 12)).ToString();
-            int rport = Port((uint)Marshal.ReadInt32(b, o + 16));
+            var rport = Port((uint)Marshal.ReadInt32(b, o + 16));
             all.Add((Marshal.ReadInt32(b, o + 20), new TcpConnection(local, lport, remote, rport, StateName(state))));
         });
         ReadTable(AfInet6, 56, (b, o) =>
         {
             var local = ReadV6(b, o, Marshal.ReadInt32(b, o + 16));
-            int lport = Port((uint)Marshal.ReadInt32(b, o + 20));
+            var lport = Port((uint)Marshal.ReadInt32(b, o + 20));
             var remote = ReadV6(b, o + 24, Marshal.ReadInt32(b, o + 40));
-            int rport = Port((uint)Marshal.ReadInt32(b, o + 44));
-            uint state = (uint)Marshal.ReadInt32(b, o + 48);
+            var rport = Port((uint)Marshal.ReadInt32(b, o + 44));
+            var state = (uint)Marshal.ReadInt32(b, o + 48);
             all.Add((Marshal.ReadInt32(b, o + 52), new TcpConnection(local, lport, remote, rport, StateName(state))));
         });
+
         return all;
     }
 
@@ -126,26 +186,49 @@ public static class ProcessInspector
     {
         var bytes = new byte[16];
         Marshal.Copy(buf + offset, bytes, 0, 16);
+
         return new IPAddress(bytes, scope).ToString();
     }
 
     private static void ReadTable(int family, int rowSize, Action<IntPtr, int> readRow)
     {
-        int size = 0;
+        var size = 0;
         const int InsufficientBuffer = 122;
-        for (int attempt = 0; attempt < 4; attempt++) // the table can grow between the size query and the read
+
+        for (var attempt = 0; attempt < 4; attempt++) // the table can grow between the size query and the read
         {
-            IntPtr buf = size == 0 ? IntPtr.Zero : Marshal.AllocHGlobal(size);
+            var buf = size == 0 ? IntPtr.Zero : Marshal.AllocHGlobal(size);
+
             try
             {
-                int rc = GetExtendedTcpTable(buf, ref size, false, family, TcpTableOwnerPidAll, 0);
-                if (rc == InsufficientBuffer) continue;
-                if (rc != 0 || buf == IntPtr.Zero) return;
-                int count = Marshal.ReadInt32(buf);
-                for (int i = 0; i < count; i++) readRow(buf, 4 + i * rowSize);
+                var rc = GetExtendedTcpTable(buf, ref size, false, family, TcpTableOwnerPidAll, 0);
+
+                if (rc == InsufficientBuffer)
+                {
+                    continue;
+                }
+
+                if (rc != 0 || buf == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                var count = Marshal.ReadInt32(buf);
+
+                for (var i = 0; i < count; i++)
+                {
+                    readRow(buf, 4 + i * rowSize);
+                }
+
                 return;
             }
-            finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
+            finally
+            {
+                if (buf != IntPtr.Zero)
+                {
+                    Marshal.FreeHGlobal(buf);
+                }
+            }
         }
     }
 

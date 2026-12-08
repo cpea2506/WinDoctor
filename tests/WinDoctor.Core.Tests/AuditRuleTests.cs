@@ -54,7 +54,7 @@ public class AuditRuleTests
     [Fact]
     public void Tasks_json_skips_microsoft_paths_and_parses_the_rest()
     {
-        string json = """
+        var json = """
             [{"Name":"Updater","Path":"\\Vendor\\","State":"Ready","UserId":"SYSTEM","Date":"2026-12-01T10:00:00","Execute":"C:\\no\\such\\up.exe","Arguments":"/check"},
              {"Name":"Core","Path":"\\Microsoft\\Windows\\X\\","State":"Ready","UserId":"SYSTEM","Date":"","Execute":"C:\\Windows\\a.exe","Arguments":""}]
             """;
@@ -73,4 +73,3 @@ public class AuditRuleTests
         Assert.Empty(SystemAuditReader.ParseTasks(""));
     }
 }
-

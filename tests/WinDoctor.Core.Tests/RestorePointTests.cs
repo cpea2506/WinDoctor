@@ -10,7 +10,7 @@ public class RestorePointTests
     [Fact]
     public void Parses_an_array_newest_first()
     {
-        string json = """
+        var json = """
             [{"Sequence":3,"Description":"Old","Type":"MODIFY_SETTINGS","Created":"2026-11-01T10:00:00.0000000+00:00"},
              {"Sequence":4,"Description":"New","Type":"APPLICATION_INSTALL","Created":"2026-12-01T10:00:00.0000000+00:00"}]
             """;
@@ -37,4 +37,3 @@ public class RestorePointTests
     [InlineData("", false)]
     public void Descriptions_are_plain_text_only(string d, bool ok) => Assert.Equal(ok, RestorePoints.IsSafeDescription(d));
 }
-

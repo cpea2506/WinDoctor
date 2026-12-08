@@ -5,7 +5,9 @@ namespace WinDoctor.Core.Startup;
 public enum StartupScope { User, Machine }
 public enum StartupSource { Registry, Folder }
 
-/// <summary>One program that starts with Windows. Enabled state follows Task Manager's StartupApproved keys.</summary>
+/// <summary>
+/// One program that starts with Windows. Enabled state follows Task Manager's StartupApproved keys.
+/// </summary>
 public sealed record StartupItem(
     string Name,
     string Command,
@@ -38,32 +40,56 @@ public static class StartupScanner
         return list.OrderBy(i => i.Scope).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Disable or enable (reversible). Only the current user's items can be changed without admin.</summary>
+    /// <summary>
+    /// Disable or enable (reversible). Only the current user's items can be changed without admin.
+    /// </summary>
     public static bool SetEnabled(StartupItem item, bool enable)
     {
-        if (!item.CanToggle) return false;
+        if (!item.CanToggle)
+        {
+            return false;
+        }
+
         try
         {
             using var k = Registry.CurrentUser.CreateSubKey(item.ApprovedKeyPath);
             k.SetValue(item.ValueName, ApprovalBytes(enable, DateTime.UtcNow), RegistryValueKind.Binary);
             return true;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
-    /// <summary>Deletes a broken (program missing) per-user Run entry.</summary>
+    /// <summary>
+    /// Deletes a broken (program missing) per-user Run entry.
+    /// </summary>
     public static bool RemoveBroken(StartupItem item)
     {
-        if (!item.CanRemove) return false;
+        if (!item.CanRemove)
+        {
+            return false;
+        }
+
         try
         {
             using (var k = Registry.CurrentUser.OpenSubKey(item.RunKeyPath, writable: true))
+            {
                 k?.DeleteValue(item.ValueName, throwOnMissingValue: false);
+            }
+
             using (var a = Registry.CurrentUser.OpenSubKey(item.ApprovedKeyPath, writable: true))
+            {
                 a?.DeleteValue(item.ValueName, throwOnMissingValue: false);
+            }
+
             return true;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
     // ---- pure helpers (unit tested) ----
@@ -72,33 +98,53 @@ public static class StartupScanner
     {
         var b = new byte[12];
         b[0] = enable ? (byte)2 : (byte)3;
-        if (!enable) BitConverter.GetBytes(nowUtc.ToFileTimeUtc()).CopyTo(b, 4);
+        if (!enable)
+        {
+            BitConverter.GetBytes(nowUtc.ToFileTimeUtc()).CopyTo(b, 4);
+        }
+
         return b;
     }
 
-    /// <summary>Odd first byte means disabled (3); 2 or 6 means enabled. Missing means enabled.</summary>
+    /// <summary>
+    /// Odd first byte means disabled (3); 2 or 6 means enabled. Missing means enabled.
+    /// </summary>
     public static bool IsEnabled(byte[]? approval) => approval is not { Length: > 0 } || (approval[0] & 1) == 0;
 
     public static string? ParseExecutable(string command)
     {
-        string c = command.Trim();
-        if (c.Length == 0) return null;
+        var c = command.Trim();
+        if (c.Length == 0)
+        {
+            return null;
+        }
+
         if (c[0] == '"')
         {
-            int end = c.IndexOf('"', 1);
+            var end = c.IndexOf('"', 1);
             return end > 1 ? c[1..end] : null;
         }
-        int exe = c.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-        if (exe > 0) return c[..(exe + 4)];
-        int space = c.IndexOf(' ');
+        var exe = c.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        if (exe > 0)
+        {
+            return c[..(exe + 4)];
+        }
+
+        var space = c.IndexOf(' ');
         return space > 0 ? c[..space] : c;
     }
 
-    /// <summary>Only a rooted path that does not exist counts as missing; bare names like rundll32 are never flagged.</summary>
+    /// <summary>
+    /// Only a rooted path that does not exist counts as missing; bare names like rundll32 are never flagged.
+    /// </summary>
     public static bool IsMissing(string? exe)
     {
-        if (exe == null) return false;
-        string e = Environment.ExpandEnvironmentVariables(exe);
+        if (exe == null)
+        {
+            return false;
+        }
+
+        var e = Environment.ExpandEnvironmentVariables(exe);
         return Path.IsPathRooted(e) && !File.Exists(e);
     }
 
@@ -109,34 +155,50 @@ public static class StartupScanner
         try
         {
             using var run = hive.OpenSubKey(path);
-            if (run == null) return;
+            if (run == null)
+            {
+                return;
+            }
+
             using var approved = hive.OpenSubKey(approvedPath);
             foreach (var name in run.GetValueNames())
             {
-                string cmd = run.GetValue(name)?.ToString() ?? "";
-                bool enabled = IsEnabled(approved?.GetValue(name) as byte[]);
+                var cmd = run.GetValue(name)?.ToString() ?? "";
+                var enabled = IsEnabled(approved?.GetValue(name) as byte[]);
                 list.Add(new StartupItem(name, cmd, scope, StartupSource.Registry, enabled,
                     IsMissing(ParseExecutable(cmd)), name, path, approvedPath));
             }
         }
-        catch { }
+        catch
+        {
+        }
     }
 
     private static void AddFolder(List<StartupItem> list, string folder, StartupScope scope, RegistryKey hive)
     {
         try
         {
-            if (!Directory.Exists(folder)) return;
-            string approvedPath = Approved + "StartupFolder";
+            if (!Directory.Exists(folder))
+            {
+                return;
+            }
+
+            var approvedPath = Approved + "StartupFolder";
             using var approved = hive.OpenSubKey(approvedPath);
             foreach (var file in Directory.EnumerateFiles(folder))
             {
-                string name = Path.GetFileName(file);
-                if (name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
+                var name = Path.GetFileName(file);
+                if (name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 list.Add(new StartupItem(Path.GetFileNameWithoutExtension(name), file, scope, StartupSource.Folder,
                     IsEnabled(approved?.GetValue(name) as byte[]), false, name, folder, approvedPath));
             }
         }
-        catch { }
+        catch
+        {
+        }
     }
 }

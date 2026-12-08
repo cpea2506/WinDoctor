@@ -34,7 +34,7 @@ public class WingetParseTests
     [Fact]
     public void Source_column_and_explicit_targeting_table_are_handled()
     {
-        string text = "Name       Id            Version Available Source\n" +
+        var text = "Name       Id            Version Available Source\n" +
                       "-------------------------------------------------\n" +
                       "Git        Git.Git       2.40    2.50      winget\n" +
                       "1 upgrades available.\n" +
@@ -63,4 +63,3 @@ public class WingetParseTests
     [InlineData("", false)]
     public void Only_plain_package_ids_are_accepted(string id, bool ok) => Assert.Equal(ok, WingetUpgrades.IsSafeId(id));
 }
-

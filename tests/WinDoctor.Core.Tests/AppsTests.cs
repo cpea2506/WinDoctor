@@ -37,4 +37,3 @@ public class AppsTests
     [Fact]
     public void Scan_runs_here() => Assert.NotNull(InstalledApps.Scan());
 }
-

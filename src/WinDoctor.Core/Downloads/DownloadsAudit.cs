@@ -9,7 +9,9 @@ public sealed record DownloadItem(string Path, string Name, long Bytes, DateTime
     public int AgeDays(DateTime nowUtc) => (int)(nowUtc - NewestUtc).TotalDays;
 }
 
-/// <summary>Finds forgotten items in Downloads: older than 90 days by the newest of created / modified / accessed.</summary>
+/// <summary>
+/// Finds forgotten items in Downloads: older than 90 days by the newest of created / modified / accessed.
+/// </summary>
 public static class DownloadsAudit
 {
     public const int StaleDays = 90;
@@ -23,7 +25,8 @@ public static class DownloadsAudit
 
     public static DownloadKind Classify(string name)
     {
-        string ext = Path.GetExtension(name);
+        var ext = Path.GetExtension(name);
+
         return Installers.Contains(ext) ? DownloadKind.Installer : Archives.Contains(ext) ? DownloadKind.Archive : DownloadKind.Other;
     }
 
@@ -35,20 +38,36 @@ public static class DownloadsAudit
     {
         var now = nowUtc ?? DateTime.UtcNow;
         var list = new List<DownloadItem>();
-        if (!Directory.Exists(folder)) return list;
+
+        if (!Directory.Exists(folder))
+        {
+            return list;
+        }
 
         foreach (var e in new DirectoryInfo(folder).EnumerateFileSystemInfos())
         {
             try
             {
-                if (e.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsPartial(e.Name)) continue;
+                if (e.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsPartial(e.Name))
+                {
+                    continue;
+                }
+
                 var newest = new[] { e.CreationTimeUtc, e.LastWriteTimeUtc, e.LastAccessTimeUtc }.Max();
-                if (!IsStale(newest, now)) continue;
+
+                if (!IsStale(newest, now))
+                {
+                    continue;
+                }
+
                 var kind = e is DirectoryInfo ? DownloadKind.Other : Classify(e.Name);
                 list.Add(new DownloadItem(e.FullName, e.Name, FileSize.Of(e.FullName), newest, kind));
             }
-            catch { }
+            catch
+            {
+            }
         }
+
         return list.OrderByDescending(i => i.Bytes).ToList();
     }
 }

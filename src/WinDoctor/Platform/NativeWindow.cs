@@ -2,7 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Platform;
 
-/// <summary>Small Win32 helpers the WinUI Window class does not expose.</summary>
+/// <summary>
+/// Small Win32 helpers the WinUI Window class does not expose.
+/// </summary>
 internal static class NativeWindow
 {
     private const uint WM_GETMINMAXINFO = 0x0024;
@@ -19,19 +21,23 @@ internal static class NativeWindow
     [StructLayout(LayoutKind.Sequential)]
     private struct MINMAXINFO { public POINT Reserved, MaxSize, MaxPosition, MinTrackSize, MaxTrackSize; }
 
-    /// <summary>Stops the window being resized below the given size (in DIPs); the limit follows the monitor's DPI.</summary>
+    /// <summary>
+    /// Stops the window being resized below the given size (in DIPs); the limit follows the monitor's DPI.
+    /// </summary>
     public static void SetMinSize(nint hwnd, int minWidthDip, int minHeightDip)
     {
         _proc = (h, msg, wParam, lParam, id, data) =>
         {
             if (msg == WM_GETMINMAXINFO)
             {
-                double scale = GetDpiForWindow(h) / 96.0;
+                var scale = GetDpiForWindow(h) / 96.0;
                 var info = Marshal.PtrToStructure<MINMAXINFO>(lParam);
                 info.MinTrackSize = new POINT { X = (int)(minWidthDip * scale), Y = (int)(minHeightDip * scale) };
                 Marshal.StructureToPtr(info, lParam, false);
+
                 return 0;
             }
+
             return DefSubclassProc(h, msg, wParam, lParam);
         };
         SetWindowSubclass(hwnd, _proc, 1, 0);

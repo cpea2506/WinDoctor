@@ -9,7 +9,9 @@ public partial class App : Application
 {
     private const string InstanceKey = "WinDoctor.Main";
 
-    /// <summary>The composition root. Built after the single-instance check so a redirected launch never loads anything.</summary>
+    /// <summary>
+    /// The composition root. Built after the single-instance check so a redirected launch never loads anything.
+    /// </summary>
     public IServiceProvider Services { get; private set; } = null!;
 
     public static T GetService<T>() where T : notnull => ((App)Current).Services.GetRequiredService<T>();
@@ -28,10 +30,12 @@ public partial class App : Application
         // One copy only. A second launch (shortcut, jump list task, toast button) hands its request to the first and exits.
         JumpTasks.SetProcessId();
         var instance = AppInstance.FindOrRegisterForKey(InstanceKey);
+
         if (!instance.IsCurrent)
         {
             await instance.RedirectActivationToAsync(AppInstance.GetCurrent().GetActivatedEventArgs());
             Environment.Exit(0);
+
             return;
         }
 
@@ -49,8 +53,13 @@ public partial class App : Application
         Services.GetRequiredService<NudgeService>(); // starts listening for lasting problems
 
         // Started at sign-in: stay in the notification area (when there is one) instead of opening a window.
-        bool hidden = first.Background && tray.IsActive;
-        if (!hidden) window.Activate();
+        var hidden = first.Background && tray.IsActive;
+
+        if (!hidden)
+        {
+            window.Activate();
+        }
+
         activation.Handle(first with { Background = false });
 
         _ = Services.GetRequiredService<IUpdateService>().CheckAsync(manual: false);

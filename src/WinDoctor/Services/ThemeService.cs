@@ -5,12 +5,16 @@ namespace WinDoctor.Services;
 
 public interface IThemeService
 {
-    /// <summary>"System", "Light" or "Dark".</summary>
+    /// <summary>
+    /// "System", "Light" or "Dark".
+    /// </summary>
     string Current { get; }
 
     void Set(string theme);
 
-    /// <summary>Applies the saved theme to a window's content. Called once the window exists.</summary>
+    /// <summary>
+    /// Applies the saved theme to a window's content. Called once the window exists.
+    /// </summary>
     void Apply(FrameworkElement root);
 }
 
@@ -35,7 +39,11 @@ public sealed class ThemeService(ISettingsService settings) : IThemeService
 
     private void Update()
     {
-        if (_root == null) return;
+        if (_root == null)
+        {
+            return;
+        }
+
         _root.RequestedTheme = Current switch { "Light" => ElementTheme.Light, "Dark" => ElementTheme.Dark, _ => ElementTheme.Default };
     }
 }

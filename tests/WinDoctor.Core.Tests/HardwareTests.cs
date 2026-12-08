@@ -47,4 +47,3 @@ public class HardwareTests
     [Fact]
     public void Unknown_state_is_skipped() => Assert.Equal(Severity.Skipped, HardwareHealth.RateDisk(Disk(5)).Level);
 }
-

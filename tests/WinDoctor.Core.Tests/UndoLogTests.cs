@@ -12,7 +12,8 @@ public class UndoLogTests
     [Fact]
     public void Add_load_remove_round_trip()
     {
-        string p = Temp();
+        var p = Temp();
+
         try
         {
             var r = new UndoRecord(AuditKind.Service, "Foo", "", "Foo", "Automatic", DateTime.UtcNow);
@@ -21,28 +22,42 @@ public class UndoLogTests
             Assert.True(UndoLog.Remove(r, p));
             Assert.Empty(UndoLog.Load(p));
         }
-        finally { File.Delete(p); }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 
     [Fact]
     public void The_first_record_wins_so_undo_restores_the_original_state()
     {
-        string p = Temp();
+        var p = Temp();
+
         try
         {
             UndoLog.Add(new UndoRecord(AuditKind.Service, "Foo", "", "Foo", "Automatic", DateTime.UtcNow), p);
             UndoLog.Add(new UndoRecord(AuditKind.Service, "Foo", "", "Foo", "Disabled", DateTime.UtcNow), p);
             Assert.Equal("Automatic", Assert.Single(UndoLog.Load(p)).PreviousStart);
         }
-        finally { File.Delete(p); }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 
     [Fact]
     public void Corrupt_log_reads_as_empty()
     {
-        string p = Temp();
-        try { File.WriteAllText(p, "{{"); Assert.Empty(UndoLog.Load(p)); }
-        finally { File.Delete(p); }
+        var p = Temp();
+
+        try
+        {
+            File.WriteAllText(p, "{{");
+            Assert.Empty(UndoLog.Load(p));
+        }
+        finally
+        {
+            File.Delete(p);
+        }
     }
 }
-

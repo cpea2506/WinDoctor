@@ -2,10 +2,14 @@ using System.Text.Json;
 
 namespace WinDoctor.Core.Cleaning;
 
-/// <summary>An installed browser profile with its cache folders and extensions.</summary>
+/// <summary>
+/// An installed browser profile with its cache folders and extensions.
+/// </summary>
 public sealed record BrowserProfile(string Browser, string Profile, IReadOnlyList<string> CacheRoots, IReadOnlyList<string> Extensions);
 
-/// <summary>Finds Edge, Chrome, Brave and Firefox profiles. Only cache folders become clean targets; cookies, history and passwords are never touched.</summary>
+/// <summary>
+/// Finds Edge, Chrome, Brave and Firefox profiles. Only cache folders become clean targets; cookies, history and passwords are never touched.
+/// </summary>
 public static class BrowserCaches
 {
     private static readonly (string Browser, string RelativeUserData, string Process)[] Chromium =
@@ -20,8 +24,12 @@ public static class BrowserCaches
         var list = new List<BrowserProfile>();
         foreach (var (browser, rel, _) in Chromium)
         {
-            string userData = Path.Combine(localAppData, rel);
-            if (!Directory.Exists(userData)) continue;
+            var userData = Path.Combine(localAppData, rel);
+            if (!Directory.Exists(userData))
+            {
+                continue;
+            }
+
             foreach (var dir in SafeDirs(userData).Where(d => IsChromiumProfile(Path.GetFileName(d))))
             {
                 var caches = new[] { "Cache", "Code Cache", "GPUCache" }
@@ -34,12 +42,12 @@ public static class BrowserCaches
             }
         }
 
-        string ffRoaming = Path.Combine(roamingAppData, @"Mozilla\Firefox\Profiles");
-        string ffLocal = Path.Combine(localAppData, @"Mozilla\Firefox\Profiles");
+        var ffRoaming = Path.Combine(roamingAppData, @"Mozilla\Firefox\Profiles");
+        var ffLocal = Path.Combine(localAppData, @"Mozilla\Firefox\Profiles");
         foreach (var dir in SafeDirs(ffLocal))
         {
             var caches = new[] { Path.Combine(dir, "cache2"), Path.Combine(dir, "startupCache"), Path.Combine(dir, "thumbnails") }.Where(Directory.Exists).ToList();
-            string roamingProfile = Path.Combine(ffRoaming, Path.GetFileName(dir));
+            var roamingProfile = Path.Combine(ffRoaming, Path.GetFileName(dir));
             list.Add(new BrowserProfile("Firefox", Path.GetFileName(dir), caches, FirefoxExtensions(roamingProfile)));
         }
         return list;
@@ -48,7 +56,9 @@ public static class BrowserCaches
     public static string ProcessNameFor(string browser) =>
         Chromium.FirstOrDefault(c => c.Browser == browser).Process ?? "firefox";
 
-    /// <summary>One clean target per browser, covering every profile's cache folders. Cache only.</summary>
+    /// <summary>
+    /// One clean target per browser, covering every profile's cache folders. Cache only.
+    /// </summary>
     public static IReadOnlyList<CleanTarget> Targets(IReadOnlyList<BrowserProfile> profiles) =>
         profiles.GroupBy(p => p.Browser)
             .Select(g => new CleanTarget(
@@ -66,11 +76,19 @@ public static class BrowserCaches
 
     private static IEnumerable<string> SafeDirs(string path)
     {
-        try { return Directory.Exists(path) ? Directory.GetDirectories(path) : []; }
-        catch { return []; }
+        try
+        {
+            return Directory.Exists(path) ? Directory.GetDirectories(path) : [];
+        }
+        catch
+        {
+            return [];
+        }
     }
 
-    /// <summary>Extension names from each installed manifest. Localised "__MSG_" names fall back to the extension id.</summary>
+    /// <summary>
+    /// Extension names from each installed manifest. Localised "__MSG_" names fall back to the extension id.
+    /// </summary>
     private static List<string> ChromiumExtensions(string profileDir)
     {
         var names = new List<string>();
@@ -79,16 +97,20 @@ public static class BrowserCaches
             try
             {
                 var version = SafeDirs(ext).OrderByDescending(v => v, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
-                string name = Path.GetFileName(ext);
+                var name = Path.GetFileName(ext);
                 if (version != null && File.Exists(Path.Combine(version, "manifest.json")))
                 {
                     using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(version, "manifest.json")));
                     if (doc.RootElement.TryGetProperty("name", out var n) && n.GetString() is { Length: > 0 } s && !s.StartsWith("__MSG_", StringComparison.Ordinal))
+                    {
                         name = s;
+                    }
                 }
                 names.Add(name);
             }
-            catch { }
+            catch
+            {
+            }
         }
         return names;
     }
@@ -97,16 +119,27 @@ public static class BrowserCaches
     {
         try
         {
-            string file = Path.Combine(roamingProfile, "extensions.json");
-            if (!File.Exists(file)) return [];
+            var file = Path.Combine(roamingProfile, "extensions.json");
+            if (!File.Exists(file))
+            {
+                return [];
+            }
+
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
-            if (!doc.RootElement.TryGetProperty("addons", out var addons)) return [];
+            if (!doc.RootElement.TryGetProperty("addons", out var addons))
+            {
+                return [];
+            }
+
             return addons.EnumerateArray()
                 .Where(a => a.TryGetProperty("type", out var t) && t.GetString() == "extension"
                          && a.TryGetProperty("location", out var l) && l.GetString() == "app-profile")
                 .Select(a => a.TryGetProperty("defaultLocale", out var dl) && dl.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "")
                 .Where(n => n.Length > 0).ToList();
         }
-        catch { return []; }
+        catch
+        {
+            return [];
+        }
     }
 }

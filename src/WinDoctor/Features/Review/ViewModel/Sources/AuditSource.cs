@@ -25,12 +25,21 @@ public sealed class AuditSource : ReviewSource
         {
             var e = f.Entry;
             var u = undo.FirstOrDefault(x => x.Matches(e));
-            bool off = !e.IsEnabled;
-            string kind = e.Kind == AuditKind.Task ? Strings.Get("Audit_kindTask", "Scheduled task") : Strings.Get("Audit_kindService", "Service");
-            string command = e.Command.Length > 0 ? e.Command : Strings.Get("Audit_noProgram", "no program listed");
-            string detail = $"{kind} · {command}";
-            if (f.Reasons.Count > 0) detail += " · " + string.Join(" ", f.Reasons);
-            if (u != null && off) detail += Strings.F("S_09484393d6", " · Disabled by WinDoctor on {0:d MMM yyyy}. Tick it and press Re-enable to undo.", u.AtUtc.ToLocalTime());
+            var off = !e.IsEnabled;
+            var kind = e.Kind == AuditKind.Task ? Strings.Get("Audit_kindTask", "Scheduled task") : Strings.Get("Audit_kindService", "Service");
+            var command = e.Command.Length > 0 ? e.Command : Strings.Get("Audit_noProgram", "no program listed");
+            var detail = $"{kind} · {command}";
+
+            if (f.Reasons.Count > 0)
+            {
+                detail += " · " + string.Join(" ", f.Reasons);
+            }
+
+            if (u != null && off)
+            {
+                detail += Strings.F("S_09484393d6", " · Disabled by WinDoctor on {0:d MMM yyyy}. Tick it and press Re-enable to undo.", u.AtUtc.ToLocalTime());
+            }
+
             return new ReviewRow
             {
                 Title = e.DisplayName,
@@ -40,6 +49,7 @@ public sealed class AuditSource : ReviewSource
                 Payload = f,
             };
         }).ToList();
+
         return new ReviewScan(rows);
     }
 
@@ -55,7 +65,9 @@ public sealed class AuditSource : ReviewSource
 
     public override Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) => ChangeAsync(chosen, disable: true, progress);
 
-    /// <summary>Re-enables ticked items that WinDoctor disabled earlier.</summary>
+    /// <summary>
+    /// Re-enables ticked items that WinDoctor disabled earlier.
+    /// </summary>
     public override Task<ReviewResult> SecondaryAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress) => ChangeAsync(chosen, disable: false, progress);
 
     private static async Task<ReviewResult> ChangeAsync(IReadOnlyList<ReviewRow> chosen, bool disable, IProgress<string> progress)
@@ -63,12 +75,20 @@ public sealed class AuditSource : ReviewSource
         var undo = UndoLog.Load();
         var scripts = new List<string>();
         var targets = new List<AuditEntry>();
+
         foreach (var e in chosen.Select(r => ((AuditFinding)r.Payload!).Entry))
         {
             if (disable)
             {
-                if (!e.IsEnabled) continue;
-                if (AuditActions.DisableScript(e) is not { } s) continue;
+                if (!e.IsEnabled)
+                {
+                    continue;
+                }
+
+                if (AuditActions.DisableScript(e) is not { } s)
+                {
+                    continue;
+                }
                 // Remember the original state before touching anything.
                 UndoLog.Add(new UndoRecord(e.Kind, e.Id, e.Path, e.DisplayName, e.PreviousStart, DateTime.UtcNow));
                 scripts.Add(s); targets.Add(e);
@@ -76,10 +96,16 @@ public sealed class AuditSource : ReviewSource
             else
             {
                 var u = undo.FirstOrDefault(x => x.Matches(e));
-                if (u == null || AuditActions.EnableScript(u) is not { } s) continue;
+
+                if (u == null || AuditActions.EnableScript(u) is not { } s)
+                {
+                    continue;
+                }
+
                 scripts.Add(s); targets.Add(e);
             }
         }
+
         if (targets.Count == 0)
         {
             return new ReviewResult(disable
@@ -94,12 +120,18 @@ public sealed class AuditSource : ReviewSource
         progress.Report(Strings.Get("S_52326b87ca", "Checking the result…"));
         var after = await SystemAuditReader.ReadAsync();
         var outcome = AuditReconciler.Reconcile(disable, targets, after, UndoLog.Load());
-        foreach (var rec in outcome.RecordsToRemove) UndoLog.Remove(rec);
-        int done = outcome.Changed;
-        string message = result == Elevation.Result.Declined
+
+        foreach (var rec in outcome.RecordsToRemove)
+        {
+            UndoLog.Remove(rec);
+        }
+
+        var done = outcome.Changed;
+        var message = result == Elevation.Result.Declined
             ? Strings.Get("S_042851aa1e", "Administrator approval was declined, so nothing was changed.")
             : Strings.F("S_a8c61ea91b", "{0} {1} of {2} item(s).", disable ? Strings.Get("Audit_disabledVerb", "Disabled") : Strings.Get("Audit_reenabledVerb", "Re-enabled"), done, targets.Count)
               + (done < targets.Count ? Strings.Get("Audit_refused", " Windows refused the rest.") : "");
+
         return new ReviewResult(message, done == targets.Count ? NoticeLevel.Success : NoticeLevel.Warning);
     }
 }

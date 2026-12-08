@@ -3,7 +3,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Services;
 
-/// <summary>Tells the user about lasting problems (memory nearly full, one app hogging the processor) when they opted in and the tray is available.</summary>
+/// <summary>
+/// Tells the user about lasting problems (memory nearly full, one app hogging the processor) when they opted in and the tray is available.
+/// </summary>
 public sealed class NudgeService
 {
     private readonly ISettingsService _settings;
@@ -21,8 +23,14 @@ public sealed class NudgeService
 
     private void OnSnapshot(HealthSnapshot snap, Severity verdict)
     {
-        if (!_tray.IsActive || !_settings.Current.Nudges) return;
+        if (!_tray.IsActive || !_settings.Current.Nudges)
+        {
+            return;
+        }
+
         foreach (var n in _nudges.Observe(snap, DateTime.UtcNow))
+        {
             _notifications.Notify(n.Title, n.Message);
+        }
     }
 }

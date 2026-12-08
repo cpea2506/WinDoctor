@@ -46,4 +46,3 @@ public class WindowPlacementTests
         Assert.Null(WindowPlacement.Fit(new WindowBounds(0, 0, 100, 100, false), [Main]));
     }
 }
-

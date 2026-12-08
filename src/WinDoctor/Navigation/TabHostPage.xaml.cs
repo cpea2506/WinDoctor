@@ -16,38 +16,67 @@ public sealed partial class TabHostPage : Page, IShowHide
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (e.Parameter is not TabHostArgs args) return;
+        if (e.Parameter is not TabHostArgs args)
+        {
+            return;
+        }
+
         _tabs = args.Tabs;
+
         foreach (var t in _tabs)
         {
             var item = new SelectorBarItem { Text = t.Title, Tag = t.Key };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(item, "Tab_" + t.Key);
             Bar.Items.Add(item);
         }
+
         Bar.Visibility = _tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         SelectTab(args.SelectedKey ?? _tabs[0].Key);
     }
 
     public void SelectFirstTab()
     {
-        if (_tabs.Count > 0) SelectTab(_tabs[0].Key);
+        if (_tabs.Count > 0)
+        {
+            SelectTab(_tabs[0].Key);
+        }
     }
 
-    /// <summary>Opens a tab by key. Returns false when this host does not have it.</summary>
+    /// <summary>
+    /// Opens a tab by key. Returns false when this host does not have it.
+    /// </summary>
     public bool SelectTab(string key)
     {
         var item = Bar.Items.FirstOrDefault(i => (string?)i.Tag == key);
-        if (item == null) return false;
-        if (Bar.SelectedItem == item) return true;
+
+        if (item == null)
+        {
+            return false;
+        }
+
+        if (Bar.SelectedItem == item)
+        {
+            return true;
+        }
+
         Bar.SelectedItem = item;
+
         return true;
     }
 
     private void Bar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
-        if (sender.SelectedItem?.Tag is not string key) return;
+        if (sender.SelectedItem?.Tag is not string key)
+        {
+            return;
+        }
+
         var tab = _tabs.FirstOrDefault(t => t.Key == key);
-        if (tab == null) return;
+
+        if (tab == null)
+        {
+            return;
+        }
 
         // One Frame per tab, kept once opened, so each tab keeps its scroll position and results.
         if (_current != null && _frames.TryGetValue(_current, out var prev))
@@ -55,7 +84,9 @@ public sealed partial class TabHostPage : Page, IShowHide
             (prev.Content as IShowHide)?.OnHidden();
             prev.Visibility = Visibility.Collapsed;
         }
+
         _current = key;
+
         if (!_frames.TryGetValue(key, out var frame))
         {
             frame = new Frame { IsNavigationStackEnabled = false };
@@ -63,6 +94,7 @@ public sealed partial class TabHostPage : Page, IShowHide
             TabContent.Children.Add(frame);
             frame.Navigate(tab.Page, tab.Parameter, Motion.Transition());
         }
+
         frame.Visibility = Visibility.Visible;
         (frame.Content as IShowHide)?.OnShown();
     }
@@ -73,7 +105,9 @@ public sealed partial class TabHostPage : Page, IShowHide
     private Frame? CurrentFrame => _current != null && _frames.TryGetValue(_current, out var f) ? f : null;
 }
 
-/// <summary>One tab: its key (also the command palette target), title, and the page it shows.</summary>
+/// <summary>
+/// One tab: its key (also the command palette target), title, and the page it shows.
+/// </summary>
 public sealed record TabSpec(string Key, string Title, Type Page, object? Parameter = null);
 
 public sealed record TabHostArgs(IReadOnlyList<TabSpec> Tabs, string? SelectedKey);

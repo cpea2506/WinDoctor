@@ -5,7 +5,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Features.Maintenance;
 
-/// <summary>Repair tasks (SFC, DISM, resets). Each one asks for confirmation, then for administrator approval, and only then runs.</summary>
+/// <summary>
+/// Repair tasks (SFC, DISM, resets). Each one asks for confirmation, then for administrator approval, and only then runs.
+/// </summary>
 public sealed partial class MaintenanceViewModel(IDialogService dialogs) : ObservableObject
 {
     public IReadOnlyList<MaintenanceAction> Actions => MaintenanceActions.All;
@@ -23,16 +25,25 @@ public sealed partial class MaintenanceViewModel(IDialogService dialogs) : Obser
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task RunAsync(MaintenanceAction? action)
     {
-        if (action == null) return;
-        bool go = await dialogs.ConfirmAsync(
+        if (action == null)
+        {
+            return;
+        }
+
+        var go = await dialogs.ConfirmAsync(
             Strings.F("Dialog_question", "{0}?", action.Title),
             Strings.F("S_7eb9ffd917", "{0}\n\nTakes about: {1}.\nWindows will ask for administrator approval.", action.Description, action.Duration),
             Strings.Get("Common_run", "Run"));
-        if (!go) return;
+
+        if (!go)
+        {
+            return;
+        }
 
         IsRunning = true;
         HasResult = false;
         BusyText = Strings.F("S_045a97e2ca", "Running: {0}…", action.Title);
+
         try
         {
             var (ok, message) = await MaintenanceActions.RunAsync(action);
@@ -41,7 +52,10 @@ public sealed partial class MaintenanceViewModel(IDialogService dialogs) : Obser
             ResultMessage = message;
             HasResult = true;
         }
-        finally { IsRunning = false; }
+        finally
+        {
+            IsRunning = false;
+        }
     }
 
     private bool CanRun(MaintenanceAction? action) => !IsRunning;

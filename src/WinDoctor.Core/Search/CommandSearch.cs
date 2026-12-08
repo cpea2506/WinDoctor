@@ -1,6 +1,8 @@
 namespace WinDoctor.Core.Search;
 
-/// <summary>Ranks command palette entries against what the user typed. Pure and unit tested.</summary>
+/// <summary>
+/// Ranks command palette entries against what the user typed. Pure and unit tested.
+/// </summary>
 public static class CommandSearch
 {
     /// <summary>
@@ -9,24 +11,54 @@ public static class CommandSearch
     /// </summary>
     public static int Score(string query, string title, string keywords = "")
     {
-        string q = query.Trim();
-        if (q.Length == 0) return 1;
+        var q = query.Trim();
 
-        string t = title.ToLowerInvariant();
-        string k = keywords.ToLowerInvariant();
-        int total = 0;
+        if (q.Length == 0)
+        {
+            return 1;
+        }
+
+        var t = title.ToLowerInvariant();
+        var k = keywords.ToLowerInvariant();
+        var total = 0;
+
         foreach (var word in q.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
-            int s = 0;
-            if (t == word) s = 100;
-            else if (t.StartsWith(word, StringComparison.Ordinal)) s = 80;
-            else if (StartsAnyWord(t, word)) s = 60;
-            else if (StartsAnyWord(k, word)) s = 40;
-            else if (t.Contains(word, StringComparison.Ordinal)) s = 20;
-            else if (k.Contains(word, StringComparison.Ordinal)) s = 10;
-            if (s == 0) return 0;
+            var s = 0;
+
+            if (t == word)
+            {
+                s = 100;
+            }
+            else if (t.StartsWith(word, StringComparison.Ordinal))
+            {
+                s = 80;
+            }
+            else if (StartsAnyWord(t, word))
+            {
+                s = 60;
+            }
+            else if (StartsAnyWord(k, word))
+            {
+                s = 40;
+            }
+            else if (t.Contains(word, StringComparison.Ordinal))
+            {
+                s = 20;
+            }
+            else if (k.Contains(word, StringComparison.Ordinal))
+            {
+                s = 10;
+            }
+
+            if (s == 0)
+            {
+                return 0;
+            }
+
             total += s;
         }
+
         return total;
     }
 

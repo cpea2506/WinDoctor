@@ -27,4 +27,3 @@ public class ScanSummaryTests
         Assert.Contains("Disk health", s.Message);
     }
 }
-

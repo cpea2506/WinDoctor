@@ -46,4 +46,3 @@ public class AuditReconcilerTests
     [Fact]
     public void Records_match_by_kind_id_and_path_ignoring_case() => Assert.True(Rec("A").Matches(Task("a", true)));
 }
-

@@ -3,7 +3,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Checks;
 
-/// <summary>Windows Search service state (the counterpart of the Spotlight index check).</summary>
+/// <summary>
+/// Windows Search service state (the counterpart of the Spotlight index check).
+/// </summary>
 public sealed class SearchServiceCheck : IDoctorCheck
 {
     public string Id => "search-service";
@@ -15,6 +17,7 @@ public sealed class SearchServiceCheck : IDoctorCheck
         try
         {
             using var sc = new ServiceController("WSearch");
+
             return Evaluate(sc.Status, sc.StartType);
         }
         catch (Exception ex)
@@ -25,15 +28,25 @@ public sealed class SearchServiceCheck : IDoctorCheck
 
     public CheckResult Evaluate(ServiceControllerStatus status, ServiceStartMode start)
     {
-        string detail = $"Status: {status}, startup: {start}";
+        var detail = $"Status: {status}, startup: {start}";
+
         if (start == ServiceStartMode.Disabled)
+        {
             return new CheckResult(Id, Title, Severity.Warn, "Search indexing is disabled.", detail,
                 "Set the Windows Search service to Automatic (services.msc).");
+        }
+
         if (status == ServiceControllerStatus.Running)
+        {
             return new CheckResult(Id, Title, Severity.Ok, "Search indexing is running.", detail);
+        }
+
         if (start == ServiceStartMode.Automatic)
+        {
             return new CheckResult(Id, Title, Severity.Warn, "Search is set to start but is not running.", detail,
                 "Start the Windows Search service.");
+        }
+
         return new CheckResult(Id, Title, Severity.Ok, "Search starts on demand.", detail);
     }
 }

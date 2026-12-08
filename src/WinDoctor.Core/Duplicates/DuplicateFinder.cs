@@ -5,7 +5,9 @@ namespace WinDoctor.Core.Duplicates;
 
 public sealed record DuplicateFile(string Path, long Bytes, DateTime ModifiedUtc);
 
-/// <summary>Files with identical content. <see cref="Files"/> is ordered oldest first; the first one is the keeper.</summary>
+/// <summary>
+/// Files with identical content. <see cref="Files"/> is ordered oldest first; the first one is the keeper.
+/// </summary>
 public sealed record DuplicateSet(string Hash, long Bytes, IReadOnlyList<DuplicateFile> Files)
 {
     public DuplicateFile Keeper => Files[0];
@@ -15,7 +17,9 @@ public sealed record DuplicateSet(string Hash, long Bytes, IReadOnlyList<Duplica
 
 public sealed record DuplicateScan(IReadOnlyList<DuplicateSet> Sets, int FilesExamined);
 
-/// <summary>Finds identical files by size, then a quick partial hash, then a full SHA-256. Reads only; deleting is separate and guarded.</summary>
+/// <summary>
+/// Finds identical files by size, then a quick partial hash, then a full SHA-256. Reads only; deleting is separate and guarded.
+/// </summary>
 public static class DuplicateFinder
 {
     public const long DefaultMinBytes = 256 * 1024;
@@ -25,32 +29,52 @@ public static class DuplicateFinder
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var bySize = new Dictionary<long, List<FileInfo>>();
-        int examined = 0;
+        var examined = 0;
+
         foreach (var root in roots.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             foreach (var f in Walk(new DirectoryInfo(root), ct))
             {
                 ct.ThrowIfCancellationRequested();
+
                 try
                 {
-                    if (f.Length < minBytes || f.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
-                    if (!bySize.TryGetValue(f.Length, out var l)) bySize[f.Length] = l = [];
+                    if (f.Length < minBytes || f.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    {
+                        continue;
+                    }
+
+                    if (!bySize.TryGetValue(f.Length, out var l))
+                    {
+                        bySize[f.Length] = l = [];
+                    }
                     // The same file reached through two roots (or a root inside another) must not count as a duplicate of itself.
-                    if (!l.Any(x => x.FullName.Equals(f.FullName, StringComparison.OrdinalIgnoreCase))) l.Add(f);
-                    if (++examined % 500 == 0) progress?.Report($"Looked at {examined:N0} files");
+                    if (!l.Any(x => x.FullName.Equals(f.FullName, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        l.Add(f);
+                    }
+
+                    if (++examined % 500 == 0)
+                    {
+                        progress?.Report($"Looked at {examined:N0} files");
+                    }
                 }
-                catch { }
+                catch
+                {
+                }
             }
         }
 
         var sets = new List<DuplicateSet>();
         var candidates = bySize.Where(kv => kv.Value.Count > 1).ToList();
-        int done = 0;
+        var done = 0;
+
         foreach (var (size, files) in candidates)
         {
             ct.ThrowIfCancellationRequested();
             progress?.Report($"Comparing files ({++done} of {candidates.Count} size groups)");
             var byPartial = files.GroupBy(f => Hash(f.FullName, PartialBytes)).Where(g => g.Key != null && g.Count() > 1);
+
             foreach (var pg in byPartial)
             {
                 foreach (var fg in pg.GroupBy(f => Hash(f.FullName, long.MaxValue)).Where(g => g.Key != null && g.Count() > 1))
@@ -61,10 +85,13 @@ public static class DuplicateFinder
                 }
             }
         }
+
         return new DuplicateScan(sets.OrderByDescending(s => s.ReclaimableBytes).ToList(), examined);
     }
 
-    /// <summary>Folders that hold program or package files. Identical files there are intentional, and removing one can break a tool.</summary>
+    /// <summary>
+    /// Folders that hold program or package files. Identical files there are intentional, and removing one can break a tool.
+    /// </summary>
     public static readonly IReadOnlySet<string> SkippedFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "node_modules", ".git", ".svn", ".hg", ".vs", ".venv", "venv", "site-packages", "__pycache__", "bin", "obj",
@@ -75,21 +102,34 @@ public static class DuplicateFinder
     {
         var pending = new Stack<DirectoryInfo>();
         pending.Push(root);
+
         while (pending.Count > 0)
         {
             ct.ThrowIfCancellationRequested();
             var dir = pending.Pop();
             IEnumerable<FileInfo> files;
             IEnumerable<DirectoryInfo> subs;
+
             try
             {
                 files = dir.EnumerateFiles().ToList();
                 subs = dir.EnumerateDirectories().Where(d =>
                     !d.Attributes.HasFlag(FileAttributes.ReparsePoint) && !SkippedFolders.Contains(d.Name)).ToList();
             }
-            catch { continue; } // unreadable folder: skip it
-            foreach (var f in files) yield return f;
-            foreach (var d in subs) pending.Push(d);
+            catch
+            {
+                continue;
+            }
+            // unreadable folder: skip it
+            foreach (var f in files)
+            {
+                yield return f;
+            }
+
+            foreach (var d in subs)
+            {
+                pending.Push(d);
+            }
         }
     }
 
@@ -103,21 +143,34 @@ public static class DuplicateFinder
         var selected = new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase);
         var allowed = new List<string>();
         var notes = new List<string>();
+
         foreach (var set in sets)
         {
             var picked = set.Files.Where(f => selected.Contains(f.Path)).ToList();
-            if (picked.Count == 0) continue;
+
+            if (picked.Count == 0)
+            {
+                continue;
+            }
             // Copies that stay: everything not picked and still on disk.
-            bool someoneStays = set.Files.Any(f => !selected.Contains(f.Path) && File.Exists(f.Path));
+            var someoneStays = set.Files.Any(f => !selected.Contains(f.Path) && File.Exists(f.Path));
+
             if (!someoneStays)
             {
                 var keep = set.Files.FirstOrDefault(f => File.Exists(f.Path));
-                if (keep == null) continue;
+
+                if (keep == null)
+                {
+                    continue;
+                }
+
                 picked = picked.Where(f => !f.Path.Equals(keep.Path, StringComparison.OrdinalIgnoreCase)).ToList();
                 notes.Add($"{System.IO.Path.GetFileName(keep.Path)}: kept one copy because every copy was selected.");
             }
+
             allowed.AddRange(picked.Select(f => f.Path));
         }
+
         return (allowed, notes);
     }
 
@@ -127,11 +180,20 @@ public static class DuplicateFinder
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, FileOptions.SequentialScan);
             using var sha = SHA256.Create();
-            if (limit == long.MaxValue) return Convert.ToHexString(sha.ComputeHash(fs));
+
+            if (limit == long.MaxValue)
+            {
+                return Convert.ToHexString(sha.ComputeHash(fs));
+            }
+
             var buf = new byte[(int)Math.Min(limit, fs.Length)];
-            int read = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false);
+            var read = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false);
+
             return Convert.ToHexString(sha.ComputeHash(buf, 0, read));
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 }

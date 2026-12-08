@@ -8,7 +8,9 @@ public sealed partial class ChecksPage : Page
 {
     public ChecksViewModel Vm { get; } = App.GetService<ChecksViewModel>();
 
-    /// <summary>The check results, exposed directly so XAML paths stay one level deep.</summary>
+    /// <summary>
+    /// The check results, exposed directly so XAML paths stay one level deep.
+    /// </summary>
     public SystemModel Health => Vm.System;
 
     public ChecksPage() => InitializeComponent();

@@ -55,4 +55,3 @@ public class SlownessTests
         Assert.Equal(Confidence.Low, causes[^1].Confidence);
     }
 }
-

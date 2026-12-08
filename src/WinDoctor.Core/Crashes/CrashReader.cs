@@ -4,10 +4,14 @@ namespace WinDoctor.Core.Crashes;
 
 public sealed record MinidumpInfo(string Path, DateTime ModifiedUtc, long Bytes);
 
-/// <summary>Result of reading the logs. <see cref="Notes"/> explains anything that could not be read, so the UI never shows a silent gap.</summary>
+/// <summary>
+/// Result of reading the logs. <see cref="Notes"/> explains anything that could not be read, so the UI never shows a silent gap.
+/// </summary>
 public sealed record CrashReport(IReadOnlyList<CrashEvent> Events, IReadOnlyList<MinidumpInfo> Minidumps, IReadOnlyList<string> Notes);
 
-/// <summary>Reads crash events from the System and Application logs and lists minidumps. Reads only.</summary>
+/// <summary>
+/// Reads crash events from the System and Application logs and lists minidumps. Reads only.
+/// </summary>
 public static class CrashReader
 {
     public static string MinidumpFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Minidump");
@@ -16,25 +20,30 @@ public static class CrashReader
     {
         var events = new List<CrashEvent>();
         var notes = new List<string>();
-        long ms = (long)TimeSpan.FromDays(days).TotalMilliseconds;
+        var ms = (long)TimeSpan.FromDays(days).TotalMilliseconds;
 
         Query("System",
             $"*[System[(EventID=41 or EventID=1001 or EventID=6008) and TimeCreated[timediff(@SystemTime) <= {ms}]]]",
             r =>
             {
-                string provider = r.ProviderName ?? "";
-                if (r.Id == 1001 && !provider.Contains("WER-SystemErrorReporting", StringComparison.OrdinalIgnoreCase)) return;
+                var provider = r.ProviderName ?? "";
+
+                if (r.Id == 1001 && !provider.Contains("WER-SystemErrorReporting", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
                 if (r.Id == 41)
                 {
                     // Kernel-Power 41: BugcheckCode is the first property; 0 means a hard reset or power loss, not a blue screen.
-                    string? code = r.Properties.Count > 0 ? CrashAnalyzer.ParseBugCheckCode("0x" + Convert.ToUInt32(r.Properties[0].Value ?? 0).ToString("X")) : null;
+                    var code = r.Properties.Count > 0 ? CrashAnalyzer.ParseBugCheckCode("0x" + Convert.ToUInt32(r.Properties[0].Value ?? 0).ToString("X")) : null;
                     events.Add(code != null
                         ? new CrashEvent(Utc(r), CrashKind.BlueScreen, "Blue screen", "Kernel-Power 41", code)
                         : new CrashEvent(Utc(r), CrashKind.UnexpectedShutdown, "Unexpected shutdown", "Kernel-Power 41"));
                 }
                 else if (r.Id == 1001)
                 {
-                    string text = r.Properties.Count > 0 ? r.Properties[0].Value?.ToString() ?? "" : "";
+                    var text = r.Properties.Count > 0 ? r.Properties[0].Value?.ToString() ?? "" : "";
                     events.Add(new CrashEvent(Utc(r), CrashKind.BlueScreen, "Blue screen", "BugCheck 1001", CrashAnalyzer.ParseBugCheckCode(text)));
                 }
                 else
@@ -47,13 +56,22 @@ public static class CrashReader
             $"*[System[(EventID=1000 or EventID=1002) and TimeCreated[timediff(@SystemTime) <= {ms}]]]",
             r =>
             {
-                string provider = r.ProviderName ?? "";
-                string app = Prop(r, 0);
-                if (app.Length == 0) return;
+                var provider = r.ProviderName ?? "";
+                var app = Prop(r, 0);
+
+                if (app.Length == 0)
+                {
+                    return;
+                }
+
                 if (r.Id == 1000 && provider == "Application Error")
+                {
                     events.Add(new CrashEvent(Utc(r), CrashKind.AppCrash, app, Prop(r, 3), Prop(r, 6)));
+                }
                 else if (r.Id == 1002 && provider == "Application Hang")
+                {
                     events.Add(new CrashEvent(Utc(r), CrashKind.AppHang, app));
+                }
             }, notes, ct);
 
         // BugCheck 1001 and Kernel-Power 41 describe the same crash; keep the one that has the code.
@@ -70,7 +88,11 @@ public static class CrashReader
     {
         try
         {
-            if (!Directory.Exists(MinidumpFolder)) return [];
+            if (!Directory.Exists(MinidumpFolder))
+            {
+                return [];
+            }
+
             return new DirectoryInfo(MinidumpFolder).EnumerateFiles("*.dmp")
                 .Select(f => new MinidumpInfo(f.FullName, f.LastWriteTimeUtc, f.Length))
                 .OrderByDescending(m => m.ModifiedUtc).ToList();
@@ -78,9 +100,13 @@ public static class CrashReader
         catch (UnauthorizedAccessException)
         {
             notes.Add("Windows keeps crash dump files in a folder only administrators can read, so they are not listed.");
+
             return [];
         }
-        catch { return []; }
+        catch
+        {
+            return [];
+        }
     }
 
     private static void Query(string log, string xpath, Action<EventRecord> handle, List<string> notes, CancellationToken ct)
@@ -88,15 +114,29 @@ public static class CrashReader
         try
         {
             using var reader = new EventLogReader(new EventLogQuery(log, PathType.LogName, xpath));
+
             for (EventRecord? r = reader.ReadEvent(); r != null; r = reader.ReadEvent())
             {
                 ct.ThrowIfCancellationRequested();
-                using (r) handle(r);
+
+                using (r)
+                {
+                    handle(r);
+                }
             }
         }
-        catch (OperationCanceledException) { throw; }
-        catch (UnauthorizedAccessException) { notes.Add($"The {log} log could not be read without administrator rights."); }
-        catch (Exception ex) { notes.Add($"The {log} log could not be read: {ex.Message}"); }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            notes.Add($"The {log} log could not be read without administrator rights.");
+        }
+        catch (Exception ex)
+        {
+            notes.Add($"The {log} log could not be read: {ex.Message}");
+        }
     }
 
     private static DateTime Utc(EventRecord r) => (r.TimeCreated ?? DateTime.Now).ToUniversalTime();

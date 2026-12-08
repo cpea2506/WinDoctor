@@ -17,6 +17,9 @@ public sealed partial class AppsPage : Page
     // The Uninstall button sits inside the item template, so it hands its row to the command.
     private void Uninstall_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is AppRow row) Vm.UninstallCommand.Execute(row);
+        if (((FrameworkElement)sender).DataContext is AppRow row)
+        {
+            Vm.UninstallCommand.Execute(row);
+        }
     }
 }

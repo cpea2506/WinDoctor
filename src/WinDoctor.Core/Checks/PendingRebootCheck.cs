@@ -3,7 +3,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Checks;
 
-/// <summary>Detects a restart that Windows is waiting for (the counterpart of "pending removals").</summary>
+/// <summary>
+/// Detects a restart that Windows is waiting for (the counterpart of "pending removals").
+/// </summary>
 public sealed class PendingRebootCheck : IDoctorCheck
 {
     public string Id => "pending-reboot";
@@ -16,13 +18,21 @@ public sealed class PendingRebootCheck : IDoctorCheck
         {
             var reasons = new List<string>();
             if (KeyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"))
+            {
                 reasons.Add("Component servicing");
+            }
+
             if (KeyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
+            {
                 reasons.Add("Windows Update");
+            }
+
             using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager"))
             {
                 if (k?.GetValue("PendingFileRenameOperations") is string[] { Length: > 0 })
+                {
                     reasons.Add("Pending file operations");
+                }
             }
             return Evaluate(reasons);
         }

@@ -2,7 +2,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Features.Checks;
 
-/// <summary>One check row, shaped for binding.</summary>
+/// <summary>
+/// One check row, shaped for binding.
+/// </summary>
 public sealed class CheckItem
 {
     public CheckItem(CheckResult r)
@@ -34,5 +36,3 @@ public sealed class CheckItem
     public string SeverityText { get; }
     public Severity Severity { get; }
 }
-
-

@@ -2,7 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Platform;
 
-/// <summary>Taskbar button progress and badge (ITaskbarList3). Works with or without package identity.</summary>
+/// <summary>
+/// Taskbar button progress and badge (ITaskbarList3). Works with or without package identity.
+/// </summary>
 public static class TaskbarButton
 {
     private static ITaskbarList3? _list;
@@ -47,33 +49,66 @@ public static class TaskbarButton
     public static void Initialize(nint hwnd)
     {
         _hwnd = hwnd;
+
         try
         {
             _list = (ITaskbarList3)new TaskbarListClass();
             _list.HrInit();
         }
-        catch (Exception ex) { _list = null; NativeLog.Write("taskbar init failed", ex); } // no taskbar integration is better than no app
+        catch (Exception ex)
+        {
+            _list = null;
+            NativeLog.Write("taskbar init failed", ex);
+        }
+        // no taskbar integration is better than no app
     }
 
-    /// <summary>Marks the taskbar button busy while any scan runs. Calls are counted so overlapping scans do not clear each other.</summary>
+    /// <summary>
+    /// Marks the taskbar button busy while any scan runs. Calls are counted so overlapping scans do not clear each other.
+    /// </summary>
     public static void SetBusy(bool busy)
     {
         _busy = Math.Max(0, _busy + (busy ? 1 : -1));
-        try { _list?.SetProgressState(_hwnd, _busy > 0 ? TbpfIndeterminate : TbpfNoProgress); } catch { }
+
+        try
+        {
+            _list?.SetProgressState(_hwnd, _busy > 0 ? TbpfIndeterminate : TbpfNoProgress);
+        }
+        catch
+        {
+        }
     }
 
-    /// <summary>Shows a small badge on the taskbar button: a warning or critical icon, or none.</summary>
+    /// <summary>
+    /// Shows a small badge on the taskbar button: a warning or critical icon, or none.
+    /// </summary>
     public static void SetBadge(string? iconFileName, string description)
     {
-        if (_list == null) return;
+        if (_list == null)
+        {
+            return;
+        }
+
         nint icon = 0;
+
         try
         {
             if (iconFileName != null)
+            {
                 icon = LoadImage(0, Path.Combine(AppContext.BaseDirectory, "Assets", iconFileName), ImageIcon, 16, 16, LrLoadFromFile);
+            }
+
             _list.SetOverlayIcon(_hwnd, icon, iconFileName == null ? null : description);
         }
-        catch { }
-        finally { if (icon != 0) DestroyIcon(icon); }
+        catch
+        {
+        }
+        finally
+        {
+            if (icon != 0)
+            {
+                DestroyIcon(icon);
+            }
+        }
     }
 }

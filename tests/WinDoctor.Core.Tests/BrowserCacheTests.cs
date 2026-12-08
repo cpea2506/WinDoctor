@@ -20,12 +20,12 @@ public class BrowserCacheTests : IDisposable
     [Fact]
     public void Finds_chromium_profiles_and_only_cache_folders()
     {
-        string profile = Path.Combine(_local, @"Google\Chrome\User Data\Profile 2");
+        var profile = Path.Combine(_local, @"Google\Chrome\User Data\Profile 2");
         Directory.CreateDirectory(Path.Combine(profile, @"Cache\Cache_Data"));
         Directory.CreateDirectory(Path.Combine(profile, "Code Cache"));
         Directory.CreateDirectory(Path.Combine(profile, "Local Storage")); // must never be a target
         File.WriteAllText(Path.Combine(profile, "Cookies"), "x");
-        string ext = Path.Combine(profile, @"Extensions\abcdef\1.0");
+        var ext = Path.Combine(profile, @"Extensions\abcdef\1.0");
         Directory.CreateDirectory(ext);
         File.WriteAllText(Path.Combine(ext, "manifest.json"), "{\"name\":\"Cool Blocker\"}");
 
@@ -44,4 +44,3 @@ public class BrowserCacheTests : IDisposable
     [Fact]
     public void No_browsers_gives_no_targets() => Assert.Empty(BrowserCaches.Targets(BrowserCaches.FindProfiles(_local, _local)));
 }
-

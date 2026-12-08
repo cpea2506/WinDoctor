@@ -5,7 +5,9 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace WinDoctor.Features.Review;
 
-/// <summary>The shared review list. This file only wires UI events: row selection, drag and drop, and the shell menu on rows.</summary>
+/// <summary>
+/// The shared review list. This file only wires UI events: row selection, drag and drop, and the shell menu on rows.
+/// </summary>
 public sealed partial class ReviewPage : Page
 {
     private readonly IShellActions _shell = App.GetService<IShellActions>();
@@ -18,7 +20,12 @@ public sealed partial class ReviewPage : Page
     {
         Model = App.GetService<ReviewModelFactory>().Create(e.Parameter is ReviewKind k ? k : ReviewKind.Clean);
         InitializeComponent();
-        if (!_scanned) { _scanned = true; await Model.ScanAsync(); }
+
+        if (!_scanned)
+        {
+            _scanned = true;
+            await Model.ScanAsync();
+        }
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e) => Model.CancelScan();
@@ -35,11 +42,23 @@ public sealed partial class ReviewPage : Page
     // Extended selection (Ctrl and Shift, Ctrl+A) drives the rows' IsSelected, which the view model totals.
     private void RowList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_syncing) return;
-        foreach (ReviewRow r in e.RemovedItems) r.IsSelected = false;
+        if (_syncing)
+        {
+            return;
+        }
+
+        foreach (ReviewRow r in e.RemovedItems)
+        {
+            r.IsSelected = false;
+        }
+
         foreach (ReviewRow r in e.AddedItems)
         {
-            if (r.IsEnabled) { r.IsSelected = true; continue; }
+            if (r.IsEnabled)
+            {
+                r.IsSelected = true;
+                continue;
+            }
             // A row that cannot be acted on (for example a cleanup that needs the browser closed) cannot be selected.
             _syncing = true; RowList.SelectedItems.Remove(r); _syncing = false;
         }
@@ -47,15 +66,28 @@ public sealed partial class ReviewPage : Page
 
     private void Page_DragOver(object sender, DragEventArgs e)
     {
-        bool ok = Model.AcceptsDrops && !Model.IsBusy && e.DataView.Contains(StandardDataFormats.StorageItems);
+        var ok = Model.AcceptsDrops && !Model.IsBusy && e.DataView.Contains(StandardDataFormats.StorageItems);
         e.AcceptedOperation = ok ? DataPackageOperation.Link : DataPackageOperation.None;
-        if (ok) e.DragUIOverride.Caption = Strings.Get("Drop_caption", "Scan this folder too");
+
+        if (ok)
+        {
+            e.DragUIOverride.Caption = Strings.Get("Drop_caption", "Scan this folder too");
+        }
     }
 
     private async void Page_Drop(object sender, DragEventArgs e)
     {
-        if (!Model.AcceptsDrops || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        if (!Model.AcceptsDrops || !e.DataView.Contains(StandardDataFormats.StorageItems))
+        {
+            return;
+        }
+
         foreach (var item in await e.DataView.GetStorageItemsAsync())
-            if (item is Windows.Storage.StorageFolder f) await Model.AddRootAsync(f.Path);
+        {
+            if (item is Windows.Storage.StorageFolder f)
+            {
+                await Model.AddRootAsync(f.Path);
+            }
+        }
     }
 }

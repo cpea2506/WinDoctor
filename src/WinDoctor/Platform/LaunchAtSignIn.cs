@@ -30,14 +30,26 @@ public static class LaunchAtSignIn
             }
 
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (enable) key.SetValue(ValueName, LaunchArguments.SignInCommand(Environment.ProcessPath ?? ""));
-            else key.DeleteValue(ValueName, throwOnMissingValue: false);
+            if (enable)
+            {
+                key.SetValue(ValueName, LaunchArguments.SignInCommand(Environment.ProcessPath ?? ""));
+            }
+            else
+            {
+                key.DeleteValue(ValueName, throwOnMissingValue: false);
+            }
+
             return true;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
-    /// <summary>The real current state (the user can change it in Windows Settings), not just what we last saved.</summary>
+    /// <summary>
+    /// The real current state (the user can change it in Windows Settings), not just what we last saved.
+    /// </summary>
     public static async Task<bool> IsEnabledAsync()
     {
         try
@@ -50,6 +62,9 @@ public static class LaunchAtSignIn
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
             return key?.GetValue(ValueName) is string;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 }

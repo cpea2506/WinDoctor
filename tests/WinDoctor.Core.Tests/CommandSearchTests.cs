@@ -30,4 +30,3 @@ public class CommandSearchTests
         Assert.Equal(["Leftovers"], ranked);
     }
 }
-

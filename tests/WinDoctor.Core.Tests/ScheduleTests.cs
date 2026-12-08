@@ -26,4 +26,3 @@ public class ScheduleTests
     public void Weekly_needs_seven_days() =>
         Assert.False(new AppSettings { ScheduledScan = "Weekly", LastScheduledScanUtc = DateTime.UtcNow.AddDays(-6) }.ScheduledScanDue(DateTime.UtcNow));
 }
-

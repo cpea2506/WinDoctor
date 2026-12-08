@@ -78,4 +78,3 @@ public class CrashAnalyzerTests
     [Fact]
     public void No_events_gives_no_groups() => Assert.Empty(CrashAnalyzer.Group([], Now));
 }
-

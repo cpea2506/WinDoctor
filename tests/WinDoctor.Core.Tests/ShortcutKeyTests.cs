@@ -16,4 +16,3 @@ public class ShortcutKeyTests
     [InlineData(219, false)]   // [
     public void Only_enum_backed_keys_may_be_accelerators(int vk, bool safe) => Assert.Equal(safe, ShortcutKeys.IsAcceleratorSafe(vk));
 }
-

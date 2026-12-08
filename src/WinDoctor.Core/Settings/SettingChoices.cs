@@ -1,16 +1,26 @@
 namespace WinDoctor.Core.Settings;
 
-/// <summary>The fixed lists behind the Settings combo boxes, in display order, and how a saved value maps to a position.</summary>
+/// <summary>
+/// The fixed lists behind the Settings combo boxes, in display order, and how a saved value maps to a position.
+/// </summary>
 public static class SettingChoices
 {
     public static readonly IReadOnlyList<string> Themes = ["System", "Light", "Dark"];
     public static readonly IReadOnlyList<string> Schedules = ["Off", "Daily", "Weekly"];
 
-    /// <summary>Position of a saved value in its list; an unknown or missing value falls back to the first entry.</summary>
+    /// <summary>
+    /// Position of a saved value in its list; an unknown or missing value falls back to the first entry.
+    /// </summary>
     public static int IndexOf(IReadOnlyList<string> choices, string? value)
     {
-        for (int i = 0; i < choices.Count; i++)
-            if (choices[i].Equals(value, StringComparison.Ordinal)) return i;
+        for (var i = 0; i < choices.Count; i++)
+        {
+            if (choices[i].Equals(value, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
         return 0;
     }
 

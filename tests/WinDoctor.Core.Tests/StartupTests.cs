@@ -49,4 +49,3 @@ public class StartupTests
     [Fact]
     public void Scan_runs_on_this_machine() => Assert.NotNull(StartupScanner.Scan());
 }
-

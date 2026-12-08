@@ -20,7 +20,9 @@ public sealed class NavigationService : INavigationService
     private string? _pendingTab;
     private bool _goingBack;
 
-    /// <summary>Raised after the section or its back state changes, so the title bar can enable its back button.</summary>
+    /// <summary>
+    /// Raised after the section or its back state changes, so the title bar can enable its back button.
+    /// </summary>
     public event Action? Changed;
 
     public void Attach(NavigationView nav, Panel host, Action<string?> showWindow, Action quit)
@@ -33,10 +35,14 @@ public sealed class NavigationService : INavigationService
 
     public bool CanGoBack => _back.Count > 0;
 
-    /// <summary>The page now showing in the active section (inside a tab host, the host itself).</summary>
+    /// <summary>
+    /// The page now showing in the active section (inside a tab host, the host itself).
+    /// </summary>
     public Page? CurrentPage => _currentTag != null && _sections.TryGetValue(_currentTag, out var f) ? f.Content as Page : null;
 
-    /// <summary>Tags of the sidebar pages in order (the footer entries are not numbered shortcuts).</summary>
+    /// <summary>
+    /// Tags of the sidebar pages in order (the footer entries are not numbered shortcuts).
+    /// </summary>
     public IReadOnlyList<string> SidebarTags =>
         _nav?.MenuItems.OfType<NavigationViewItem>().Select(i => (string)i.Tag).ToList() ?? [];
 
@@ -47,37 +53,73 @@ public sealed class NavigationService : INavigationService
     public void Go(string key)
     {
         var dest = NavMap.Find(key);
-        if (dest == null) { SelectTag(key); return; }
-        if (_currentTag == dest.NavTag && CurrentPage is TabHostPage host) { host.SelectTab(key); return; }
+
+        if (dest == null)
+        {
+            SelectTag(key);
+
+            return;
+        }
+
+        if (_currentTag == dest.NavTag && CurrentPage is TabHostPage host)
+        {
+            host.SelectTab(key);
+
+            return;
+        }
+
         _pendingTab = key == dest.NavTag ? null : key;
         SelectTag(dest.NavTag);
     }
 
     public void GoBack()
     {
-        if (_back.Count == 0) return;
+        if (_back.Count == 0)
+        {
+            return;
+        }
+
         var (tag, tab) = _back.Pop();
         _goingBack = true;
+
         try
         {
             _pendingTab = tab;
             SelectTag(tag);
         }
-        finally { _goingBack = false; }
+        finally
+        {
+            _goingBack = false;
+        }
+
         Changed?.Invoke();
     }
 
-    /// <summary>The sidebar selection changed: show (creating if needed) that section's frame and pause the one being left.</summary>
+    /// <summary>
+    /// The sidebar selection changed: show (creating if needed) that section's frame and pause the one being left.
+    /// </summary>
     public void OnSelectionChanged(NavigationViewSelectionChangedEventArgs args)
     {
-        if (_host == null || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag) return;
+        if (_host == null || args.SelectedItemContainer?.Tag is not string tag || tag == _currentTag)
+        {
+            return;
+        }
 
         // Remember where we were so Back (button, Alt+Left, mouse back) can return to it.
-        if (_currentTag != null && !_goingBack) _back.Push((_currentTag, (CurrentPage as TabHostPage)?.CurrentKey));
+        if (_currentTag != null && !_goingBack)
+        {
+            _back.Push((_currentTag, (CurrentPage as TabHostPage)?.CurrentKey));
+        }
+
         (CurrentPage as IShowHide)?.OnHidden();
-        if (_currentTag != null && _sections.TryGetValue(_currentTag, out var old)) old.Visibility = Visibility.Collapsed;
+
+        if (_currentTag != null && _sections.TryGetValue(_currentTag, out var old))
+        {
+            old.Visibility = Visibility.Collapsed;
+        }
 
         _currentTag = tag;
+
         if (!_sections.TryGetValue(tag, out var frame))
         {
             frame = new Frame { IsNavigationStackEnabled = false };
@@ -85,14 +127,21 @@ public sealed class NavigationService : INavigationService
             _host.Children.Add(frame);
             var tabs = NavMap.TabsFor(tag);
             var transition = Motion.Transition();
-            if (tabs != null) frame.Navigate(typeof(TabHostPage), new TabHostArgs(tabs, _pendingTab), transition);
+
+            if (tabs != null)
+            {
+                frame.Navigate(typeof(TabHostPage), new TabHostArgs(tabs, _pendingTab), transition);
+            }
             else
             {
                 var (page, parameter) = NavMap.PlainPage(tag);
                 frame.Navigate(page, parameter, transition);
             }
         }
-        else if (_pendingTab != null && frame.Content is TabHostPage existing) existing.SelectTab(_pendingTab);
+        else if (_pendingTab != null && frame.Content is TabHostPage existing)
+        {
+            existing.SelectTab(_pendingTab);
+        }
 
         frame.Visibility = Visibility.Visible;
         _pendingTab = null;
@@ -100,17 +149,32 @@ public sealed class NavigationService : INavigationService
         Changed?.Invoke();
     }
 
-    /// <summary>Clicking the entry that is already open returns a tabbed page to its first tab.</summary>
+    /// <summary>
+    /// Clicking the entry that is already open returns a tabbed page to its first tab.
+    /// </summary>
     public void OnItemInvoked(NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer?.Tag is string tag && tag == _currentTag && CurrentPage is TabHostPage host)
+        {
             host.SelectFirstTab();
+        }
     }
 
     private void SelectTag(string tag)
     {
-        if (_nav == null) return;
+        if (_nav == null)
+        {
+            return;
+        }
+
         foreach (var item in _nav.MenuItems.Concat(_nav.FooterMenuItems).OfType<NavigationViewItem>())
-            if ((string?)item.Tag == tag) { _nav.SelectedItem = item; return; }
+        {
+            if ((string?)item.Tag == tag)
+            {
+                _nav.SelectedItem = item;
+
+                return;
+            }
+        }
     }
 }

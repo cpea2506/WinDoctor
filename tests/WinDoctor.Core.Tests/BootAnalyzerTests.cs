@@ -63,4 +63,3 @@ public class BootAnalyzerTests
     [InlineData(6500, "6.5 s")]
     public void Seconds_formats(long ms, string expected) => Assert.Equal(expected, BootAnalyzer.Seconds(ms));
 }
-

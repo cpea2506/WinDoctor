@@ -3,7 +3,9 @@ using WinDoctor.Core.Activation;
 
 namespace WinDoctor.Platform;
 
-/// <summary>Jump list tasks (Scan now, Clean). Unpackaged apps use the shell COM list; packaged apps use the WinRT JumpList.</summary>
+/// <summary>
+/// Jump list tasks (Scan now, Clean). Unpackaged apps use the shell COM list; packaged apps use the WinRT JumpList.
+/// </summary>
 public static class JumpTasks
 {
     public const string AppId = "WinDoctor";
@@ -11,32 +13,52 @@ public static class JumpTasks
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
-    /// <summary>Must run before any window is created so the taskbar groups the app under one id.</summary>
+    /// <summary>
+    /// Must run before any window is created so the taskbar groups the app under one id.
+    /// </summary>
     public static void SetProcessId()
     {
-        try { SetCurrentProcessExplicitAppUserModelID(AppId); } catch { }
+        try
+        {
+            SetCurrentProcessExplicitAppUserModelID(AppId);
+        }
+        catch
+        {
+        }
     }
 
     public static async Task RegisterAsync()
     {
         try
         {
-            if (AppIdentity.IsPackaged) await RegisterPackagedAsync();
-            else await Task.Run(RegisterUnpackaged);
+            if (AppIdentity.IsPackaged)
+            {
+                await RegisterPackagedAsync();
+            }
+            else
+            {
+                await Task.Run(RegisterUnpackaged);
+            }
         }
-        catch (Exception ex) { NativeLog.Write("jump list failed", ex); /* a missing jump list is cosmetic */ }
+        catch (Exception ex)
+        {
+            NativeLog.Write("jump list failed", ex);
+            /* a missing jump list is cosmetic */
+        }
     }
 
     private static async Task RegisterPackagedAsync()
     {
         var list = await Windows.UI.StartScreen.JumpList.LoadCurrentAsync();
         list.Items.Clear();
+
         foreach (var (title, args, glyph) in Tasks())
         {
             var item = Windows.UI.StartScreen.JumpListItem.CreateWithArguments(args, title);
             item.GroupName = "";
             list.Items.Add(item);
         }
+
         await list.SaveAsync();
     }
 
@@ -126,14 +148,27 @@ public static class JumpTasks
 
     private static void RegisterUnpackaged()
     {
-        string exe = Environment.ProcessPath ?? "";
-        if (exe.Length == 0) return;
+        var exe = Environment.ProcessPath ?? "";
+
+        if (exe.Length == 0)
+        {
+            return;
+        }
+
         var list = (ICustomDestinationList)new DestinationListClass();
         list.SetAppID(AppId);
         var iid = IidObjectArray;
-        int hr = list.BeginList(out _, ref iid, out _);
-        if (hr != 0) { NativeLog.Write($"jump list BeginList hr=0x{hr:X8}"); return; }
+        var hr = list.BeginList(out _, ref iid, out _);
+
+        if (hr != 0)
+        {
+            NativeLog.Write($"jump list BeginList hr=0x{hr:X8}");
+
+            return;
+        }
+
         var tasks = (IObjectCollection)new ObjectCollectionClass();
+
         foreach (var (title, args, _) in Tasks())
         {
             var link = (IShellLinkW)new ShellLinkClass();
@@ -150,8 +185,13 @@ public static class JumpTasks
             PropVariantClear(ref pv);
             tasks.AddObject(link);
         }
-        int add = list.AddUserTasks(tasks);
-        int commit = list.CommitList();
-        if (add != 0 || commit != 0) NativeLog.Write($"jump list AddUserTasks hr=0x{add:X8} CommitList hr=0x{commit:X8}");
+
+        var add = list.AddUserTasks(tasks);
+        var commit = list.CommitList();
+
+        if (add != 0 || commit != 0)
+        {
+            NativeLog.Write($"jump list AddUserTasks hr=0x{add:X8} CommitList hr=0x{commit:X8}");
+        }
     }
 }

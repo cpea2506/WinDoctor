@@ -1,13 +1,17 @@
 namespace WinDoctor.Services;
 
-/// <summary>The shell actions on a file or folder: show it in Explorer, copy its path, open Properties.</summary>
+/// <summary>
+/// The shell actions on a file or folder: show it in Explorer, copy its path, open Properties.
+/// </summary>
 public interface IShellActions
 {
     void OpenLocation(string? path);
     void Copy(string? text);
     void ShowProperties(string? path);
 
-    /// <summary>Starts a program directly (no shell), for example an app's own uninstaller.</summary>
+    /// <summary>
+    /// Starts a program directly (no shell), for example an app's own uninstaller.
+    /// </summary>
     void Launch(string file, string arguments);
 }
 

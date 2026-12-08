@@ -5,14 +5,20 @@ namespace WinDoctor.Core.Crashes;
 
 public enum CrashKind { BlueScreen, UnexpectedShutdown, AppCrash, AppHang }
 
-/// <summary>One crash-related event read from the Windows event log.</summary>
+/// <summary>
+/// One crash-related event read from the Windows event log.
+/// </summary>
 public sealed record CrashEvent(DateTime TimeUtc, CrashKind Kind, string Name, string Detail = "", string? Code = null);
 
-/// <summary>Several events that point at the same cause, with a plain-language explanation.</summary>
+/// <summary>
+/// Several events that point at the same cause, with a plain-language explanation.
+/// </summary>
 public sealed record CrashGroup(
     CrashKind Kind, string Key, string Title, string Explanation, int Count, DateTime FirstUtc, DateTime LastUtc, Severity Severity);
 
-/// <summary>Turns raw crash events into a short list a person can act on. Pure, so it is unit tested.</summary>
+/// <summary>
+/// Turns raw crash events into a short list a person can act on. Pure, so it is unit tested.
+/// </summary>
 public static partial class CrashAnalyzer
 {
     private static readonly Dictionary<string, (string Name, string Meaning)> BugChecks = new(StringComparer.OrdinalIgnoreCase)
@@ -51,13 +57,23 @@ public static partial class CrashAnalyzer
     [GeneratedRegex(@"0x[0-9a-fA-F]{1,8}")]
     private static partial Regex HexRegex();
 
-    /// <summary>Pulls the bugcheck code out of event text such as "The bugcheck was: 0x00000133 (0x0, ...)" and pads it to 8 digits.</summary>
+    /// <summary>
+    /// Pulls the bugcheck code out of event text such as "The bugcheck was: 0x00000133 (0x0, ...)" and pads it to 8 digits.
+    /// </summary>
     public static string? ParseBugCheckCode(string? text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
         var m = HexRegex().Match(text);
-        if (!m.Success) return null;
-        string digits = m.Value[2..].ToUpperInvariant().PadLeft(8, '0');
+        if (!m.Success)
+        {
+            return null;
+        }
+
+        var digits = m.Value[2..].ToUpperInvariant().PadLeft(8, '0');
         return digits == "00000000" ? null : "0x" + digits;
     }
 
@@ -76,15 +92,15 @@ public static partial class CrashAnalyzer
         {
             var list = g.OrderBy(e => e.TimeUtc).ToList();
             var last = list[^1];
-            int count = list.Count;
-            bool recent = (nowUtc - last.TimeUtc).TotalDays <= 7;
+            var count = list.Count;
+            var recent = (nowUtc - last.TimeUtc).TotalDays <= 7;
 
             switch (g.Key.Kind)
             {
                 case CrashKind.BlueScreen:
                     {
-                        string code = g.Key.Key;
-                        string title = BugChecks.TryGetValue(code, out var b) ? $"Blue screen: {b.Name}" : $"Blue screen {code}";
+                        var code = g.Key.Key;
+                        var title = BugChecks.TryGetValue(code, out var b) ? $"Blue screen: {b.Name}" : $"Blue screen {code}";
                         groups.Add(new CrashGroup(CrashKind.BlueScreen, code, title,
                             code == "unknown" ? "Windows restarted after a stop error but did not record the code." : DescribeBugCheck(code),
                             count, list[0].TimeUtc, last.TimeUtc, recent || count >= 3 ? Severity.Critical : Severity.Warn));
@@ -97,8 +113,8 @@ public static partial class CrashAnalyzer
                     break;
                 case CrashKind.AppCrash:
                     {
-                        string module = list.GroupBy(e => e.Detail).OrderByDescending(x => x.Count()).First().Key;
-                        string hint = ModuleHints.GetValueOrDefault(module,
+                        var module = list.GroupBy(e => e.Detail).OrderByDescending(x => x.Count()).First().Key;
+                        var hint = ModuleHints.GetValueOrDefault(module,
                             module.Length > 0 ? $"It failed inside {module}. If this repeats, update or reinstall the app." : "If this repeats, update or reinstall the app.");
                         groups.Add(new CrashGroup(CrashKind.AppCrash, g.Key.Key, $"{last.Name} keeps closing unexpectedly",
                             hint, count, list[0].TimeUtc, last.TimeUtc, count >= 5 && recent ? Severity.Warn : Severity.Ok));

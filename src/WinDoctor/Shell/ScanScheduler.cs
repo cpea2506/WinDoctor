@@ -10,7 +10,9 @@ public sealed class ScanScheduler(ISettingsService settings, SystemModel system,
 {
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _repeat;
 
-    /// <summary>Raised when a scan found a problem but no toast or balloon could carry the message, so the window should show it.</summary>
+    /// <summary>
+    /// Raised when a scan found a problem but no toast or balloon could carry the message, so the window should show it.
+    /// </summary>
     public event Action<ScanSummaryResult>? NoticeNeeded;
 
     public void Start(Microsoft.UI.Dispatching.DispatcherQueue queue)
@@ -30,14 +32,26 @@ public sealed class ScanScheduler(ISettingsService settings, SystemModel system,
     public async Task RunIfDueAsync()
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        if (system.IsRunningChecks || !settings.Current.ScheduledScanDue(now)) return;
+
+        if (system.IsRunningChecks || !settings.Current.ScheduledScanDue(now))
+        {
+            return;
+        }
+
         settings.Current.LastScheduledScanUtc = now;
         settings.Save();
         await system.RunChecksAsync();
 
         var summary = ScanSummary.Build(system.LastResults);
-        if (!summary.ShouldNotify) return;
+
+        if (!summary.ShouldNotify)
+        {
+            return;
+        }
+
         if (!notifications.Notify(summary.Title, summary.Message, summary.Level == WinDoctor.Core.Models.Severity.Critical))
+        {
             NoticeNeeded?.Invoke(summary);
+        }
     }
 }

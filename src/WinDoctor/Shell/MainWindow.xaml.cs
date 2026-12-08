@@ -4,7 +4,9 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace WinDoctor.Shell;
 
-/// <summary>The application window: title bar, sidebar, search box, banners. Behavior lives in services; this class only wires the controls to them.</summary>
+/// <summary>
+/// The application window: title bar, sidebar, search box, banners. Behavior lives in services; this class only wires the controls to them.
+/// </summary>
 public sealed partial class MainWindow : Window
 {
     private readonly NavigationService _nav;
@@ -25,7 +27,15 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         _bounds.Initialize(this);
-        try { AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")); } catch { }
+
+        try
+        {
+            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico"));
+        }
+        catch
+        {
+        }
+
         AppWindow.Closing += OnClosing;
         AppWindow.Changed += OnAppWindowChanged;
 
@@ -51,7 +61,11 @@ public sealed partial class MainWindow : Window
     {
         AppWindow.Show();
         Activate();
-        if (key != null) _nav.Go(key);
+
+        if (key != null)
+        {
+            _nav.Go(key);
+        }
     }
 
     private void Quit()
@@ -64,18 +78,36 @@ public sealed partial class MainWindow : Window
     private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
         _bounds.Save();
-        if (_quitting || !_tray.IsActive) return;
+
+        if (_quitting || !_tray.IsActive)
+        {
+            return;
+        }
+
         args.Cancel = true;
         sender.Hide(); // keep running in the tray
     }
 
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
-        if (args.DidSizeChange || args.DidPositionChange) _bounds.Touched();
-        if (!args.DidVisibilityChange) return;
+        if (args.DidSizeChange || args.DidPositionChange)
+        {
+            _bounds.Touched();
+        }
+
+        if (!args.DidVisibilityChange)
+        {
+            return;
+        }
         // No live sampling while hidden; the tray's slow background sampling takes over.
-        if (!sender.IsVisible) _system.StopSampling();
-        else if (_nav.CurrentPage is OverviewPage) _system.StartSampling();
+        if (!sender.IsVisible)
+        {
+            _system.StopSampling();
+        }
+        else if (_nav.CurrentPage is OverviewPage)
+        {
+            _system.StartSampling();
+        }
     }
 
     // ---- banners ----
@@ -90,8 +122,14 @@ public sealed partial class MainWindow : Window
 
     private async Task ExportReportAsync()
     {
-        try { ShowScanBar(Strings.Get("S_f9cd699011", "Report saved"), await _system.ExportHtmlAsync(), InfoBarSeverity.Success); }
-        catch (Exception ex) { ShowScanBar(Strings.Get("S_2d9e5c6fae", "Could not save the report"), ex.Message, InfoBarSeverity.Error); }
+        try
+        {
+            ShowScanBar(Strings.Get("S_f9cd699011", "Report saved"), await _system.ExportHtmlAsync(), InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            ShowScanBar(Strings.Get("S_2d9e5c6fae", "Could not save the report"), ex.Message, InfoBarSeverity.Error);
+        }
     }
 
     private void ScanBar_Action(object sender, RoutedEventArgs e)
@@ -104,7 +142,10 @@ public sealed partial class MainWindow : Window
 
     private void UpdateBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
     {
-        if (args.Reason == InfoBarCloseReason.CloseButton) _updates.Dismiss();
+        if (args.Reason == InfoBarCloseReason.CloseButton)
+        {
+            _updates.Dismiss();
+        }
     }
 
     // ---- title-bar search ----
@@ -117,7 +158,10 @@ public sealed partial class MainWindow : Window
 
     private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) ShowSuggestions(sender.Text);
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            ShowSuggestions(sender.Text);
+        }
     }
 
     private void ShowSuggestions(string query) =>

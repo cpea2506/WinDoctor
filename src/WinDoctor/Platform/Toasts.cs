@@ -21,19 +21,29 @@ public static class Toasts
         {
             AppNotificationManager.Default.NotificationInvoked += (_, args) =>
             {
-                string? command = args.Arguments.TryGetValue("command", out var c) ? c : null;
+                var command = args.Arguments.TryGetValue("command", out var c) ? c : null;
                 Invoked?.Invoke(LaunchArguments.Parse(command));
             };
             AppNotificationManager.Default.Register();
             _ready = true;
         }
-        catch (Exception ex) { _ready = false; NativeLog.Write("toast registration failed", ex); }
+        catch (Exception ex)
+        {
+            _ready = false;
+            NativeLog.Write("toast registration failed", ex);
+        }
     }
 
-    /// <summary>Shows a toast. Returns false when it could not (the caller then uses another channel).</summary>
+    /// <summary>
+    /// Shows a toast. Returns false when it could not (the caller then uses another channel).
+    /// </summary>
     public static bool Show(string title, string message)
     {
-        if (!_ready) return false;
+        if (!_ready)
+        {
+            return false;
+        }
+
         try
         {
             var toast = new AppNotificationBuilder()
@@ -43,13 +53,28 @@ public static class Toasts
                 .AddButton(new AppNotificationButton(Strings.Get("Toast_open", "Open WinDoctor")).AddArgument("command", ""))
                 .BuildNotification();
             AppNotificationManager.Default.Show(toast);
+
             return true;
         }
-        catch (Exception ex) { NativeLog.Write("toast show failed", ex); return false; }
+        catch (Exception ex)
+        {
+            NativeLog.Write("toast show failed", ex);
+
+            return false;
+        }
     }
 
     public static void Unregister()
     {
-        try { if (_ready) AppNotificationManager.Default.Unregister(); } catch { }
+        try
+        {
+            if (_ready)
+            {
+                AppNotificationManager.Default.Unregister();
+            }
+        }
+        catch
+        {
+        }
     }
 }

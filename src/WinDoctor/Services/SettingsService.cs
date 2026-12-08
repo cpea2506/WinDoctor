@@ -2,7 +2,9 @@ using WinDoctor.Core.Settings;
 
 namespace WinDoctor.Services;
 
-/// <summary>The user's saved preferences. One instance for the app; call <see cref="Save"/> after changing <see cref="Current"/>.</summary>
+/// <summary>
+/// The user's saved preferences. One instance for the app; call <see cref="Save"/> after changing <see cref="Current"/>.
+/// </summary>
 public interface ISettingsService
 {
     AppSettings Current { get; }

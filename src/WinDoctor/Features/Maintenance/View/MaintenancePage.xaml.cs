@@ -13,6 +13,9 @@ public sealed partial class MaintenancePage : Page
     // The Run button sits inside the item template, so it hands its action (the row's data) to the command.
     private void Run_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is MaintenanceAction action) Vm.RunCommand.Execute(action);
+        if (((FrameworkElement)sender).DataContext is MaintenanceAction action)
+        {
+            Vm.RunCommand.Execute(action);
+        }
     }
 }

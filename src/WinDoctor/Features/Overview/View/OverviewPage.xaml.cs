@@ -5,19 +5,23 @@ using Windows.Foundation;
 
 namespace WinDoctor.Features.Overview;
 
-/// <summary>Draws the two sparklines (the only part that needs the controls) and starts and stops live sampling with the section's visibility.</summary>
+/// <summary>
+/// Draws the two sparklines (the only part that needs the controls) and starts and stops live sampling with the section's visibility.
+/// </summary>
 public sealed partial class OverviewPage : Page, IShowHide
 {
     public OverviewViewModel Vm { get; } = App.GetService<OverviewViewModel>();
 
-    /// <summary>The live health numbers, exposed directly so XAML paths stay one level deep.</summary>
+    /// <summary>
+    /// The live health numbers, exposed directly so XAML paths stay one level deep.
+    /// </summary>
     public SystemModel Health => Vm.System;
 
     public OverviewPage()
     {
         InitializeComponent();
         SizeChanged += (_, _) => DrawSparklines();
-        Loaded += (_, _) => { if (Vm.ShowFirstRunTip) FirstRunTip.IsOpen = true; };
+        Loaded += (_, _) => { if (Vm.ShowFirstRunTip) { FirstRunTip.IsOpen = true; } };
     }
 
     // Live data only while this section is visible. Sections stay alive when hidden, so the host calls these.
@@ -49,8 +53,17 @@ public sealed partial class OverviewPage : Page, IShowHide
     private static PointCollection ToPoints(IReadOnlyList<double> history)
     {
         var points = new PointCollection();
-        for (int i = 0; i < history.Count; i++) points.Add(new Point(i, 100 - history[i]));
-        if (points.Count == 1) points.Add(new Point(1, points[0].Y));
+
+        for (var i = 0; i < history.Count; i++)
+        {
+            points.Add(new Point(i, 100 - history[i]));
+        }
+
+        if (points.Count == 1)
+        {
+            points.Add(new Point(1, points[0].Y));
+        }
+
         return points;
     }
 }

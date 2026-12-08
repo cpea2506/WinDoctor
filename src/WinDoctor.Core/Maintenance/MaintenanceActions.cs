@@ -4,7 +4,9 @@ namespace WinDoctor.Core.Maintenance;
 
 public sealed record MaintenanceAction(string Id, string Title, string Description, string Duration, string Script, bool NeedsRestart);
 
-/// <summary>Repair and reset tasks. Each runs behind its own UAC prompt; the exit code decides success.</summary>
+/// <summary>
+/// Repair and reset tasks. Each runs behind its own UAC prompt; the exit code decides success.
+/// </summary>
 public static class MaintenanceActions
 {
     public static IReadOnlyList<MaintenanceAction> All { get; } =
@@ -46,6 +48,7 @@ public static class MaintenanceActions
     public static async Task<(bool Success, string Message)> RunAsync(MaintenanceAction a, CancellationToken ct = default)
     {
         var (result, code) = await Elevation.RunPowerShellWithExitCodeAsync(a.Script, ct);
+
         return result switch
         {
             Elevation.Result.Declined => (false, "Administrator approval was declined. Nothing was changed."),

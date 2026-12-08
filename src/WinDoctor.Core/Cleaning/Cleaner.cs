@@ -7,13 +7,15 @@ public sealed record CleanOutcome(long FreedBytes, int Removed, int Failed, bool
 
 public static class Cleaner
 {
-    /// <summary>Permanently removes cache entries (safe: they are rebuilt). Every path is checked by <see cref="DeletionGuard"/> first.</summary>
+    /// <summary>
+    /// Permanently removes cache entries (safe: they are rebuilt). Every path is checked by <see cref="DeletionGuard"/> first.
+    /// </summary>
     public static async Task<CleanOutcome> CleanAsync(IEnumerable<CleanCandidate> selected, CancellationToken ct = default)
     {
         var notes = new List<string>();
         var attempted = new List<ChildEntry>();
         var adminPaths = new List<string>();
-        bool declined = false;
+        var declined = false;
 
         foreach (var c in selected.Where(c => c.SkipReason == null))
         {
@@ -24,16 +26,25 @@ public static class Cleaner
                     notes.Add($"{Path.GetFileName(child.Path)}: {why}");
                     continue;
                 }
+
                 attempted.Add(child);
-                if (c.Target.RequiresAdmin) adminPaths.Add(child.Path);
-                else await Task.Run(() => DeleteTree(child.Path), ct);
+
+                if (c.Target.RequiresAdmin)
+                {
+                    adminPaths.Add(child.Path);
+                }
+                else
+                {
+                    await Task.Run(() => DeleteTree(child.Path), ct);
+                }
             }
         }
 
         if (adminPaths.Count > 0)
         {
-            string list = string.Join(",", adminPaths.Select(Elevation.Quote));
-            string script = $"$ErrorActionPreference='SilentlyContinue'; foreach($p in @({list})){{ Remove-Item -LiteralPath $p -Recurse -Force }}";
+            var list = string.Join(",", adminPaths.Select(Elevation.Quote));
+            var script = $"$ErrorActionPreference='SilentlyContinue'; foreach($p in @({list})){{ Remove-Item -LiteralPath $p -Recurse -Force }}";
+
             if (await Elevation.RunPowerShellAsync(script, ct) == Elevation.Result.Declined)
             {
                 declined = true;
@@ -43,25 +54,45 @@ public static class Cleaner
 
         // Measure what really went away; files in use stay and are counted as failures.
         long freed = 0; int removed = 0, failed = 0;
+
         foreach (var a in attempted)
         {
-            bool gone = !File.Exists(a.Path) && !Directory.Exists(a.Path);
-            if (gone) { freed += a.Bytes; removed++; } else failed++;
+            var gone = !File.Exists(a.Path) && !Directory.Exists(a.Path);
+
+            if (gone)
+            {
+                freed += a.Bytes;
+                removed++;
+            }
+            else
+            {
+                failed++;
+            }
         }
-        if (failed > 0) notes.Add($"{failed} item(s) are in use and were left in place.");
+
+        if (failed > 0)
+        {
+            notes.Add($"{failed} item(s) are in use and were left in place.");
+        }
+
         return new CleanOutcome(freed, removed, failed, declined, notes);
     }
 
-    /// <summary>Sends files or folders to the Recycle Bin (undoable). Guarded to the user profile.</summary>
+    /// <summary>
+    /// Sends files or folders to the Recycle Bin (undoable). Guarded to the user profile.
+    /// </summary>
     public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, string userProfile) =>
         RecycleAsync(items, p => DeletionGuard.RejectUserFile(p, userProfile));
 
-    /// <summary>Recycles items that the supplied guard accepts (it returns a rejection reason or null).</summary>
+    /// <summary>
+    /// Recycles items that the supplied guard accepts (it returns a rejection reason or null).
+    /// </summary>
     public static Task<CleanOutcome> RecycleAsync(IEnumerable<(string Path, long Bytes)> items, Func<string, string?> guard) =>
         Task.Run(() =>
         {
             var notes = new List<string>();
             long freed = 0; int removed = 0, failed = 0;
+
             foreach (var (path, bytes) in items)
             {
                 if (guard(path) is { } why)
@@ -69,12 +100,18 @@ public static class Cleaner
                     failed++; notes.Add($"{Path.GetFileName(path)}: {why}");
                     continue;
                 }
+
                 try
                 {
                     if (Directory.Exists(path))
+                    {
                         FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+                    }
                     else
+                    {
                         FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+                    }
+
                     freed += bytes; removed++;
                 }
                 catch (Exception ex)
@@ -82,6 +119,7 @@ public static class Cleaner
                     failed++; notes.Add($"{Path.GetFileName(path)}: {ex.Message}");
                 }
             }
+
             return new CleanOutcome(freed, removed, failed, false, notes);
         });
 
@@ -89,15 +127,37 @@ public static class Cleaner
     {
         try
         {
-            if (File.Exists(path)) { Unlock(path); File.Delete(path); return; }
-            if (!Directory.Exists(path)) return;
+            if (File.Exists(path))
+            {
+                Unlock(path);
+                File.Delete(path);
+
+                return;
+            }
+
+            if (!Directory.Exists(path))
+            {
+                return;
+            }
+
             foreach (var f in Directory.EnumerateFiles(path, "*", FileSize.Recursive))
             {
-                try { Unlock(f); File.Delete(f); } catch { }
+                try
+                {
+                    Unlock(f);
+                    File.Delete(f);
+                }
+                catch
+                {
+                }
             }
+
             Directory.Delete(path, true);
         }
-        catch { /* in use or denied: reported as left in place */ }
+        catch
+        {
+            /* in use or denied: reported as left in place */
+        }
     }
 
     private static void Unlock(string f) => File.SetAttributes(f, FileAttributes.Normal);

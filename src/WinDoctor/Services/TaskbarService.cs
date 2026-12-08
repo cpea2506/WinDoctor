@@ -1,6 +1,8 @@
 namespace WinDoctor.Services;
 
-/// <summary>The taskbar button: busy while a scan runs, and a small badge when something needs attention.</summary>
+/// <summary>
+/// The taskbar button: busy while a scan runs, and a small badge when something needs attention.
+/// </summary>
 public interface ITaskbarService
 {
     void SetBusy(bool busy);

@@ -26,4 +26,3 @@ public class InstalledAppFilterTests
     [Fact]
     public void No_match_gives_an_empty_list() => Assert.Empty(InstalledApps.Filter(Apps, "zzzz"));
 }
-

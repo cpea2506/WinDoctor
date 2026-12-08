@@ -2,7 +2,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Platform.Tray;
 
-/// <summary>Owns the tray icon: shows the health verdict and follows the settings toggle. Notifications are sent by <see cref="INotificationService"/>.</summary>
+/// <summary>
+/// Owns the tray icon: shows the health verdict and follows the settings toggle. Notifications are sent by <see cref="INotificationService"/>.
+/// </summary>
 public sealed class TrayController : IDisposable
 {
     private readonly ISettingsService _settings;
@@ -20,7 +22,9 @@ public sealed class TrayController : IDisposable
 
     public bool IsActive => _tray != null;
 
-    /// <summary>Creates or removes the icon to match the settings. Safe to call repeatedly.</summary>
+    /// <summary>
+    /// Creates or removes the icon to match the settings. Safe to call repeatedly.
+    /// </summary>
     public void Apply()
     {
         if (_settings.Current.ShowInTray && _tray == null)
@@ -36,21 +40,33 @@ public sealed class TrayController : IDisposable
                 };
                 _tray.QuitRequested += _nav.Quit;
             }
-            catch { _tray = null; } // no tray is better than no app
+            catch
+            {
+                _tray = null;
+            }
+            // no tray is better than no app
         }
         else if (!_settings.Current.ShowInTray && _tray != null)
         {
             _tray.Dispose();
             _tray = null;
         }
+
         _system.SetBackgroundSampling(_tray != null);
     }
 
-    /// <summary>Shows a balloon from the tray icon. Returns false when there is no tray to carry it.</summary>
+    /// <summary>
+    /// Shows a balloon from the tray icon. Returns false when there is no tray to carry it.
+    /// </summary>
     public bool Balloon(string title, string message, bool warning = true)
     {
-        if (_tray == null) return false;
+        if (_tray == null)
+        {
+            return false;
+        }
+
         _tray.Balloon(title, message, warning);
+
         return true;
     }
 
@@ -62,7 +78,11 @@ public sealed class TrayController : IDisposable
 
     private void OnSnapshot(WinDoctor.Core.Diagnostics.HealthSnapshot snap, Severity verdict)
     {
-        if (_tray == null) return;
+        if (_tray == null)
+        {
+            return;
+        }
+
         var (state, text) = verdict switch
         {
             Severity.Critical => (TrayState.Critical, Strings.Get("S_a126722ec0", "Needs attention")),

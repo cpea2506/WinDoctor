@@ -46,7 +46,10 @@ public class NudgeTests
     public void Normal_load_never_nudges()
     {
         var t = new NudgeTracker(); var t0 = DateTime.UtcNow;
-        for (int i = 0; i < 100; i++) Assert.Empty(t.Observe(Snap(60, new ProcessSample("a", 1, 50, 0)), t0.AddSeconds(i * 10)));
+
+        for (var i = 0; i < 100; i++)
+        {
+            Assert.Empty(t.Observe(Snap(60, new ProcessSample("a", 1, 50, 0)), t0.AddSeconds(i * 10)));
+        }
     }
 }
-

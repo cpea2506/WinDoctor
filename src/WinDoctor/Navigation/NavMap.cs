@@ -1,10 +1,14 @@
 
 namespace WinDoctor.Navigation;
 
-/// <summary>A place in the app: a sidebar page or a tab inside one. The command palette lists every one of these.</summary>
+/// <summary>
+/// A place in the app: a sidebar page or a tab inside one. The command palette lists every one of these.
+/// </summary>
 public sealed record Dest(string Key, string Glyph, string NavTag, string Fallback, string Keywords = "");
 
-/// <summary>One place that knows which pages sit behind which sidebar entry, so the sidebar, tabs and Ctrl+K cannot drift apart.</summary>
+/// <summary>
+/// One place that knows which pages sit behind which sidebar entry, so the sidebar, tabs and Ctrl+K cannot drift apart.
+/// </summary>
 public static class NavMap
 {
     public static IReadOnlyList<Dest> All { get; } =
@@ -38,10 +42,13 @@ public static class NavMap
 
     public static Dest? Find(string key) => All.FirstOrDefault(d => d.Key == key);
 
-    /// <summary>Tabs for a sidebar entry that hosts several pages; null for a plain page.</summary>
+    /// <summary>
+    /// Tabs for a sidebar entry that hosts several pages; null for a plain page.
+    /// </summary>
     public static IReadOnlyList<TabSpec>? TabsFor(string navTag)
     {
         TabSpec T(string key, Type page, object? p = null) => new(key, Title(Find(key)!), page, p);
+
         return navTag switch
         {
             "diagnostics" => [T("crashes", typeof(InsightPage), InsightKind.Crashes), T("hardware", typeof(InsightPage), InsightKind.Hardware),

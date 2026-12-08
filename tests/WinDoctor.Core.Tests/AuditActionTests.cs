@@ -15,7 +15,7 @@ public class AuditActionTests
     [Fact]
     public void Disable_task_script_is_quoted()
     {
-        string s = AuditActions.DisableScript(Task("My Task"))!;
+        var s = AuditActions.DisableScript(Task("My Task"))!;
         Assert.Contains("Disable-ScheduledTask", s);
         Assert.Contains("'My Task'", s);
     }
@@ -23,7 +23,7 @@ public class AuditActionTests
     [Fact]
     public void Quotes_in_names_cannot_break_out_of_the_literal()
     {
-        string s = AuditActions.DisableScript(Task("a'; Remove-Item C:\\ -Recurse; '"))!;
+        var s = AuditActions.DisableScript(Task("a'; Remove-Item C:\\ -Recurse; '"))!;
         Assert.Contains("''; Remove-Item", s); // the quote is doubled, so it stays inside the string
         Assert.DoesNotContain("-TaskName 'a'; Remove", s);
     }
@@ -48,4 +48,3 @@ public class AuditActionTests
     public void Task_undo_enables_the_task() =>
         Assert.Contains("Enable-ScheduledTask", AuditActions.EnableScript(new UndoRecord(AuditKind.Task, "T", @"\V\", "T", "", DateTime.UtcNow))!);
 }
-

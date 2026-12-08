@@ -2,7 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Platform;
 
-/// <summary>Whether the app runs with package identity (MSIX) or unpackaged. Identity-only APIs must check this first.</summary>
+/// <summary>
+/// Whether the app runs with package identity (MSIX) or unpackaged. Identity-only APIs must check this first.
+/// </summary>
 public static class AppIdentity
 {
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
@@ -14,7 +16,15 @@ public static class AppIdentity
 
     private static bool Detect()
     {
-        try { int len = 0; return GetCurrentPackageFullName(ref len, null) != AppModelErrorNoPackage; }
-        catch { return false; }
+        try
+        {
+            var len = 0;
+
+            return GetCurrentPackageFullName(ref len, null) != AppModelErrorNoPackage;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

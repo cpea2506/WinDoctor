@@ -49,7 +49,8 @@ public class NewCheckTests
     public async Task Real_checks_never_throw()
     {
         foreach (var c in DoctorChecks.All.Where(c => !c.IsSlow))
+        {
             Assert.NotNull(await c.RunAsync());
+        }
     }
 }
-

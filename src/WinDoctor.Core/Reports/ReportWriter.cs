@@ -5,7 +5,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Reports;
 
-/// <summary>Writes check results as a shareable HTML or JSON file. Everything is encoded; nothing is executed.</summary>
+/// <summary>
+/// Writes check results as a shareable HTML or JSON file. Everything is encoded; nothing is executed.
+/// </summary>
 public static class ReportWriter
 {
     public static string ToJson(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os) =>
@@ -33,7 +35,9 @@ public static class ReportWriter
             }),
         }, new JsonSerializerOptions { WriteIndented = true });
 
-    /// <summary>Optional headline numbers placed at the top of the HTML report.</summary>
+    /// <summary>
+    /// Optional headline numbers placed at the top of the HTML report.
+    /// </summary>
     public sealed record Headline(int Score, string Title, string Verdict, long FreedBytes);
 
     public static string ToHtml(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os) =>
@@ -54,21 +58,40 @@ public static class ReportWriter
         sb.AppendLine("pre{white-space:pre-wrap;margin:8px 0 0;font:13px Consolas,monospace}</style></head><body><main>");
         sb.AppendLine("<h1>WinDoctor report</h1>");
         sb.AppendLine($"<p class=\"mut\">{E(machine)} &middot; {E(os)} &middot; {E(generated.ToString("f"))}</p>");
+
         if (headline != null)
         {
             sb.AppendLine($"<section class=\"c\"><h2>Health score: {headline.Score} / 100 &middot; {E(headline.Title)}</h2><div>{E(headline.Verdict)}</div>");
-            if (headline.FreedBytes > 0) sb.AppendLine($"<div class=\"mut\">Space freed with WinDoctor so far: {E(Cleaning.FileSize.Format(headline.FreedBytes))}</div>");
+
+            if (headline.FreedBytes > 0)
+            {
+                sb.AppendLine($"<div class=\"mut\">Space freed with WinDoctor so far: {E(Cleaning.FileSize.Format(headline.FreedBytes))}</div>");
+            }
+
             sb.AppendLine("</section>");
         }
+
         sb.AppendLine($"<p>{results.Count(r => r.Severity == Severity.Critical)} critical, {results.Count(r => r.Severity == Severity.Warn)} warning, {results.Count(r => r.Severity == Severity.Ok)} OK, {results.Count(r => r.Severity == Severity.Skipped)} skipped.</p>");
+
         foreach (var r in results.OrderByDescending(r => r.Severity is Severity.Critical ? 3 : r.Severity is Severity.Warn ? 2 : r.Severity is Severity.Ok ? 1 : 0))
         {
             sb.AppendLine($"<section class=\"c {r.Severity}\"><h2>{E(r.Title)} <span class=\"s\">{E(r.Severity.ToString())}</span></h2><div>{E(r.Summary)}</div>");
-            if (r.Remedy != null) sb.AppendLine($"<div class=\"mut\">Fix: {E(r.Remedy)}</div>");
-            if (r.Detail.Length > 0) sb.AppendLine($"<pre>{E(r.Detail)}</pre>");
+
+            if (r.Remedy != null)
+            {
+                sb.AppendLine($"<div class=\"mut\">Fix: {E(r.Remedy)}</div>");
+            }
+
+            if (r.Detail.Length > 0)
+            {
+                sb.AppendLine($"<pre>{E(r.Detail)}</pre>");
+            }
+
             sb.AppendLine("</section>");
         }
+
         sb.AppendLine("</main></body></html>");
+
         return sb.ToString();
     }
 }

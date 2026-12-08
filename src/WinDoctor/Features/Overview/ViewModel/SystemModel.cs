@@ -24,7 +24,9 @@ public sealed class ProcessItem(ProcessSample p)
     public string Memory { get; } = FileSize.Memory(p.WorkingSetBytes);
 }
 
-/// <summary>Owns sampling and checks for the whole app (the counterpart of MacDoctor's SystemModel).</summary>
+/// <summary>
+/// Owns sampling and checks for the whole app (the counterpart of MacDoctor's SystemModel).
+/// </summary>
 public sealed partial class SystemModel : ObservableObject
 {
     public const int HistoryLength = 60;
@@ -50,12 +52,14 @@ public sealed partial class SystemModel : ObservableObject
         // Taskbar button shows busy while checks run.
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IsRunningChecks)) _taskbar.SetBusy(IsRunningChecks);
+            if (e.PropertyName == nameof(IsRunningChecks))
+            {
+                _taskbar.SetBusy(IsRunningChecks);
+            }
         };
         _timer = timers.Create();
         _timer.Tick += async () => await SampleAsync();
     }
-
 
     public ObservableCollection<CauseItem> Causes { get; } = [];
     public ObservableCollection<ProcessItem> TopProcesses { get; } = [];
@@ -65,7 +69,9 @@ public sealed partial class SystemModel : ObservableObject
     public IReadOnlyList<WinDoctor.Core.Models.CheckResult> LastResults { get; private set; } = [];
     public event Action? HistoryChanged;
 
-    /// <summary>Raised after each sample with the overall verdict, for the tray icon and nudges.</summary>
+    /// <summary>
+    /// Raised after each sample with the overall verdict, for the tray icon and nudges.
+    /// </summary>
     public event Action<HealthSnapshot, Severity>? SnapshotTaken;
 
     [ObservableProperty] public partial double Cpu { get; set; }
@@ -85,24 +91,44 @@ public sealed partial class SystemModel : ObservableObject
     [ObservableProperty] public partial Severity HeroLevel { get; set; } = Severity.Skipped;
     [ObservableProperty] public partial string LastScanText { get; set; } = Strings.Get("S_d4543dd1a2", "Not scanned yet");
 
-    /// <summary>Sample fast while a live page is visible.</summary>
+    /// <summary>
+    /// Sample fast while a live page is visible.
+    /// </summary>
     public void StartSampling() { _pageVisible = true; ApplyTimer(); }
     public void StopSampling() { _pageVisible = false; ApplyTimer(); }
 
-    /// <summary>Keep sampling slowly while the window is closed (tray icon and nudges).</summary>
+    /// <summary>
+    /// Keep sampling slowly while the window is closed (tray icon and nudges).
+    /// </summary>
     public void SetBackgroundSampling(bool on) { _background = on; ApplyTimer(); }
 
     private void ApplyTimer()
     {
-        if (!_pageVisible && !_background) { _timer.Stop(); return; }
+        if (!_pageVisible && !_background)
+        {
+            _timer.Stop();
+
+            return;
+        }
+
         _timer.Interval = _pageVisible ? PageInterval : BackgroundInterval;
-        if (!_timer.IsRunning) { _ = SampleAsync(); _timer.Start(); }
+
+        if (!_timer.IsRunning)
+        {
+            _ = SampleAsync();
+            _timer.Start();
+        }
     }
 
     private async Task SampleAsync()
     {
-        if (_sampling) return; // a slow sample must not pile up
+        if (_sampling)
+        {
+            return; // a slow sample must not pile up
+        }
+
         _sampling = true;
+
         try
         {
             var snap = await Task.Run(_sampler.Sample);
@@ -116,7 +142,6 @@ public sealed partial class SystemModel : ObservableObject
             DiskText = Strings.F("S_59066c13f9", "{0:0}% free on the system drive", snap.SystemDriveFreePercent);
             UptimeText = UptimeCheck.Format(snap.Uptime);
 
-
             _liveVerdict = verdict;
             HasSample = true;
             RefreshHero();
@@ -125,27 +150,55 @@ public sealed partial class SystemModel : ObservableObject
             HasCauses = causes.Count > 0;
 
             _cpuHistory.Add(snap.CpuPercent);
-            if (_cpuHistory.Count > HistoryLength) _cpuHistory.RemoveAt(0);
+
+            if (_cpuHistory.Count > HistoryLength)
+            {
+                _cpuHistory.RemoveAt(0);
+            }
+
             _memHistory.Add(snap.MemoryUsedPercent);
-            if (_memHistory.Count > HistoryLength) _memHistory.RemoveAt(0);
+
+            if (_memHistory.Count > HistoryLength)
+            {
+                _memHistory.RemoveAt(0);
+            }
+
             HistoryChanged?.Invoke();
             SnapshotTaken?.Invoke(snap, verdict);
         }
-        catch (Exception) { /* keep the last good values; the next tick tries again */ }
-        finally { _sampling = false; }
+        catch (Exception)
+        {
+            /* keep the last good values;
+            the next tick tries again */
+        }
+        finally
+        {
+            _sampling = false;
+        }
     }
 
     public async Task RunChecksAsync()
     {
-        if (IsRunningChecks) return;
+        if (IsRunningChecks)
+        {
+            return;
+        }
+
         IsRunningChecks = true;
         ChecksSummary = Strings.Get("S_e526530d3d", "Running checks…");
+
         try
         {
             var results = await Task.WhenAll(DoctorChecks.All.Where(c => !c.IsSlow).Select(async c =>
             {
-                try { return await c.RunAsync(); }
-                catch (Exception ex) { return new CheckResult(c.Id, c.Title, Severity.Skipped, Strings.Get("S_e5e796fbb7", "This check could not run."), ex.Message); }
+                try
+                {
+                    return await c.RunAsync();
+                }
+                catch (Exception ex)
+                {
+                    return new CheckResult(c.Id, c.Title, Severity.Skipped, Strings.Get("S_e5e796fbb7", "This check could not run."), ex.Message);
+                }
             }));
             LastResults = results;
             // Badge on the taskbar button: only when something needs attention.
@@ -156,8 +209,8 @@ public sealed partial class SystemModel : ObservableObject
             _settings.Save();
             RefreshHero();
             Replace(Checks, results.Select(r => new CheckItem(r)));
-            int warn = results.Count(r => r.Severity == Severity.Warn);
-            int crit = results.Count(r => r.Severity == Severity.Critical);
+            var warn = results.Count(r => r.Severity == Severity.Warn);
+            var crit = results.Count(r => r.Severity == Severity.Critical);
             ChecksSummary = crit + warn == 0
                 ? Strings.F("S_258ed89026", "All {0} checks passed.", results.Length)
                 : Strings.F("S_1697c76d05", "{0} critical, {1} warning out of {2} checks.", crit, warn, results.Length);
@@ -168,13 +221,20 @@ public sealed partial class SystemModel : ObservableObject
         }
     }
 
-    /// <summary>Writes the health report (score, verdict, every check, space freed) as HTML under Documents\WinDoctor Reports. Runs the checks first if none have run.</summary>
+    /// <summary>
+    /// Writes the health report (score, verdict, every check, space freed) as HTML under Documents\WinDoctor Reports. Runs the checks first if none have run.
+    /// </summary>
     public async Task<string> ExportHtmlAsync()
     {
-        if (LastResults.Count == 0) await RunChecksAsync();
+        if (LastResults.Count == 0)
+        {
+            await RunChecksAsync();
+        }
+
         var score = HealthScore.Compute(_liveVerdict, LastResults.Count > 0 ? LastResults : null);
-        long freed = WinDoctor.Core.Cleaning.CleanHistory.Total(WinDoctor.Core.Cleaning.CleanHistory.Load());
+        var freed = WinDoctor.Core.Cleaning.CleanHistory.Total(WinDoctor.Core.Cleaning.CleanHistory.Load());
         var results = LastResults;
+
         return await Task.Run(() => ReportStore.Save(
             ReportWriter.ToHtml(results, DateTime.Now, Environment.MachineName,
                 System.Runtime.InteropServices.RuntimeInformation.OSDescription,
@@ -182,7 +242,9 @@ public sealed partial class SystemModel : ObservableObject
             "html", DateTime.Now));
     }
 
-    /// <summary>Recomputes the hero score from the live verdict and the latest check results.</summary>
+    /// <summary>
+    /// Recomputes the hero score from the live verdict and the latest check results.
+    /// </summary>
     private void RefreshHero()
     {
         var r = HealthScore.Compute(_liveVerdict, LastResults.Count > 0 ? LastResults : null);
@@ -197,6 +259,7 @@ public sealed partial class SystemModel : ObservableObject
     public static string FormatAgo(TimeSpan d)
     {
         var a = RelativeTime.Ago(d);
+
         return a.Unit switch
         {
             RelativeUnit.JustNow => Strings.Get("S_a7f8e7cc0d", "just now"),
@@ -209,11 +272,15 @@ public sealed partial class SystemModel : ObservableObject
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
     {
         target.Clear();
-        foreach (var i in items) target.Add(i);
+
+        foreach (var i in items)
+        {
+            target.Add(i);
+        }
     }
 }
 
-/// <summary>One bar of the space-freed chart.</summary>
+/// <summary>
+/// One bar of the space-freed chart.
+/// </summary>
 public sealed record FreedBar(double Height, string Tip);
-
-

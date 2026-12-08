@@ -17,7 +17,11 @@ public sealed partial class ProcessesPage : Page, IShowHide
     // No sampling while the section is hidden; the host calls these.
     public async void OnShown()
     {
-        if (_running) return;
+        if (_running)
+        {
+            return;
+        }
+
         _running = true;
         await Model.StartAsync();
     }

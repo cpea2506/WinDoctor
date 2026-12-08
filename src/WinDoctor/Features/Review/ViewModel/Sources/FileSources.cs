@@ -5,7 +5,9 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Features.Review;
 
-/// <summary>Items in Downloads nobody has touched for a while. They go to the Recycle Bin.</summary>
+/// <summary>
+/// Items in Downloads nobody has touched for a while. They go to the Recycle Bin.
+/// </summary>
 public sealed class DownloadsSource : ReviewSource
 {
     public override string Title => Strings.Get("S_a862c2b21b", "Downloads");
@@ -25,6 +27,7 @@ public sealed class DownloadsSource : ReviewSource
             Path = d.Path,
             Payload = d,
         }).ToList();
+
         return new ReviewScan(rows);
     }, ct);
 
@@ -32,7 +35,9 @@ public sealed class DownloadsSource : ReviewSource
         Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard);
 }
 
-/// <summary>Big files nobody has opened for a long time, in your personal folders (and any folder dropped on the page).</summary>
+/// <summary>
+/// Big files nobody has opened for a long time, in your personal folders (and any folder dropped on the page).
+/// </summary>
 public sealed class LargeOldSource : ReviewSource
 {
     private readonly List<string> _extraRoots = [];
@@ -46,8 +51,13 @@ public sealed class LargeOldSource : ReviewSource
 
     public override bool AddRoot(string folder)
     {
-        if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase)) return false;
+        if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
         _extraRoots.Add(folder);
+
         return true;
     }
 
@@ -63,6 +73,7 @@ public sealed class LargeOldSource : ReviewSource
             Path = f.Path,
             Payload = f,
         }).ToList();
+
         return new ReviewScan(rows);
     }, ct);
 
@@ -70,7 +81,9 @@ public sealed class LargeOldSource : ReviewSource
         Removal.RecycleAsync(Title, chosen, Removal.UserFileGuard);
 }
 
-/// <summary>App data folders with no matching installed app. A best guess, so every folder is shown and checked before it goes to the Recycle Bin.</summary>
+/// <summary>
+/// App data folders with no matching installed app. A best guess, so every folder is shown and checked before it goes to the Recycle Bin.
+/// </summary>
 public sealed class LeftoversSource : ReviewSource
 {
     public override string Title => Strings.Get("S_79dfeb52ec", "Leftovers");
@@ -90,6 +103,7 @@ public sealed class LeftoversSource : ReviewSource
             Path = l.Path,
             Payload = l,
         }).ToList();
+
         return new ReviewScan(rows);
     }, ct);
 

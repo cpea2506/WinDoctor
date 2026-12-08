@@ -6,7 +6,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Features.Overview;
 
-/// <summary>The Overview page: the live health numbers (<see cref="System"/>), the space-freed chart, and the report export.</summary>
+/// <summary>
+/// The Overview page: the live health numbers (<see cref="System"/>), the space-freed chart, and the report export.
+/// </summary>
 public sealed partial class OverviewViewModel : ObservableObject
 {
     private const int FreedDays = 14;
@@ -24,7 +26,10 @@ public sealed partial class OverviewViewModel : ObservableObject
         // The Scan now button is disabled while checks run.
         system.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(SystemModel.IsRunningChecks)) ScanNowCommand.NotifyCanExecuteChanged();
+            if (e.PropertyName == nameof(SystemModel.IsRunningChecks))
+            {
+                ScanNowCommand.NotifyCanExecuteChanged();
+            }
         };
     }
 
@@ -49,11 +54,11 @@ public sealed partial class OverviewViewModel : ObservableObject
     {
         var entries = await Task.Run(() => CleanHistory.Load());
         var days = CleanHistory.PerDay(entries, DateTime.Now, FreedDays);
-        long max = Math.Max(1, days.Max(d => d.Bytes));
+        var max = Math.Max(1, days.Max(d => d.Bytes));
         FreedBars.ReplaceAll(days.Select(d => new FreedBar(
             d.Bytes == 0 ? 2 : Math.Max(6, BarMaxHeight * d.Bytes / max),
             $"{d.Day:ddd d MMM}: {(d.Bytes == 0 ? Strings.Get("Freed_none", "nothing freed") : FileSize.Format(d.Bytes))}")));
-        long total = CleanHistory.Total(entries);
+        var total = CleanHistory.Total(entries);
         HasFreed = total > 0;
         FreedTotalText = total > 0 ? Strings.F("S_66003323fd", "{0} freed in total", FileSize.Format(total)) : "";
     }
@@ -83,6 +88,7 @@ public sealed partial class OverviewViewModel : ObservableObject
             ExportTitle = Strings.Get("S_2d9e5c6fae", "Could not save the report");
             ExportMessage = ex.Message;
         }
+
         HasExport = true;
     }
 

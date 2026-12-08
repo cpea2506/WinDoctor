@@ -2,13 +2,18 @@ namespace WinDoctor.Core.Processes;
 
 public enum ProcessSortKey { Cpu, Memory, Name, Handles }
 
-/// <summary>Search and ordering for the process list. Pure, so the rules are tested rather than hidden in a view model.</summary>
+/// <summary>
+/// Search and ordering for the process list. Pure, so the rules are tested rather than hidden in a view model.
+/// </summary>
 public static class ProcessListing
 {
-    /// <summary>A search matches part of the name or path (any case), or an exact PID. An empty search matches everything.</summary>
+    /// <summary>
+    /// A search matches part of the name or path (any case), or an exact PID. An empty search matches everything.
+    /// </summary>
     public static bool Matches(ProcessInfo p, string query)
     {
-        string q = query.Trim();
+        var q = query.Trim();
+
         return q.Length == 0
             || p.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
             || p.Id.ToString() == q

@@ -4,7 +4,9 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Features.Review;
 
-/// <summary>Identical files. The oldest copy of each set is kept and not listed; whatever is ticked, one copy always stays.</summary>
+/// <summary>
+/// Identical files. The oldest copy of each set is kept and not listed; whatever is ticked, one copy always stays.
+/// </summary>
 public sealed class DuplicatesSource : ReviewSource
 {
     private readonly List<string> _extraRoots = [];
@@ -19,8 +21,13 @@ public sealed class DuplicatesSource : ReviewSource
 
     public override bool AddRoot(string folder)
     {
-        if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase)) return false;
+        if (!Directory.Exists(folder) || _extraRoots.Contains(folder, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
         _extraRoots.Add(folder);
+
         return true;
     }
 
@@ -36,6 +43,7 @@ public sealed class DuplicatesSource : ReviewSource
             Path = f.Path,
             Payload = f,
         })).ToList();
+
         return new ReviewScan(rows);
     }, ct);
 
@@ -44,6 +52,7 @@ public sealed class DuplicatesSource : ReviewSource
         // Whatever the user ticked, one copy of every set stays.
         var (allowed, notes) = DuplicateFinder.EnforceKeeper(_sets, chosen.Select(r => r.Path!));
         var allowedSet = new HashSet<string>(allowed, StringComparer.OrdinalIgnoreCase);
+
         return Removal.RecycleAsync(Title, chosen.Where(r => allowedSet.Contains(r.Path!)), Removal.UserFileGuard, notes);
     }
 }

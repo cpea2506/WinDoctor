@@ -10,14 +10,18 @@ namespace WinDoctor.Core.Audit;
 
 public enum AuditKind { Task, Service }
 
-/// <summary>One non-Microsoft scheduled task or service, with what WinDoctor could learn about its program.</summary>
+/// <summary>
+/// One non-Microsoft scheduled task or service, with what WinDoctor could learn about its program.
+/// </summary>
 public sealed record AuditEntry(
     AuditKind Kind, string Id, string Path, string DisplayName, string Command, string RunsAs,
     bool IsEnabled, string PreviousStart, DateTime? AddedUtc, bool BinaryMissing, bool? HasSignature, string Company);
 
 public sealed record AuditFinding(AuditEntry Entry, Severity Level, IReadOnlyList<string> Reasons);
 
-/// <summary>Pure rules that decide what looks unusual. Unit tested.</summary>
+/// <summary>
+/// Pure rules that decide what looks unusual. Unit tested.
+/// </summary>
 public static class AuditRules
 {
     public const int RecentDays = 30;
@@ -27,26 +31,40 @@ public static class AuditRules
         @"\temp\", @"\tmp\", @"\downloads\", @"\users\public\", @"\appdata\local\temp\", @"\$recycle.bin\", @"\windows\temp\",
     ];
 
-    /// <summary>The first quoted token, or the first word ending in .exe/.dll/.bat/.cmd/.ps1/.vbs, with variables expanded.</summary>
+    /// <summary>
+    /// The first quoted token, or the first word ending in .exe/.dll/.bat/.cmd/.ps1/.vbs, with variables expanded.
+    /// </summary>
     public static string? ExtractProgram(string command)
     {
-        string c = Environment.ExpandEnvironmentVariables(command.Trim());
-        if (c.Length == 0) return null;
-        if (c[0] == '"') { int end = c.IndexOf('"', 1); return end > 1 ? c[1..end] : null; }
+        var c = Environment.ExpandEnvironmentVariables(command.Trim());
+        if (c.Length == 0)
+        {
+            return null;
+        }
+
+        if (c[0] == '"')
+        {
+            var end = c.IndexOf('"', 1);
+            return end > 1 ? c[1..end] : null;
+        }
         var m = Regex.Match(c, @"^.*?\.(exe|dll|bat|cmd|ps1|vbs|com)\b", RegexOptions.IgnoreCase);
         return m.Success ? m.Value : c.Split(' ')[0];
     }
 
     public static bool IsOddLocation(string program)
     {
-        string p = program.Replace('/', '\\').ToLowerInvariant();
+        var p = program.Replace('/', '\\').ToLowerInvariant();
         return OddFolders.Any(f => p.Contains(f));
     }
 
     public static bool IsMicrosoft(string company, string program)
     {
-        if (company.Contains("Microsoft", StringComparison.OrdinalIgnoreCase)) return true;
-        string p = program.ToLowerInvariant();
+        if (company.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var p = program.ToLowerInvariant();
         return p.StartsWith(@"c:\windows\", StringComparison.Ordinal) && company.Length == 0;
     }
 
@@ -54,15 +72,34 @@ public static class AuditRules
     {
         var reasons = new List<string>();
         var level = Severity.Ok;
-        void Flag(Severity s, string why) { reasons.Add(why); if (s > level && s != Severity.Skipped) level = s; }
+        void Flag(Severity s, string why) { reasons.Add(why); if (s > level && s != Severity.Skipped) { level = s; } }
 
-        string program = ExtractProgram(e.Command) ?? "";
-        if (e.BinaryMissing) Flag(Severity.Warn, "The program it runs is missing, so it fails every time (a leftover from an uninstalled app).");
-        if (program.Length > 0 && IsOddLocation(program)) Flag(Severity.Warn, "It runs from a temporary or shared folder, which legitimate software rarely does.");
-        if (e.HasSignature == false && !e.BinaryMissing) Flag(Severity.Ok, "Its program has no embedded digital signature.");
-        if (e.AddedUtc is { } added && (nowUtc - added).TotalDays <= RecentDays) Flag(Severity.Ok, $"Added in the last {RecentDays} days.");
+        var program = ExtractProgram(e.Command) ?? "";
+        if (e.BinaryMissing)
+        {
+            Flag(Severity.Warn, "The program it runs is missing, so it fails every time (a leftover from an uninstalled app).");
+        }
+
+        if (program.Length > 0 && IsOddLocation(program))
+        {
+            Flag(Severity.Warn, "It runs from a temporary or shared folder, which legitimate software rarely does.");
+        }
+
+        if (e.HasSignature == false && !e.BinaryMissing)
+        {
+            Flag(Severity.Ok, "Its program has no embedded digital signature.");
+        }
+
+        if (e.AddedUtc is { } added && (nowUtc - added).TotalDays <= RecentDays)
+        {
+            Flag(Severity.Ok, $"Added in the last {RecentDays} days.");
+        }
+
         if (e.HasSignature == false && e.AddedUtc is { } a2 && (nowUtc - a2).TotalDays <= RecentDays && e.RunsAs.Contains("SYSTEM", StringComparison.OrdinalIgnoreCase))
+        {
             Flag(Severity.Warn, "It is new, unsigned and runs with the highest privileges.");
+        }
+
         return new AuditFinding(e, level, reasons);
     }
 
@@ -72,15 +109,21 @@ public static class AuditRules
             .ToList();
 }
 
-/// <summary>What WinDoctor changed, so it can be undone. Stored in %LocalAppData%\WinDoctor\undo.json.</summary>
+/// <summary>
+/// What WinDoctor changed, so it can be undone. Stored in %LocalAppData%\WinDoctor\undo.json.
+/// </summary>
 public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string DisplayName, string PreviousStart, DateTime AtUtc)
 {
-    /// <summary>True when this record is about the given task or service.</summary>
+    /// <summary>
+    /// True when this record is about the given task or service.
+    /// </summary>
     public bool Matches(AuditEntry e) =>
         e.Kind == Kind && e.Id.Equals(Id, StringComparison.OrdinalIgnoreCase) && e.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Decides, after an elevated change, which items really changed and which undo records to keep. Pure.</summary>
+/// <summary>
+/// Decides, after an elevated change, which items really changed and which undo records to keep. Pure.
+/// </summary>
 public static class AuditReconciler
 {
     public sealed record Outcome(int Changed, IReadOnlyList<UndoRecord> RecordsToRemove);
@@ -91,16 +134,23 @@ public static class AuditReconciler
     /// <param name="records">The undo log as it stands.</param>
     public static Outcome Reconcile(bool disable, IEnumerable<AuditEntry> targets, IReadOnlyList<AuditEntry> after, IReadOnlyList<UndoRecord> records)
     {
-        int changed = 0;
+        var changed = 0;
         var remove = new List<UndoRecord>();
         foreach (var t in targets)
         {
             var now = after.FirstOrDefault(a => a.Kind == t.Kind && a.Id.Equals(t.Id, StringComparison.OrdinalIgnoreCase) && a.Path.Equals(t.Path, StringComparison.OrdinalIgnoreCase));
-            bool didChange = disable ? now is { IsEnabled: false } : now is { IsEnabled: true };
-            if (didChange) changed++;
+            var didChange = disable ? now is { IsEnabled: false } : now is { IsEnabled: true };
+            if (didChange)
+            {
+                changed++;
+            }
+
             var rec = records.FirstOrDefault(r => r.Matches(t));
             // A failed disable must not leave an undo record for something that never changed; a finished undo no longer needs one.
-            if (rec != null && ((disable && !didChange) || (!disable && didChange))) remove.Add(rec);
+            if (rec != null && ((disable && !didChange) || (!disable && didChange)))
+            {
+                remove.Add(rec);
+            }
         }
         return new Outcome(changed, remove);
     }
@@ -115,10 +165,15 @@ public static class UndoLog
     {
         try
         {
-            string p = path ?? DefaultPath;
-            if (File.Exists(p)) return JsonSerializer.Deserialize<List<UndoRecord>>(File.ReadAllText(p)) ?? [];
+            var p = path ?? DefaultPath;
+            if (File.Exists(p))
+            {
+                return JsonSerializer.Deserialize<List<UndoRecord>>(File.ReadAllText(p)) ?? [];
+            }
         }
-        catch { }
+        catch
+        {
+        }
         return [];
     }
 
@@ -126,22 +181,30 @@ public static class UndoLog
     {
         try
         {
-            string p = path ?? DefaultPath;
+            var p = path ?? DefaultPath;
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(p)!);
-            string tmp = p + ".tmp";
+            var tmp = p + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(all));
             File.Move(tmp, p, overwrite: true);
             return true;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
-    /// <summary>Adds a record, keeping the earliest one for the same item (so undo restores the original state, not a later "disabled").</summary>
+    /// <summary>
+    /// Adds a record, keeping the earliest one for the same item (so undo restores the original state, not a later "disabled").
+    /// </summary>
     public static bool Add(UndoRecord r, string? path = null)
     {
         var all = Load(path).ToList();
         if (all.Any(x => x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase)))
+        {
             return true;
+        }
+
         all.Add(r);
         return Save(all, path);
     }
@@ -150,7 +213,9 @@ public static class UndoLog
         Save(Load(path).Where(x => !(x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase))), path);
 }
 
-/// <summary>Builds the exact PowerShell run (behind UAC) to disable or re-enable an item. Names are validated and single-quoted.</summary>
+/// <summary>
+/// Builds the exact PowerShell run (behind UAC) to disable or re-enable an item. Names are validated and single-quoted.
+/// </summary>
 public static partial class AuditActions
 {
     [GeneratedRegex(@"^[^\x00-\x1F""<>|*?]{1,256}$")]
@@ -160,7 +225,9 @@ public static partial class AuditActions
 
     private static string Q(string s) => "'" + s.Replace("'", "''") + "'";
 
-    /// <summary>Maps a stored start mode to the value sc.exe expects.</summary>
+    /// <summary>
+    /// Maps a stored start mode to the value sc.exe expects.
+    /// </summary>
     public static string ScStart(string previous) => previous switch
     {
         "AutomaticDelayed" => "delayed-auto",
@@ -171,10 +238,16 @@ public static partial class AuditActions
         _ => "demand",
     };
 
-    /// <summary>Null when the item cannot be changed safely.</summary>
+    /// <summary>
+    /// Null when the item cannot be changed safely.
+    /// </summary>
     public static string? DisableScript(AuditEntry e)
     {
-        if (!IsSafeName(e.Id) || (e.Kind == AuditKind.Task && !IsSafeName(e.Path))) return null;
+        if (!IsSafeName(e.Id) || (e.Kind == AuditKind.Task && !IsSafeName(e.Path)))
+        {
+            return null;
+        }
+
         return e.Kind == AuditKind.Task
             ? $"Disable-ScheduledTask -TaskPath {Q(e.Path)} -TaskName {Q(e.Id)} -ErrorAction Stop | Out-Null"
             : $"sc.exe config {Q(e.Id)} start= disabled | Out-Null";
@@ -182,14 +255,20 @@ public static partial class AuditActions
 
     public static string? EnableScript(UndoRecord r)
     {
-        if (!IsSafeName(r.Id) || (r.Kind == AuditKind.Task && !IsSafeName(r.Path))) return null;
+        if (!IsSafeName(r.Id) || (r.Kind == AuditKind.Task && !IsSafeName(r.Path)))
+        {
+            return null;
+        }
+
         return r.Kind == AuditKind.Task
             ? $"Enable-ScheduledTask -TaskPath {Q(r.Path)} -TaskName {Q(r.Id)} -ErrorAction Stop | Out-Null"
             : $"sc.exe config {Q(r.Id)} start= {ScStart(r.PreviousStart)} | Out-Null";
     }
 }
 
-/// <summary>Reads tasks and services. Read-only; changes are made separately, one UAC prompt at a time.</summary>
+/// <summary>
+/// Reads tasks and services. Read-only; changes are made separately, one UAC prompt at a time.
+/// </summary>
 public static class SystemAuditReader
 {
     public static async Task<IReadOnlyList<AuditEntry>> ReadAsync(CancellationToken ct = default)
@@ -199,11 +278,17 @@ public static class SystemAuditReader
         return tasks.Concat(services).ToList();
     }
 
-    /// <summary>Pure: turns the JSON written by the task query into entries.</summary>
+    /// <summary>
+    /// Pure: turns the JSON written by the task query into entries.
+    /// </summary>
     public static IReadOnlyList<AuditEntry> ParseTasks(string json)
     {
         var list = new List<AuditEntry>();
-        if (string.IsNullOrWhiteSpace(json)) return list;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return list;
+        }
+
         try
         {
             using var doc = JsonDocument.Parse(json);
@@ -212,16 +297,26 @@ public static class SystemAuditReader
             {
                 string S(string n) => t.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
                 string name = S("Name"), path = S("Path"), exec = S("Execute"), args = S("Arguments");
-                if (name.Length == 0 || path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase)) continue;
-                string command = (exec + " " + args).Trim();
+                if (name.Length == 0 || path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var command = (exec + " " + args).Trim();
                 DateTime? added = DateTime.TryParse(S("Date"), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeLocal, out var d) ? d : null;
                 var (missing, sig, company) = Inspect(command);
-                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(command) ?? "")) continue;
-                bool enabled = !S("State").Equals("Disabled", StringComparison.OrdinalIgnoreCase);
+                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(command) ?? ""))
+                {
+                    continue;
+                }
+
+                var enabled = !S("State").Equals("Disabled", StringComparison.OrdinalIgnoreCase);
                 list.Add(new AuditEntry(AuditKind.Task, name, path, name, command, S("UserId"), enabled, "", added, missing, sig, company));
             }
         }
-        catch { }
+        catch
+        {
+        }
         return list;
     }
 
@@ -241,15 +336,25 @@ public static class SystemAuditReader
                 StandardOutputEncoding = Encoding.UTF8,
             };
             using var p = Process.Start(psi);
-            if (p == null) return [];
+            if (p == null)
+            {
+                return [];
+            }
+
             await p.StandardInput.WriteAsync("[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + script);
             p.StandardInput.Close();
-            string json = await p.StandardOutput.ReadToEndAsync(ct);
+            var json = await p.StandardOutput.ReadToEndAsync(ct);
             await p.WaitForExitAsync(ct);
             return await Task.Run(() => ParseTasks(json), ct);
         }
-        catch (OperationCanceledException) { throw; }
-        catch { return []; }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            return [];
+        }
     }
 
     private static List<AuditEntry> ReadServices()
@@ -260,20 +365,39 @@ public static class SystemAuditReader
             using var s = new ManagementObjectSearcher("SELECT Name, DisplayName, PathName, StartMode, StartName FROM Win32_Service");
             foreach (ManagementBaseObject o in s.Get())
             {
-                string name = o["Name"]?.ToString() ?? "";
-                string path = o["PathName"]?.ToString() ?? "";
-                string mode = o["StartMode"]?.ToString() ?? "";
-                if (name.Length == 0 || path.Length == 0) continue;
+                var name = o["Name"]?.ToString() ?? "";
+                var path = o["PathName"]?.ToString() ?? "";
+                var mode = o["StartMode"]?.ToString() ?? "";
+                if (name.Length == 0 || path.Length == 0)
+                {
+                    continue;
+                }
+
                 var (missing, sig, company) = Inspect(path);
-                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(path) ?? "")) continue;
-                string prev = mode == "Auto" && IsDelayed(name) ? "AutomaticDelayed" : mode;
+                if (AuditRules.IsMicrosoft(company, AuditRules.ExtractProgram(path) ?? ""))
+                {
+                    continue;
+                }
+
+                var prev = mode == "Auto" && IsDelayed(name) ? "AutomaticDelayed" : mode;
                 DateTime? added = null;
-                try { if (AuditRules.ExtractProgram(path) is { } prog && File.Exists(prog)) added = File.GetCreationTimeUtc(prog); } catch { }
+                try
+                {
+                    if (AuditRules.ExtractProgram(path) is { } prog && File.Exists(prog))
+                    {
+                        added = File.GetCreationTimeUtc(prog);
+                    }
+                }
+                catch
+                {
+                }
                 list.Add(new AuditEntry(AuditKind.Service, name, "", o["DisplayName"]?.ToString() ?? name, path,
                     o["StartName"]?.ToString() ?? "", !mode.Equals("Disabled", StringComparison.OrdinalIgnoreCase), prev, added, missing, sig, company));
             }
         }
-        catch { }
+        catch
+        {
+        }
         return list;
     }
 
@@ -284,23 +408,50 @@ public static class SystemAuditReader
             using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + service);
             return k?.GetValue("DelayedAutostart") is int i && i == 1;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
     private static (bool Missing, bool? Signed, string Company) Inspect(string command)
     {
-        string? prog = AuditRules.ExtractProgram(command);
-        if (prog == null || !System.IO.Path.IsPathRooted(prog)) return (false, null, "");
-        if (!File.Exists(prog)) return (true, null, "");
-        string company = "";
-        try { company = FileVersionInfo.GetVersionInfo(prog).CompanyName ?? ""; } catch { }
+        var prog = AuditRules.ExtractProgram(command);
+        if (prog == null || !System.IO.Path.IsPathRooted(prog))
+        {
+            return (false, null, "");
+        }
+
+        if (!File.Exists(prog))
+        {
+            return (true, null, "");
+        }
+
+        var company = "";
+        try
+        {
+            company = FileVersionInfo.GetVersionInfo(prog).CompanyName ?? "";
+        }
+        catch
+        {
+        }
         bool? signed;
         // X509CertificateLoader cannot read the Authenticode signature embedded in an .exe; CreateFromSignedFile can, so the obsolete warning is suppressed on this line only.
 #pragma warning disable SYSLIB0057
-        try { _ = X509Certificate.CreateFromSignedFile(prog); signed = true; }
+        try
+        {
+            _ = X509Certificate.CreateFromSignedFile(prog);
+            signed = true;
+        }
 #pragma warning restore SYSLIB0057
-        catch (System.Security.Cryptography.CryptographicException) { signed = false; }
-        catch { signed = null; }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            signed = false;
+        }
+        catch
+        {
+            signed = null;
+        }
         return (false, signed, company);
     }
 }

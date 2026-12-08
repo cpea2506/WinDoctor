@@ -35,7 +35,9 @@ public sealed class TrayIcon : IDisposable
     public TrayIcon(string assetsDir)
     {
         foreach (var (state, file) in new[] { (TrayState.Ok, "tray-ok.ico"), (TrayState.Warn, "tray-warn.ico"), (TrayState.Critical, "tray-critical.ico") })
+        {
             _icons[state] = LoadImage(IntPtr.Zero, Path.Combine(assetsDir, file), 1 /*IMAGE_ICON*/, 0, 0, 0x10 | 0x40 /*LOADFROMFILE|DEFAULTSIZE*/);
+        }
 
         _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
         _proc = HandleMessage;
@@ -57,13 +59,23 @@ public sealed class TrayIcon : IDisposable
         _state = state;
         _statusLine = statusLine;
         _tip = Truncate(Strings.F("S_120862fad6", "WinDoctor: {0}", statusLine), 127);
-        if (_added) Notify(NimModify, NifIcon | NifTip);
+
+        if (_added)
+        {
+            Notify(NimModify, NifIcon | NifTip);
+        }
     }
 
-    /// <summary>Shows a Windows balloon/toast notification from the tray icon.</summary>
+    /// <summary>
+    /// Shows a Windows balloon/toast notification from the tray icon.
+    /// </summary>
     public void Balloon(string title, string message, bool warning = true)
     {
-        if (!_added) return;
+        if (!_added)
+        {
+            return;
+        }
+
         var d = Data(NifInfo);
         d.szInfoTitle = Truncate(title, 63);
         d.szInfo = Truncate(message, 255);
@@ -73,16 +85,38 @@ public sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
-        if (_added) { var d = Data(0); Shell_NotifyIcon(NimDelete, ref d); _added = false; }
-        if (_hwnd != IntPtr.Zero) DestroyWindow(_hwnd);
-        foreach (var h in _icons.Values) if (h != IntPtr.Zero) DestroyIcon(h);
+
+        if (_added)
+        {
+            var d = Data(0);
+            Shell_NotifyIcon(NimDelete, ref d);
+            _added = false;
+        }
+
+        if (_hwnd != IntPtr.Zero)
+        {
+            DestroyWindow(_hwnd);
+        }
+
+        foreach (var h in _icons.Values)
+        {
+            if (h != IntPtr.Zero)
+            {
+                DestroyIcon(h);
+            }
+        }
     }
 
     private void Add()
     {
         _added = Notify(NimAdd, NifMessage | NifIcon | NifTip);
+
         if (_added)
         {
             var d = Data(0); d.uVersion = 4; // NOTIFYICON_VERSION_4
@@ -93,6 +127,7 @@ public sealed class TrayIcon : IDisposable
     private bool Notify(uint message, uint flags)
     {
         var d = Data(flags);
+
         return Shell_NotifyIcon(message, ref d);
     }
 
@@ -111,21 +146,37 @@ public sealed class TrayIcon : IDisposable
 
     private IntPtr HandleMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        if (msg == _taskbarCreated) { _added = false; Add(); return IntPtr.Zero; }
+        if (msg == _taskbarCreated)
+        {
+            _added = false;
+            Add();
+
+            return IntPtr.Zero;
+        }
+
         if (msg == WmTray)
         {
             // With NOTIFYICON_VERSION_4 the event is in the low word of lParam.
-            int ev = (int)((long)lParam & 0xFFFF);
-            if (ev == WmLButtonUp) OpenRequested?.Invoke();
-            else if (ev == WmRButtonUp || ev == WmContextMenu) ShowMenu();
+            var ev = (int)((long)lParam & 0xFFFF);
+
+            if (ev == WmLButtonUp)
+            {
+                OpenRequested?.Invoke();
+            }
+            else if (ev == WmRButtonUp || ev == WmContextMenu)
+            {
+                ShowMenu();
+            }
+
             return IntPtr.Zero;
         }
+
         return DefWindowProc(hwnd, msg, wParam, lParam);
     }
 
     private void ShowMenu()
     {
-        IntPtr menu = CreatePopupMenu();
+        var menu = CreatePopupMenu();
         AppendMenu(menu, MfString, IdOpen, Strings.Get("S_7a5ee068a3", "Open WinDoctor"));
         AppendMenu(menu, MfString | MfGrayed, 0, _statusLine);
         AppendMenu(menu, MfString, IdChecks, Strings.Get("S_c038217972", "Run checks"));
@@ -134,7 +185,7 @@ public sealed class TrayIcon : IDisposable
 
         GetCursorPos(out var pt);
         SetForegroundWindow(_hwnd); // required so the menu closes when you click elsewhere
-        int cmd = TrackPopupMenu(menu, TpmReturnCmd | TpmRightButton, pt.X, pt.Y, 0, _hwnd, IntPtr.Zero);
+        var cmd = TrackPopupMenu(menu, TpmReturnCmd | TpmRightButton, pt.X, pt.Y, 0, _hwnd, IntPtr.Zero);
         PostMessage(_hwnd, WmNull, IntPtr.Zero, IntPtr.Zero);
         DestroyMenu(menu);
 

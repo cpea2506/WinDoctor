@@ -14,7 +14,11 @@ public class SettingChoicesTests
     public void Theme_round_trips_through_its_position(string? saved, int index)
     {
         Assert.Equal(index, SettingChoices.IndexOf(SettingChoices.Themes, saved));
-        if (saved != null && index > 0) Assert.Equal(saved, SettingChoices.At(SettingChoices.Themes, index));
+
+        if (saved != null && index > 0)
+        {
+            Assert.Equal(saved, SettingChoices.At(SettingChoices.Themes, index));
+        }
     }
 
     [Theory]

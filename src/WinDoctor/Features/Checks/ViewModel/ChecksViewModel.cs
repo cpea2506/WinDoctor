@@ -5,7 +5,9 @@ using WinDoctor.Core.Reports;
 
 namespace WinDoctor.Features.Checks;
 
-/// <summary>The Checks page: run the health checks and save the result as a web page or data file.</summary>
+/// <summary>
+/// The Checks page: run the health checks and save the result as a web page or data file.
+/// </summary>
 public sealed partial class ChecksViewModel : ObservableObject
 {
     private readonly IShellActions _shell;
@@ -30,7 +32,9 @@ public sealed partial class ChecksViewModel : ObservableObject
 
     public bool HasResults => System.LastResults.Count > 0;
 
-    /// <summary>The empty state shows before the first run, never while checks are running.</summary>
+    /// <summary>
+    /// The empty state shows before the first run, never while checks are running.
+    /// </summary>
     public bool ShowEmpty => !HasResults && !System.IsRunningChecks;
 
     [ObservableProperty] public partial bool HasExport { get; set; }
@@ -38,10 +42,15 @@ public sealed partial class ChecksViewModel : ObservableObject
     [ObservableProperty] public partial string ExportMessage { get; set; } = "";
     [ObservableProperty] public partial NoticeLevel ExportLevel { get; set; } = NoticeLevel.Success;
 
-    /// <summary>Runs the checks the first time the page opens.</summary>
+    /// <summary>
+    /// Runs the checks the first time the page opens.
+    /// </summary>
     public async Task EnsureCheckedAsync()
     {
-        if (System.Checks.Count == 0) await System.RunChecksAsync();
+        if (System.Checks.Count == 0)
+        {
+            await System.RunChecksAsync();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -59,7 +68,7 @@ public sealed partial class ChecksViewModel : ObservableObject
     {
         try
         {
-            string content = render(System.LastResults, DateTime.Now, Environment.MachineName,
+            var content = render(System.LastResults, DateTime.Now, Environment.MachineName,
                 global::System.Runtime.InteropServices.RuntimeInformation.OSDescription);
             _lastExport = ReportStore.Save(content, ext, DateTime.Now);
             ExportLevel = NoticeLevel.Success;
@@ -73,6 +82,7 @@ public sealed partial class ChecksViewModel : ObservableObject
             ExportTitle = Strings.Get("S_2d9e5c6fae", "Could not save the report");
             ExportMessage = ex.Message;
         }
+
         HasExport = true;
     }
 

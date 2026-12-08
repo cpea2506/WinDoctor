@@ -525,4 +525,3 @@ Windows will ask for administrator approval.</value></data>
   <data name="Startup_willStart.Text" xml:space="preserve"><value>{0} will start with Windows.</value></data>
   <data name="Startup_willNotStart.Text" xml:space="preserve"><value>{0} will no longer start with Windows.</value></data>
 </root>
-

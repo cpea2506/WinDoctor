@@ -40,7 +40,7 @@ public class UpdateTests
     [Fact]
     public void Rejects_draft_prerelease_foreign_url_and_garbage()
     {
-        string ok = $"https://github.com/{UpdateChecker.Repo}/releases/tag/v1";
+        var ok = $"https://github.com/{UpdateChecker.Repo}/releases/tag/v1";
         Assert.Null(UpdateChecker.ParseLatest(Json("v1.0.0", ok, draft: true)));
         Assert.Null(UpdateChecker.ParseLatest(Json("v1.0.0", ok, pre: true)));
         Assert.Null(UpdateChecker.ParseLatest(Json("v1.0.0", "https://evil.example/x")));
@@ -48,4 +48,3 @@ public class UpdateTests
         Assert.Null(UpdateChecker.ParseLatest("{}"));
     }
 }
-

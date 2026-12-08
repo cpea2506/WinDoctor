@@ -4,7 +4,9 @@ namespace WinDoctor.Core.Privacy;
 
 public sealed record AppPermission(string Capability, string App, DateTime? LastUsedUtc, bool InUseNow);
 
-/// <summary>Reads which apps may use camera, microphone and location (Windows' ConsentStore). Read-only.</summary>
+/// <summary>
+/// Reads which apps may use camera, microphone and location (Windows' ConsentStore). Read-only.
+/// </summary>
 public static class PermissionScanner
 {
     private const string Root = @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\";
@@ -24,11 +26,19 @@ public static class PermissionScanner
             try
             {
                 using var cap = Registry.CurrentUser.OpenSubKey(Root + key);
-                if (cap == null) continue;
+                if (cap == null)
+                {
+                    continue;
+                }
+
                 foreach (var sub in cap.GetSubKeyNames())
                 {
                     using var k = cap.OpenSubKey(sub);
-                    if (k == null) continue;
+                    if (k == null)
+                    {
+                        continue;
+                    }
+
                     if (sub == "NonPackaged")
                     {
                         foreach (var app in k.GetSubKeyNames())
@@ -37,18 +47,27 @@ public static class PermissionScanner
                             Add(list, label, DisplayName(app, packaged: false), a);
                         }
                     }
-                    else Add(list, label, DisplayName(sub, packaged: true), k);
+                    else
+                    {
+                        Add(list, label, DisplayName(sub, packaged: true), k);
+                    }
                 }
             }
-            catch { }
+            catch
+            {
+            }
         }
         return list.OrderBy(p => p.Capability).ThenByDescending(p => p.LastUsedUtc ?? DateTime.MinValue).ToList();
     }
 
     public static string DisplayName(string key, bool packaged)
     {
-        if (!packaged) return Path.GetFileName(key.Replace('#', '\\'));
-        int us = key.IndexOf('_');
+        if (!packaged)
+        {
+            return Path.GetFileName(key.Replace('#', '\\'));
+        }
+
+        var us = key.IndexOf('_');
         return us > 0 ? key[..us] : key;
     }
 
@@ -57,10 +76,14 @@ public static class PermissionScanner
 
     private static void Add(List<AppPermission> list, string label, string name, RegistryKey? k)
     {
-        if (k?.GetValue("Value") as string != "Allow") return;
+        if (k?.GetValue("Value") as string != "Allow")
+        {
+            return;
+        }
+
         var start = FromFileTime(k.GetValue("LastUsedTimeStart"));
         var stop = FromFileTime(k.GetValue("LastUsedTimeStop"));
-        bool inUse = start != null && (stop == null || start > stop);
+        var inUse = start != null && (stop == null || start > stop);
         list.Add(new AppPermission(label, name, start, inUse));
     }
 }

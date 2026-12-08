@@ -20,7 +20,11 @@ public class LeftoverTests
     [InlineData("zz", true)] // too short to judge: treated as protected by IsProtected
     public void LooksInstalled(string folder, bool expected)
     {
-        if (folder == "zz") { Assert.True(LeftoverFinder.IsProtected(folder)); return; }
+        if (folder == "zz")
+        {
+            Assert.True(LeftoverFinder.IsProtected(folder));
+            return;
+        }
         Assert.Equal(expected, LeftoverFinder.LooksInstalled(folder, Installed));
     }
 
@@ -38,10 +42,10 @@ public class LeftoverTests
     {
         using var root = new TempDir();
         var old = DateTime.UtcNow.AddDays(-200);
-        string oldFile = root.File(@"GhostApp\data.bin", 100, old);
+        var oldFile = root.File(@"GhostApp\data.bin", 100, old);
         Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(oldFile)!, old);
         root.File(@"FreshApp\data.bin", 100);
-        string inst = root.File(@"Google\x.bin", 100, old);
+        var inst = root.File(@"Google\x.bin", 100, old);
         Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(inst)!, old);
 
         var found = LeftoverFinder.Scan(roots: [root.Path], installed: Installed);
@@ -60,4 +64,3 @@ public class LeftoverTests
         Assert.NotNull(DeletionGuard.RejectLeftover(@"C:\Windows", [root.Path]));
     }
 }
-

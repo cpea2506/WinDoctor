@@ -56,4 +56,3 @@ public class CheckTests
     public void Security_all_on_ok() =>
         Assert.Equal(Severity.Ok, new SecurityCheck().Evaluate(true, true, true).Severity);
 }
-

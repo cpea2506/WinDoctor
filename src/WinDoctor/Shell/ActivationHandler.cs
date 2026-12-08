@@ -3,10 +3,14 @@ using WinDoctor.Core.Activation;
 
 namespace WinDoctor.Shell;
 
-/// <summary>Acts on a launch or activation request (command line, jump list task, toast button). It only navigates or starts a read-only scan; nothing here deletes anything.</summary>
+/// <summary>
+/// Acts on a launch or activation request (command line, jump list task, toast button). It only navigates or starts a read-only scan; nothing here deletes anything.
+/// </summary>
 public sealed class ActivationHandler(INavigationService nav, SystemModel system, MainWindow window)
 {
-    /// <summary>Turns activation arguments (launch, toast button, redirected launch) into one request.</summary>
+    /// <summary>
+    /// Turns activation arguments (launch, toast button, redirected launch) into one request.
+    /// </summary>
     public static LaunchRequest RequestFrom(AppActivationArguments e)
     {
         try
@@ -19,7 +23,10 @@ public sealed class ActivationHandler(INavigationService nav, SystemModel system
                     return LaunchRequest.Default; // the Toasts.Invoked event carries the button that was pressed
             }
         }
-        catch { }
+        catch
+        {
+        }
+
         return LaunchArguments.Parse(string.Join(' ', Environment.GetCommandLineArgs().Skip(1)));
     }
 
@@ -31,11 +38,17 @@ public sealed class ActivationHandler(INavigationService nav, SystemModel system
             case LaunchAction.Clean: nav.ShowWindow("clean"); break;
             case LaunchAction.Settings: nav.ShowWindow("settings"); break;
             default:
-                if (!r.Background) nav.ShowWindow();
+                if (!r.Background)
+                {
+                    nav.ShowWindow();
+                }
+
                 break;
         }
     }
 
-    /// <summary>Activation events arrive on a background thread.</summary>
+    /// <summary>
+    /// Activation events arrive on a background thread.
+    /// </summary>
     public void HandleOnUi(LaunchRequest r) => window.DispatcherQueue.TryEnqueue(() => Handle(r));
 }

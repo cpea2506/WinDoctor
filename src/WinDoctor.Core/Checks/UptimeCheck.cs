@@ -15,7 +15,8 @@ public sealed class UptimeCheck : IDoctorCheck
 
     public CheckResult Evaluate(TimeSpan uptime)
     {
-        string text = Format(uptime);
+        var text = Format(uptime);
+
         return uptime > WarnAfter
             ? new CheckResult(Id, Title, Severity.Warn, $"Up for {text}.", text,
                 "Restart (not Shut down: Fast Startup keeps the session alive).")

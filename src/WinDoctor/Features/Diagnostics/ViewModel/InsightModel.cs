@@ -14,7 +14,9 @@ namespace WinDoctor.Features.Diagnostics;
 
 public enum InsightKind { Crashes, Hardware, Boot, Network, Restore }
 
-/// <summary>One read-only row: a status icon, a title, an explanation and a value on the right.</summary>
+/// <summary>
+/// One read-only row: a status icon, a title, an explanation and a value on the right.
+/// </summary>
 public sealed class InsightRow(Severity level, string title, string detail, string value = "")
 {
     public string Title { get; } = title;
@@ -27,7 +29,9 @@ public sealed class InsightRow(Severity level, string title, string detail, stri
     public bool IsInfo => Level == Severity.Skipped;
 }
 
-/// <summary>Loads one of the read-only insight pages (crashes, disk and battery, boot time, network). Never invents data: what cannot be read becomes a notice.</summary>
+/// <summary>
+/// Loads one of the read-only insight pages (crashes, disk and battery, boot time, network). Never invents data: what cannot be read becomes a notice.
+/// </summary>
 public sealed partial class InsightModel : ObservableObject
 {
     private readonly InsightKind _kind;
@@ -39,7 +43,12 @@ public sealed partial class InsightModel : ObservableObject
         _dialogs = dialogs;
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IsBusy)) { RefreshCommand.NotifyCanExecuteChanged(); RunActionCommand.NotifyCanExecuteChanged(); CreateRestorePointCommand.NotifyCanExecuteChanged(); }
+            if (e.PropertyName == nameof(IsBusy))
+            {
+                RefreshCommand.NotifyCanExecuteChanged();
+                RunActionCommand.NotifyCanExecuteChanged();
+                CreateRestorePointCommand.NotifyCanExecuteChanged();
+            }
         };
         _kind = kind;
         (Title, Description, SecondaryText, EmptyGlyph, EmptyTitle, EmptyMessage) = kind switch
@@ -79,7 +88,9 @@ public sealed partial class InsightModel : ObservableObject
 
     public bool HasSecondary => SecondaryText.Length > 0;
 
-    /// <summary>Only the restore-points page has a second button (create).</summary>
+    /// <summary>
+    /// Only the restore-points page has a second button (create).
+    /// </summary>
     public bool ShowsSecondary => _kind == InsightKind.Restore;
 
     public void Cancel() => _cts?.Cancel();
@@ -87,12 +98,17 @@ public sealed partial class InsightModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRun))]
     public async Task RefreshAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+        {
+            return;
+        }
+
         IsBusy = true; ShowLoading = Rows.Count == 0; IsEmpty = false; HasNotice = false; HasAction = false;
         Status = Strings.Get("S_ae18b70a52", "Reading…");
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
+
         try
         {
             var (rows, notes, action) = await Task.Run(() => LoadAsync(ct), ct);
@@ -105,26 +121,62 @@ public sealed partial class InsightModel : ObservableObject
             IsEmpty = rows.Count == 0;
             Status = rows.Count == 0 ? Strings.Get("S_ef7ddcd452", "Nothing to show.") : Strings.F("S_b2dc10d0c7", "{0} item(s).", rows.Count);
         }
-        catch (OperationCanceledException) { Status = Strings.Get("S_d3e4142ff7", "Cancelled."); }
-        catch (Exception ex) { Status = Strings.F("S_acc7fa7f16", "Could not read: {0}", ex.Message); }
-        finally { IsBusy = false; ShowLoading = false; }
+        catch (OperationCanceledException)
+        {
+            Status = Strings.Get("S_d3e4142ff7", "Cancelled.");
+        }
+        catch (Exception ex)
+        {
+            Status = Strings.F("S_acc7fa7f16", "Could not read: {0}", ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+            ShowLoading = false;
+        }
     }
 
-    /// <summary>Boot only: one UAC prompt to read the locked log, then show the result.</summary>
+    /// <summary>
+    /// Boot only: one UAC prompt to read the locked log, then show the result.
+    /// </summary>
     private bool CanRun() => !IsBusy;
 
-    /// <summary>Boot and Restore: one UAC prompt to read a locked source. Network: the latency test.</summary>
+    /// <summary>
+    /// Boot and Restore: one UAC prompt to read a locked source. Network: the latency test.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     public async Task RunActionAsync()
     {
-        if (IsBusy) return;
-        if (_kind == InsightKind.Network) { await RunLatencyAsync(); return; }
-        if (_kind == InsightKind.Restore) { await ReadRestorePointsAsync(); return; }
-        if (_kind != InsightKind.Boot) return;
+        if (IsBusy)
+        {
+            return;
+        }
+
+        if (_kind == InsightKind.Network)
+        {
+            await RunLatencyAsync();
+
+            return;
+        }
+
+        if (_kind == InsightKind.Restore)
+        {
+            await ReadRestorePointsAsync();
+
+            return;
+        }
+
+        if (_kind != InsightKind.Boot)
+        {
+            return;
+        }
+
         IsBusy = true; Status = Strings.Get("S_8bf526df26", "Waiting for administrator approval…");
+
         try
         {
             var r = await BootReader.ReadElevatedAsync();
+
             if (r.Status == BootReadStatus.Ok)
             {
                 SetRows(BootRows(r.Report, []));
@@ -137,7 +189,10 @@ public sealed partial class InsightModel : ObservableObject
                 Status = r.Message;
             }
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private static List<InsightRow> GuidanceRows() =>
@@ -150,10 +205,20 @@ public sealed partial class InsightModel : ObservableObject
     private async Task ReadRestorePointsAsync()
     {
         IsBusy = true; Status = Strings.Get("S_8bf526df26", "Waiting for administrator approval…");
+
         try
         {
             var r = await RestorePoints.ReadAsync();
-            if (r.Status != RestoreStatus.Ok) { HasNotice = true; NoticeText = r.Message; Status = r.Message; return; }
+
+            if (r.Status != RestoreStatus.Ok)
+            {
+                HasNotice = true;
+                NoticeText = r.Message;
+                Status = r.Message;
+
+                return;
+            }
+
             var rows = r.Points.Select(p => new InsightRow(Severity.Ok, p.Description.Length > 0 ? p.Description : Strings.Get("S_63dc3fda1a", "Restore point"),
                 Strings.F("S_98120626ab", "{0} · created {1:d MMM yyyy HH:mm}", p.Type, p.CreatedLocal), p.CreatedLocal.ToString("d MMM"))).ToList();
             HasNotice = rows.Count == 0;
@@ -162,23 +227,37 @@ public sealed partial class InsightModel : ObservableObject
             HasAction = false; IsEmpty = false;
             Status = Strings.F("S_c492ea7e17", "{0} restore point(s), read with administrator approval.", rows.Count);
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
-    /// <summary>Creates a restore point (one UAC prompt). The page confirms with the user before calling this.</summary>
+    /// <summary>
+    /// Creates a restore point (one UAC prompt). The page confirms with the user before calling this.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task CreateRestorePointAsync()
     {
         if (!await _dialogs.ConfirmAsync(Strings.Get("S_3580deaa28", "Create a restore point?"),
                 Strings.Get("S_19e15c7009", "Windows asks for administrator approval, then saves a snapshot of system files and settings. It can take a minute. Windows normally allows one new point every 24 hours."),
-                Strings.Get("S_747f10a12a", "Create restore point"))) return;
+                Strings.Get("S_747f10a12a", "Create restore point")))
+        {
+            return;
+        }
+
         await RunSecondaryAsync();
     }
 
     private async Task RunSecondaryAsync()
     {
-        if (IsBusy || _kind != InsightKind.Restore) return;
+        if (IsBusy || _kind != InsightKind.Restore)
+        {
+            return;
+        }
+
         IsBusy = true; Status = Strings.Get("S_8bf526df26", "Waiting for administrator approval…");
+
         try
         {
             var r = await RestorePoints.CreateAsync(Strings.F("S_c75cfb1304", "WinDoctor {0:yyyy-MM-dd HH:mm}", DateTime.Now));
@@ -187,35 +266,60 @@ public sealed partial class InsightModel : ObservableObject
             NoticeText = r.Status == RestoreStatus.Ok ? Strings.Get("S_4051b27c86", "Restore point created. Press Read with administrator approval to see it in the list.") : r.Message;
             Status = r.Message;
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private async Task RunLatencyAsync()
     {
         IsBusy = true; Status = Strings.Get("S_c79f4ea7e6", "Testing latency…");
+
         try
         {
             var results = new List<LatencyResult>();
-            if (await Task.Run(NetworkInfo.DefaultGateway) is { } gw) results.Add(await NetworkInfo.PingAsync(gw, Strings.Get("S_4950c92df6", "Your router")));
+
+            if (await Task.Run(NetworkInfo.DefaultGateway) is { } gw)
+            {
+                results.Add(await NetworkInfo.PingAsync(gw, Strings.Get("S_4950c92df6", "Your router")));
+            }
+
             results.Add(await NetworkInfo.PingAsync("1.1.1.1", Strings.Get("S_8aed63655c", "Internet (Cloudflare DNS)")));
-            foreach (var old in Rows.Where(r => r.Title.StartsWith("Latency", StringComparison.Ordinal)).ToList()) Rows.Remove(old);
+
+            foreach (var old in Rows.Where(r => r.Title.StartsWith("Latency", StringComparison.Ordinal)).ToList())
+            {
+                Rows.Remove(old);
+            }
+
             foreach (var r in results)
             {
                 var (level, text) = NetworkInfo.RateLatency(r);
                 Rows.Add(new InsightRow(level, Strings.F("S_def3413a57", "Latency to {0}", r.Label), Strings.F("S_bd43f6ef10", "{0} · {1} of {2} replies · {3}", r.Target, r.Received, r.Sent, text),
                     r.Received == 0 ? Strings.Get("S_d12bee0760", "No reply") : $"{r.AverageMs:0} ms"));
             }
+
             IsEmpty = false;
             Status = Strings.Get("S_348a069c1d", "Latency test finished.");
         }
-        catch (Exception ex) { Status = Strings.F("S_84117b6fe9", "Latency test failed: {0}", ex.Message); }
-        finally { IsBusy = false; }
+        catch (Exception ex)
+        {
+            Status = Strings.F("S_84117b6fe9", "Latency test failed: {0}", ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void SetRows(List<InsightRow> rows)
     {
         Rows.Clear();
-        foreach (var r in rows) Rows.Add(r);
+
+        foreach (var r in rows)
+        {
+            Rows.Add(r);
+        }
     }
 
     private async Task<(List<InsightRow> Rows, List<string> Notes, string? Action)> LoadAsync(CancellationToken ct)
@@ -229,10 +333,14 @@ public sealed partial class InsightModel : ObservableObject
                         g.Severity, g.Title,
                         Strings.F("S_7ada64e0d1", "{0} Last seen {1:d MMM yyyy HH:mm}", g.Explanation, g.LastUtc.ToLocalTime()) + (g.Count > 1 ? Strings.F("S_a5aee48f12", ", first {0:d MMM}.", g.FirstUtc.ToLocalTime()) : "."),
                         g.Count == 1 ? Strings.Get("Crash_oneTime", "1 time") : Strings.F("S_72f0ed16b6", "{0} times", g.Count))).ToList();
+
                     if (report.Minidumps.Count > 0)
+                    {
                         rows.Add(new InsightRow(Severity.Skipped, Strings.Get("S_ad22fcbb44", "Crash dump files"),
                             Strings.F("S_68433f8053", "{0} dump(s) in {1}, newest {2:d MMM yyyy}. WinDoctor lists them but does not open or delete them.", report.Minidumps.Count, CrashReader.MinidumpFolder, report.Minidumps[0].ModifiedUtc.ToLocalTime()),
                             FileSize.Format(report.Minidumps.Sum(m => m.Bytes))));
+                    }
+
                     return (rows, report.Notes.ToList(), null);
                 }
 
@@ -240,16 +348,31 @@ public sealed partial class InsightModel : ObservableObject
                 {
                     var hw = HardwareHealth.Read();
                     var rows = new List<InsightRow>();
+
                     foreach (var d in hw.Disks)
                     {
                         var (level, text) = HardwareHealth.RateDisk(d);
                         var bits = new List<string> { string.Join(" · ", new[] { d.MediaType, d.BusType, FileSize.Format(d.SizeBytes) }.Where(s => s.Length > 0)), text };
-                        if (d.WearPercent is { } w) bits.Add(Strings.F("S_2b70fa476e", "Write life used: {0}%.", w));
-                        if (d.TemperatureC is { } t) bits.Add(Strings.F("S_328a3f37a1", "Temperature: {0} C.", t));
-                        if (d.PowerOnHours is { } h) bits.Add(HardwareHealth.FormatHours(h) + ".");
+
+                        if (d.WearPercent is { } w)
+                        {
+                            bits.Add(Strings.F("S_2b70fa476e", "Write life used: {0}%.", w));
+                        }
+
+                        if (d.TemperatureC is { } t)
+                        {
+                            bits.Add(Strings.F("S_328a3f37a1", "Temperature: {0} C.", t));
+                        }
+
+                        if (d.PowerOnHours is { } h)
+                        {
+                            bits.Add(HardwareHealth.FormatHours(h) + ".");
+                        }
+
                         rows.Add(new InsightRow(level, d.Name, string.Join(" ", bits),
                             d.HealthStatus switch { 0 => Strings.Get("S_80ea156e1b", "Healthy"), 1 => Strings.Get("S_e9c4556335", "Warning"), 2 => Strings.Get("S_718edf7593", "Unhealthy"), _ => Strings.Get("S_bc7819b34f", "Unknown") }));
                     }
+
                     if (hw.Battery is { } b)
                     {
                         var (level, text) = HardwareHealth.RateBattery(b.HealthPercent);
@@ -257,7 +380,10 @@ public sealed partial class InsightModel : ObservableObject
                             Strings.F("S_7d35644d85", "Holds {0:N0} mWh when full, against {1:N0} mWh when new. {2}", b.FullChargeMilliwattHours, b.DesignMilliwattHours, text), $"{b.HealthPercent}%"));
                     }
                     else if (!hw.HasBattery)
+                    {
                         rows.Add(new InsightRow(Severity.Skipped, Strings.Get("S_4a9be042af", "Battery"), Strings.Get("S_28e4223733", "This PC has no battery, so there is nothing to measure.")));
+                    }
+
                     return (rows, hw.Notes.ToList(), null);
                 }
 
@@ -268,24 +394,29 @@ public sealed partial class InsightModel : ObservableObject
                     var up = TimeSpan.FromMilliseconds(Environment.TickCount64);
                     rows.Add(new InsightRow(Severity.Skipped, Strings.Get("S_d2dda45372", "Last restart"), Strings.F("S_56ae3ca807", "This PC has been running since {0:d MMM HH:mm}.", DateTime.Now - up), UptimeShort(up)));
                     var startup = StartupScanner.Scan();
-                    int on = startup.Count(s => s.Enabled);
+                    var on = startup.Count(s => s.Enabled);
                     rows.Add(new InsightRow(on > 12 ? Severity.Warn : Severity.Ok, Strings.Get("S_4e6348cec4", "Startup programs"),
                         Strings.F("S_9ef82db2fc", "{0} of {1} startup items are turned on. More of them means a slower sign-in. Manage them in Startup.", on, startup.Count), $"{on} on"));
 
                     var read = BootReader.ReadDirect();
                     var notes = new List<string>();
                     string? action = null;
+
                     if (read.Status == BootReadStatus.Ok)
+                    {
                         rows.AddRange(BootRows(read.Report, startup));
+                    }
                     else
                     {
                         notes.Add(read.Message);
+
                         if (read.Status == BootReadStatus.NeedsAdministrator)
                         {
                             notes.Add(Strings.Get("S_430b3d4e98", "Boot times and per-app impact are not shown until you allow a one-time read."));
                             action = Strings.Get("S_18bc9c2e40", "Read with administrator approval");
                         }
                     }
+
                     return (rows, notes, action);
                 }
 
@@ -298,10 +429,11 @@ public sealed partial class InsightModel : ObservableObject
                 {
                     var rows = new List<InsightRow>();
                     var wifi = await NetworkInfo.ReadWifiAsync(ct);
+
                     if (wifi != null)
                     {
                         var (level, text) = NetworkInfo.RateSignal(wifi.SignalPercent);
-                        string link = string.Join(" · ", new[]
+                        var link = string.Join(" · ", new[]
                         {
                         wifi.RadioType, wifi.Channel != null ? Strings.F("S_b58282bfab", "channel {0}", wifi.Channel) : null,
                         wifi.ReceiveMbps != null ? Strings.F("S_ec5cb01678", "down {0} Mbps", wifi.ReceiveMbps) : null,
@@ -309,8 +441,12 @@ public sealed partial class InsightModel : ObservableObject
                     }.Where(s => !string.IsNullOrEmpty(s)));
                         rows.Add(new InsightRow(level, $"Wi-Fi: {wifi.Ssid}", $"{text} {link}".Trim(), $"{wifi.SignalPercent}%"));
                     }
+
                     foreach (var d in NetworkInfo.ReadDns())
+                    {
                         rows.Add(new InsightRow(Severity.Skipped, Strings.F("S_6eacfddc54", "DNS: {0}", d.Adapter), string.Join(", ", d.Servers), Strings.F("S_649df36bc2", "{0} server(s)", d.Servers.Count)));
+                    }
+
                     return (rows, wifi == null ? [Strings.Get("S_6e4683ab86", "No Wi-Fi connection was found (or Windows is not set to English, which the Wi-Fi reader needs). Wired and DNS details are shown when available.")] : [], Strings.Get("S_a2b1e58a1b", "Test latency"));
                 }
         }
@@ -319,25 +455,31 @@ public sealed partial class InsightModel : ObservableObject
     private static List<InsightRow> BootRows(BootReport report, IReadOnlyList<StartupItem> startup)
     {
         var rows = new List<InsightRow>();
+
         foreach (var b in report.Boots.Take(5))
+        {
             rows.Add(new InsightRow(b.IsDegradation ? Severity.Warn : Severity.Ok,
                 Strings.F("S_e2ae35054a", "Boot on {0:d MMM yyyy HH:mm}", b.TimeUtc.ToLocalTime()),
                 Strings.F("S_fc46688dab", "Windows reached the desktop in {0}, then spent {1} finishing background startup.", BootAnalyzer.Seconds(b.MainPathMs), BootAnalyzer.Seconds(b.PostBootMs)) + (b.IsDegradation ? Strings.Get("Boot_flagged", " Windows flagged this boot as slower than usual.") : ""),
                 BootAnalyzer.Seconds(b.BootMs)));
+        }
+
         foreach (var a in BootAnalyzer.TopApps(report))
         {
-            bool toggle = BootAnalyzer.IsSwitchableInStartup(a, startup);
+            var toggle = BootAnalyzer.IsSwitchableInStartup(a, startup);
             rows.Add(new InsightRow(a.DegradationMs >= 5000 ? Severity.Warn : Severity.Skipped, a.Name,
                 Strings.F("S_b47d907255", "Windows measured this app as adding about {0} to a boot. ", BootAnalyzer.Seconds(a.DegradationMs)) +
                 (toggle ? Strings.Get("S_edb1353510", "You can turn it off in Startup to save about that much. It is Windows' own measurement, so the real saving may differ.") : Strings.Get("S_43b6acbd24", "It is not a startup item you can switch off here.")),
                 $"+{BootAnalyzer.Seconds(a.DegradationMs)}"));
         }
+
         return rows;
     }
 
     private static string UptimeShort(TimeSpan t)
     {
         var (days, hours, minutes) = WinDoctor.Core.Formatting.RelativeTime.Uptime(t);
+
         return days > 0 ? $"{days} d {hours} h" : Strings.F("S_21a0c7a3a8", "{0} h {1} min", hours, minutes);
     }
 }

@@ -6,7 +6,9 @@ using WinDoctor.Core.Processes;
 
 namespace WinDoctor.Features.Processes;
 
-/// <summary>One process in the list. Values update in place so the list does not jump while you read it.</summary>
+/// <summary>
+/// One process in the list. Values update in place so the list does not jump while you read it.
+/// </summary>
 public sealed partial class ProcessRow : ObservableObject
 {
     public ProcessRow(ProcessInfo p)
@@ -55,7 +57,9 @@ public sealed record FactRow(string Label, string Value);
 public sealed record FileRow(string Name, string Path, string SizeText);
 public sealed record ConnectionRow(string Endpoint, string State);
 
-/// <summary>Running processes, and what the selected one is using. Read-only: it never ends or changes a process.</summary>
+/// <summary>
+/// Running processes, and what the selected one is using. Read-only: it never ends or changes a process.
+/// </summary>
 public sealed partial class ProcessesModel : ObservableObject
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(3);
@@ -120,15 +124,29 @@ public sealed partial class ProcessesModel : ObservableObject
         await Task.Delay(1000);
         // Second sample gives real CPU % and a correct "Sort: CPU" order. Skipped if you already searched or picked
         // a process, so the list never reshuffles under your cursor.
-        if (Selected == null && Filter.Length == 0) await RefreshAsync();
-        if (IsLive) _timer.Start();
+        if (Selected == null && Filter.Length == 0)
+        {
+            await RefreshAsync();
+        }
+
+        if (IsLive)
+        {
+            _timer.Start();
+        }
     }
 
     public void Stop() => _timer.Stop();
 
     partial void OnIsLiveChanged(bool value)
     {
-        if (value) _timer.Start(); else _timer.Stop();
+        if (value)
+        {
+            _timer.Start();
+        }
+        else
+        {
+            _timer.Stop();
+        }
     }
 
     partial void OnFilterChanged(string value)
@@ -140,7 +158,9 @@ public sealed partial class ProcessesModel : ObservableObject
     [RelayCommand]
     private void ClearSearch() => Filter = "";
 
-    /// <summary>The empty state shows only when a search hides every row (not while the first read is still running).</summary>
+    /// <summary>
+    /// The empty state shows only when a search hides every row (not while the first read is still running).
+    /// </summary>
     public bool ShowNoMatches => Rows.Count == 0 && Filter.Trim().Length > 0;
     partial void OnSortIndexChanged(int value) => Rebuild();
 
@@ -151,61 +171,124 @@ public sealed partial class ProcessesModel : ObservableObject
         FilesHeader = Strings.Get("S_a356392c64", "Loaded files");
         ConnectionsHeader = Strings.Get("S_9be4660419", "Network connections");
         DetailTitle = value?.ToString() ?? "";
-        if (value != null) _ = LoadDetailAsync(value.Id);
+
+        if (value != null)
+        {
+            _ = LoadDetailAsync(value.Id);
+        }
     }
 
     // ---- list ----
 
-    /// <summary>Re-reads everything and re-sorts. Called by Refresh, search and sort changes.</summary>
+    /// <summary>
+    /// Re-reads everything and re-sorts. Called by Refresh, search and sort changes.
+    /// </summary>
     [RelayCommand]
     public async Task RefreshAsync()
     {
-        if (_busy) return;
+        if (_busy)
+        {
+            return;
+        }
+
         _busy = true;
+
         try
         {
             var snapshot = await Task.Run(_sampler.Sample);
             Merge(snapshot);
             Rebuild();
         }
-        catch (Exception ex) { Status = Strings.F("S_3291331471", "Could not read processes: {0}", ex.Message); }
-        finally { _busy = false; }
+        catch (Exception ex)
+        {
+            Status = Strings.F("S_3291331471", "Could not read processes: {0}", ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
-    /// <summary>Live tick: update values and add or remove rows, but keep the order so the list stays readable.</summary>
+    /// <summary>
+    /// Live tick: update values and add or remove rows, but keep the order so the list stays readable.
+    /// </summary>
     private async Task TickAsync()
     {
-        if (_busy) return;
+        if (_busy)
+        {
+            return;
+        }
+
         _busy = true;
+
         try
         {
             var snapshot = await Task.Run(_sampler.Sample);
             var added = Merge(snapshot);
-            foreach (var row in added.Where(Matches)) Rows.Add(row);
-            for (int i = Rows.Count - 1; i >= 0; i--)
-                if (!_byId.ContainsKey(Rows[i].Id)) Rows.RemoveAt(i);
+
+            foreach (var row in added.Where(Matches))
+            {
+                Rows.Add(row);
+            }
+
+            for (var i = Rows.Count - 1; i >= 0; i--)
+            {
+                if (!_byId.ContainsKey(Rows[i].Id))
+                {
+                    Rows.RemoveAt(i);
+                }
+            }
+
             UpdateStatus();
+
             if (Selected is { } sel)
             {
-                if (_byId.ContainsKey(sel.Id)) await LoadDetailAsync(sel.Id);
-                else Selected = null; // the process ended
+                if (_byId.ContainsKey(sel.Id))
+                {
+                    await LoadDetailAsync(sel.Id);
+                }
+                else
+                {
+                    Selected = null; // the process ended
+                }
             }
         }
-        catch (Exception ex) { Status = Strings.F("S_3291331471", "Could not read processes: {0}", ex.Message); }
-        finally { _busy = false; }
+        catch (Exception ex)
+        {
+            Status = Strings.F("S_3291331471", "Could not read processes: {0}", ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private List<ProcessRow> Merge(IReadOnlyList<ProcessInfo> snapshot)
     {
         var added = new List<ProcessRow>();
         var live = new HashSet<int>();
+
         foreach (var p in snapshot)
         {
             live.Add(p.Id);
-            if (_byId.TryGetValue(p.Id, out var row) && row.Name == p.Name) row.Update(p);
-            else { row = new ProcessRow(p); _byId[p.Id] = row; added.Add(row); }
+
+            if (_byId.TryGetValue(p.Id, out var row) && row.Name == p.Name)
+            {
+                row.Update(p);
+            }
+            else
+            {
+                row = new ProcessRow(p);
+                _byId[p.Id] = row;
+                added.Add(row);
+            }
         }
-        foreach (int gone in _byId.Keys.Where(k => !live.Contains(k)).ToList()) _byId.Remove(gone);
+
+        foreach (var gone in _byId.Keys.Where(k => !live.Contains(k)).ToList())
+        {
+            _byId.Remove(gone);
+        }
+
         return added;
     }
 
@@ -220,8 +303,17 @@ public sealed partial class ProcessesModel : ObservableObject
         var sorted = ProcessListing.Filter(_byId.Values.Select(r => r.Info), Filter, (ProcessSortKey)SortIndex)
             .Select(i => _byId[i.Id]).ToList();
         Rows.Clear();
-        foreach (var r in sorted) Rows.Add(r);
-        if (keep is int id) Selected = Rows.FirstOrDefault(r => r.Id == id) ?? (_byId.ContainsKey(id) ? Selected : null);
+
+        foreach (var r in sorted)
+        {
+            Rows.Add(r);
+        }
+
+        if (keep is int id)
+        {
+            Selected = Rows.FirstOrDefault(r => r.Id == id) ?? (_byId.ContainsKey(id) ? Selected : null);
+        }
+
         UpdateStatus();
     }
 
@@ -238,24 +330,53 @@ public sealed partial class ProcessesModel : ObservableObject
 
     private async Task LoadDetailAsync(int pid)
     {
-        if (_detailBusy) return;
+        if (_detailBusy)
+        {
+            return;
+        }
+
         _detailBusy = true;
+
         try
         {
             var d = await Task.Run(() => ProcessInspector.Describe(pid));
-            if (Selected?.Id != pid) return; // selection moved on while we were reading
-            if (d == null) { Facts.Clear(); Files.Clear(); Connections.Clear(); FilesNote = Strings.Get("S_4a1dd9dbde", "This process has ended."); return; }
+
+            if (Selected?.Id != pid)
+            {
+                return; // selection moved on while we were reading
+            }
+
+            if (d == null)
+            {
+                Facts.Clear();
+                Files.Clear();
+                Connections.Clear();
+                FilesNote = Strings.Get("S_4a1dd9dbde", "This process has ended.");
+
+                return;
+            }
+
             Apply(d);
         }
-        catch (Exception ex) { FilesNote = Strings.F("S_faf159d26d", "Could not read this process: {0}", ex.Message); }
-        finally { _detailBusy = false; }
+        catch (Exception ex)
+        {
+            FilesNote = Strings.F("S_faf159d26d", "Could not read this process: {0}", ex.Message);
+        }
+        finally
+        {
+            _detailBusy = false;
+        }
     }
 
     private void Apply(ProcessDetail d)
     {
         var facts = new List<FactRow>();
         // The command line already starts with the program path, so only list the program on its own when there is none.
-        if (string.IsNullOrWhiteSpace(d.CommandLine)) facts.Add(new(Strings.Get("Facts_program", "Program"), d.Path ?? Strings.Get("S_7a8d4c726b", "Not available (protected process)")));
+        if (string.IsNullOrWhiteSpace(d.CommandLine))
+        {
+            facts.Add(new(Strings.Get("Facts_program", "Program"), d.Path ?? Strings.Get("S_7a8d4c726b", "Not available (protected process)")));
+        }
+
         facts.AddRange(new FactRow[]
         {
             new(Strings.Get("Facts_started", "Started"), d.StartTimeUtc is { } s ? s.ToLocalTime().ToString("g") : Strings.Get("S_bc7819b34f", "Unknown")),
@@ -263,7 +384,12 @@ public sealed partial class ProcessesModel : ObservableObject
             new(Strings.Get("Facts_memory", "Memory"), Strings.F("Facts_memoryValue", "{0} in use, {1} private", FileSize.Format(d.WorkingSetBytes), FileSize.Format(d.PrivateBytes))),
             new(Strings.Get("Facts_activity", "Activity"), Strings.F("S_469bead54b", "{0} threads, {1} handles", d.Threads, d.Handles)),
         });
-        if (!string.IsNullOrWhiteSpace(d.CommandLine)) facts.Add(new(Strings.Get("S_f6fe35e209", "Command line"), d.CommandLine!));
+
+        if (!string.IsNullOrWhiteSpace(d.CommandLine))
+        {
+            facts.Add(new(Strings.Get("S_f6fe35e209", "Command line"), d.CommandLine!));
+        }
+
         Replace(Facts, facts);
 
         Replace(Files, d.Files.Select(f => new FileRow(f.Name, f.Path, f.SizeBytes > 0 ? FileSize.Format(f.SizeBytes) : "")));
@@ -279,8 +405,17 @@ public sealed partial class ProcessesModel : ObservableObject
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
     {
         var list = items.ToList();
-        if (target.SequenceEqual(list)) return; // live ticks: do not reset the scroll position when nothing changed
+
+        if (target.SequenceEqual(list))
+        {
+            return; // live ticks: do not reset the scroll position when nothing changed
+        }
+
         target.Clear();
-        foreach (var i in list) target.Add(i);
+
+        foreach (var i in list)
+        {
+            target.Add(i);
+        }
     }
 }

@@ -17,14 +17,16 @@ public static class HealthScore
 
     public static HealthScoreResult Compute(Severity live, IReadOnlyList<CheckResult>? checks)
     {
-        int score = 100;
+        var score = 100;
         int crit = 0, warn = 0;
+
         if (checks != null)
         {
             crit = checks.Count(c => c.Severity == Severity.Critical);
             warn = checks.Count(c => c.Severity == Severity.Warn);
             score -= crit * CriticalCheckPenalty + warn * WarnCheckPenalty;
         }
+
         score -= live switch { Severity.Critical => LiveCriticalPenalty, Severity.Warn => LiveWarnPenalty, _ => 0 };
         score = Math.Clamp(score, 0, 100);
 
@@ -32,7 +34,7 @@ public static class HealthScore
             : warn > 0 || live == Severity.Warn || score < 85 ? Severity.Warn
             : Severity.Ok;
 
-        string headline = level switch
+        var headline = level switch
         {
             Severity.Critical => "Needs attention",
             Severity.Warn => "Mostly fine",
@@ -40,16 +42,23 @@ public static class HealthScore
         };
 
         string verdict;
+
         if (checks == null)
+        {
             verdict = level == Severity.Ok
                 ? "Nothing is slowing your PC right now. Run a scan to check the deeper things."
                 : "Your PC is under load right now. Run a scan to see what else needs attention.";
+        }
         else if (crit + warn == 0)
+        {
             verdict = level == Severity.Ok
                 ? $"All {checks.Count(c => c.Severity != Severity.Skipped)} checks passed."
                 : "Checks passed, but your PC is busy right now.";
+        }
         else
+        {
             verdict = $"{Plural(crit, "critical issue")} and {Plural(warn, "warning")} found. Review them in Checks.";
+        }
 
         return new HealthScoreResult(score, level, headline, verdict);
     }

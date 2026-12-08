@@ -3,7 +3,9 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Checks;
 
-/// <summary>Physical disk health (the Windows counterpart of the SMART status check).</summary>
+/// <summary>
+/// Physical disk health (the Windows counterpart of the SMART status check).
+/// </summary>
 public sealed class DiskHealthCheck : IDoctorCheck
 {
     public string Id => "disk-health";
@@ -34,22 +36,32 @@ public sealed class DiskHealthCheck : IDoctorCheck
     public CheckResult Evaluate(IReadOnlyList<(string Name, ushort Health)> disks)
     {
         if (disks.Count == 0)
+        {
             return new CheckResult(Id, Title, Severity.Skipped, "No physical disks reported.");
+        }
 
-        string detail = string.Join(Environment.NewLine, disks.Select(d => $"{d.Name}: {Label(d.Health)}"));
+        var detail = string.Join(Environment.NewLine, disks.Select(d => $"{d.Name}: {Label(d.Health)}"));
         var bad = disks.Where(d => d.Health == 2).ToList();
         var warn = disks.Where(d => d.Health == 1).ToList();
 
         if (bad.Count > 0)
+        {
             return new CheckResult(Id, Title, Severity.Critical,
                 $"{bad[0].Name} reports Unhealthy. Back up now.", detail,
                 "Back up your data immediately, then replace the drive.");
+        }
+
         if (warn.Count > 0)
+        {
             return new CheckResult(Id, Title, Severity.Warn,
                 $"{warn[0].Name} reports a warning.", detail,
                 "Back up your data and check the drive vendor's tool.");
+        }
+
         if (disks.All(d => d.Health == 5))
+        {
             return new CheckResult(Id, Title, Severity.Skipped, "Disk health status is unknown.", detail);
+        }
 
         return new CheckResult(Id, Title, Severity.Ok,
             disks.Count == 1 ? "Disk is healthy." : $"All {disks.Count} disks are healthy.", detail);

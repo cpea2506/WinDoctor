@@ -17,7 +17,11 @@ public class ProcessTests
         Assert.All(first, p => Assert.Equal(0, p.CpuPercent)); // no baseline yet
 
         var end = DateTime.UtcNow.AddMilliseconds(300);
-        while (DateTime.UtcNow < end) { } // burn a little CPU so the delta is measurable
+
+        while (DateTime.UtcNow < end)
+        {
+        }
+        // burn a little CPU so the delta is measurable
         var second = sampler.Sample();
         var me = second.Single(p => p.Id == Environment.ProcessId);
         Assert.InRange(me.CpuPercent, 0, 100);
@@ -49,13 +53,17 @@ public class ProcessTests
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
+
         try
         {
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             var d = ProcessInspector.Describe(Environment.ProcessId)!;
             Assert.Contains(d.Connections, c => c.LocalPort == port && c.IsListening && c.LocalAddress == "127.0.0.1");
         }
-        finally { listener.Stop(); }
+        finally
+        {
+            listener.Stop();
+        }
     }
 
     [Fact]
@@ -63,16 +71,20 @@ public class ProcessTests
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
+
         try
         {
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             using var client = new TcpClient();
             client.Connect(IPAddress.Loopback, port);
             using var server = listener.AcceptTcpClient();
             var d = ProcessInspector.Describe(Environment.ProcessId)!;
             Assert.Contains(d.Connections, c => c.RemotePort == port && c.State == "Established");
         }
-        finally { listener.Stop(); }
+        finally
+        {
+            listener.Stop();
+        }
     }
 
     [Fact]
@@ -80,7 +92,12 @@ public class ProcessTests
     {
         // PID 4 is "System"; its modules cannot be read, but Describe must still answer.
         var d = ProcessInspector.Describe(4);
-        if (d == null) return; // not present on this machine
+
+        if (d == null)
+        {
+            return; // not present on this machine
+        }
+
         Assert.Equal(4, d.Id);
         Assert.True(d.Files.Count > 0 || d.FilesError != null); // either readable, or it says why not
     }

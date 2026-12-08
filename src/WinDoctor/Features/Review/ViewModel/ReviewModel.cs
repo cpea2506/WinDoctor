@@ -26,12 +26,25 @@ public sealed partial class ReviewModel : ObservableObject
         ResultMessage = "";
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IsScanning)) _taskbar.SetBusy(IsScanning);
-            if (e.PropertyName is nameof(IsBusy) or nameof(HasSelection)) NotifyCommands();
+            if (e.PropertyName == nameof(IsScanning))
+            {
+                _taskbar.SetBusy(IsScanning);
+            }
+
+            if (e.PropertyName is nameof(IsBusy) or nameof(HasSelection))
+            {
+                NotifyCommands();
+            }
         };
         Rows.CollectionChanged += (_, e) =>
         {
-            if (e.NewItems != null) foreach (ReviewRow r in e.NewItems) r.PropertyChanged += OnRowChanged;
+            if (e.NewItems != null)
+            {
+                foreach (ReviewRow r in e.NewItems)
+                {
+                    r.PropertyChanged += OnRowChanged;
+                }
+            }
         };
     }
 
@@ -63,7 +76,10 @@ public sealed partial class ReviewModel : ObservableObject
 
     private void OnRowChanged(object? s, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ReviewRow.IsSelected)) UpdateSelection();
+        if (e.PropertyName == nameof(ReviewRow.IsSelected))
+        {
+            UpdateSelection();
+        }
     }
 
     private void UpdateSelection()
@@ -86,26 +102,47 @@ public sealed partial class ReviewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanScan))]
     public async Task ScanAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+        {
+            return;
+        }
+
         IsBusy = true; HasResult = false; Status = Strings.Get("S_36c4a06fc2", "Scanning…");
         ShowLoading = Rows.Count == 0; IsEmpty = false; IsScanning = true;
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
+
         try
         {
-            var progress = new Progress<string>(s => { if (IsBusy) Status = s; });
+            var progress = new Progress<string>(s => { if (IsBusy) { Status = s; } });
             var scan = await _source.ScanAsync(progress, ct);
             Rows.ReplaceAll(scan.Rows);
-            foreach (var r in scan.Rows) r.PropertyChanged += OnRowChanged; // a Reset carries no NewItems, so subscribe here
+
+            foreach (var r in scan.Rows)
+            {
+                r.PropertyChanged += OnRowChanged; // a Reset carries no NewItems, so subscribe here
+            }
+
             HasScanned = true;
             IsEmpty = scan.Rows.Count == 0 && scan.Problem == null;
             Status = scan.Problem ?? _source.Summarize(scan);
             UpdateSelection();
         }
-        catch (OperationCanceledException) { Status = Strings.Get("S_0e33a6eb0e", "Scan cancelled."); }
-        catch (Exception ex) { Status = Strings.F("S_d55f05f713", "Scan failed: {0}", ex.Message); }
-        finally { IsBusy = false; ShowLoading = false; IsScanning = false; }
+        catch (OperationCanceledException)
+        {
+            Status = Strings.Get("S_0e33a6eb0e", "Scan cancelled.");
+        }
+        catch (Exception ex)
+        {
+            Status = Strings.F("S_d55f05f713", "Scan failed: {0}", ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+            ShowLoading = false;
+            IsScanning = false;
+        }
     }
 
     private bool CanScan() => !IsBusy;
@@ -115,10 +152,16 @@ public sealed partial class ReviewModel : ObservableObject
 
     public void CancelScan() => _cts?.Cancel();
 
-    /// <summary>Adds a dropped folder (reading only) and scans again. Removal still goes through the same guards.</summary>
+    /// <summary>
+    /// Adds a dropped folder (reading only) and scans again. Removal still goes through the same guards.
+    /// </summary>
     public async Task AddRootAsync(string folder)
     {
-        if (!AcceptsDrops || IsBusy || !_source.AddRoot(folder)) return;
+        if (!AcceptsDrops || IsBusy || !_source.AddRoot(folder))
+        {
+            return;
+        }
+
         await ScanAsync();
     }
 
@@ -127,17 +170,27 @@ public sealed partial class ReviewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task RemoveAsync()
     {
-        string title = Strings.F("Dialog_question", "{0}?", ActionText);
-        if (!await _dialogs.ConfirmAsync(title, _source.ConfirmBody(SelectedCount, SelectedBytes), ActionText)) return;
+        var title = Strings.F("Dialog_question", "{0}?", ActionText);
+
+        if (!await _dialogs.ConfirmAsync(title, _source.ConfirmBody(SelectedCount, SelectedBytes), ActionText))
+        {
+            return;
+        }
+
         await RunAsync((rows, progress) => _source.RemoveAsync(rows, progress));
     }
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task SecondaryAsync()
     {
-        string title = Strings.F("Dialog_question", "{0}?", SecondaryText);
-        string body = Strings.F("S_bd04d9b96f", "{0} item(s) that WinDoctor disabled will be set back to how they were. Windows asks for administrator approval.", SelectedCount);
-        if (!await _dialogs.ConfirmAsync(title, body, SecondaryText)) return;
+        var title = Strings.F("Dialog_question", "{0}?", SecondaryText);
+        var body = Strings.F("S_bd04d9b96f", "{0} item(s) that WinDoctor disabled will be set back to how they were. Windows asks for administrator approval.", SelectedCount);
+
+        if (!await _dialogs.ConfirmAsync(title, body, SecondaryText))
+        {
+            return;
+        }
+
         await RunAsync((rows, progress) => _source.SecondaryAsync(rows, progress));
     }
 
@@ -145,27 +198,42 @@ public sealed partial class ReviewModel : ObservableObject
 
     public void SelectAll(bool on)
     {
-        foreach (var r in Rows.Where(r => r.IsEnabled)) r.IsSelected = on;
+        foreach (var r in Rows.Where(r => r.IsEnabled))
+        {
+            r.IsSelected = on;
+        }
     }
 
     private async Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, Task<ReviewResult>> action)
     {
-        if (IsBusy || !HasSelection) return;
+        if (IsBusy || !HasSelection)
+        {
+            return;
+        }
+
         IsBusy = true; HasResult = false;
         ReviewResult result;
+
         try
         {
             var progress = new Progress<string>(s => Status = s);
             result = await action(Rows.Where(r => r.IsSelected).ToList(), progress);
         }
-        catch (Exception ex) { result = new ReviewResult(Strings.F("S_e2ace6b4d0", "Could not finish: {0}", ex.Message), NoticeLevel.Error); }
-        finally { IsBusy = false; }
+        catch (Exception ex)
+        {
+            result = new ReviewResult(Strings.F("S_e2ace6b4d0", "Could not finish: {0}", ex.Message), NoticeLevel.Error);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
 
         ShowResult(result);
+
         if (result.Rescan)
         {
             // Look again so the list reflects what changed, but keep the message the user is reading.
-            string msg = ResultMessage; var sev = ResultSeverity;
+            var msg = ResultMessage; var sev = ResultSeverity;
             await ScanAsync();
             ResultMessage = msg; ResultSeverity = sev; HasResult = true;
         }

@@ -7,7 +7,9 @@ public sealed class StartupRow(StartupItem item)
     public StartupItem Item { get; } = item;
     public string Name => Item.Name;
     public string Command => Item.Command;
-    /// <summary>The program this entry starts, for Open location and Properties.</summary>
+    /// <summary>
+    /// The program this entry starts, for Open location and Properties.
+    /// </summary>
     public string PathForMenu { get; } = ResolveExe(item.Command);
     public bool HasMenuPath => File.Exists(PathForMenu);
     private static string ResolveExe(string command) =>

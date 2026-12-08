@@ -33,7 +33,7 @@ public class GuardTests
     public void User_file_rules()
     {
         using var d = new TempDir(); // acts as the profile
-        string ok = d.File(@"Downloads\big.iso");
+        var ok = d.File(@"Downloads\big.iso");
         Assert.Null(DeletionGuard.RejectUserFile(ok, d.Path));
         Assert.NotNull(DeletionGuard.RejectUserFile(Path.Combine(d.Path, "Downloads"), d.Path)); // known folder itself
         Assert.NotNull(DeletionGuard.RejectUserFile(d.File(@"AppData\Local\x.db"), d.Path));
@@ -41,4 +41,3 @@ public class GuardTests
         Assert.NotNull(DeletionGuard.RejectUserFile(Path.Combine(d.Path, @"Downloads\gone.bin"), d.Path));
     }
 }
-

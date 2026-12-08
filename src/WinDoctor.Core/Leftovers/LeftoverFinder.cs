@@ -40,20 +40,33 @@ public static class LeftoverFinder
 
     public static bool IsProtected(string folderName)
     {
-        string n = Normalize(folderName);
+        var n = Normalize(folderName);
         return n.Length < 3 || ProtectedNames.Contains(n) || n.StartsWith("microsoft") || n.StartsWith("windows")
             || n.StartsWith("regid") || folderName.StartsWith('.');
     }
 
-    /// <summary>True when some installed app, publisher, install folder or running process resembles the folder name.</summary>
+    /// <summary>
+    /// True when some installed app, publisher, install folder or running process resembles the folder name.
+    /// </summary>
     public static bool LooksInstalled(string folderName, IReadOnlyCollection<string> installedNormalized)
     {
-        string f = Normalize(folderName);
+        var f = Normalize(folderName);
         foreach (var s in installedNormalized)
         {
-            if (s.Length < 3) continue;
-            if (s.Contains(f, StringComparison.Ordinal)) return true;
-            if (s.Length >= 4 && f.Contains(s, StringComparison.Ordinal)) return true;
+            if (s.Length < 3)
+            {
+                continue;
+            }
+
+            if (s.Contains(f, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (s.Length >= 4 && f.Contains(s, StringComparison.Ordinal))
+            {
+                return true;
+            }
         }
         return false;
     }
@@ -61,7 +74,7 @@ public static class LeftoverFinder
     public static HashSet<string> InstalledNames()
     {
         var set = new HashSet<string>();
-        void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) set.Add(Normalize(v)); }
+        void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) { set.Add(Normalize(v)); } }
 
         foreach (var (hive, path) in new[]
         {
@@ -73,17 +86,25 @@ public static class LeftoverFinder
             try
             {
                 using var k = hive.OpenSubKey(path);
-                if (k == null) continue;
+                if (k == null)
+                {
+                    continue;
+                }
+
                 foreach (var sub in k.GetSubKeyNames())
                 {
                     using var a = k.OpenSubKey(sub);
                     Add(a?.GetValue("DisplayName") as string);
                     Add(a?.GetValue("Publisher") as string);
                     if (a?.GetValue("InstallLocation") is string { Length: > 0 } loc)
+                    {
                         Add(System.IO.Path.GetFileName(loc.TrimEnd('\\')));
+                    }
                 }
             }
-            catch { }
+            catch
+            {
+            }
         }
 
         foreach (var pf in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
@@ -91,12 +112,26 @@ public static class LeftoverFinder
             try
             {
                 foreach (var d in Directory.EnumerateDirectories(Environment.GetFolderPath(pf)))
+                {
                     Add(System.IO.Path.GetFileName(d));
+                }
             }
-            catch { }
+            catch
+            {
+            }
         }
 
-        try { foreach (var p in Process.GetProcesses()) { Add(p.ProcessName); p.Dispose(); } } catch { }
+        try
+        {
+            foreach (var p in Process.GetProcesses())
+            {
+                Add(p.ProcessName);
+                p.Dispose();
+            }
+        }
+        catch
+        {
+        }
 
         // Command-line tools on PATH (lazygit, bat, ...) are installed even when no process is running.
         foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
@@ -104,17 +139,25 @@ public static class LeftoverFinder
             try
             {
                 foreach (var f in Directory.EnumerateFiles(Environment.ExpandEnvironmentVariables(dir.Trim()), "*.exe"))
+                {
                     Add(System.IO.Path.GetFileNameWithoutExtension(f));
+                }
             }
-            catch { }
+            catch
+            {
+            }
         }
         try
         {
             foreach (var d in Directory.EnumerateDirectories(
                 System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")))
+            {
                 Add(System.IO.Path.GetFileName(d));
+            }
         }
-        catch { }
+        catch
+        {
+        }
         return set;
     }
 
@@ -127,22 +170,43 @@ public static class LeftoverFinder
 
         foreach (var root in roots ?? Roots())
         {
-            if (!Directory.Exists(root)) continue;
+            if (!Directory.Exists(root))
+            {
+                continue;
+            }
+
             foreach (var d in new DirectoryInfo(root).EnumerateDirectories())
             {
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    if (d.Attributes.HasFlag(FileAttributes.ReparsePoint) || d.Attributes.HasFlag(FileAttributes.System)) continue;
-                    if (IsProtected(d.Name) || LooksInstalled(d.Name, installed)) continue;
+                    if (d.Attributes.HasFlag(FileAttributes.ReparsePoint) || d.Attributes.HasFlag(FileAttributes.System))
+                    {
+                        continue;
+                    }
+
+                    if (IsProtected(d.Name) || LooksInstalled(d.Name, installed))
+                    {
+                        continue;
+                    }
                     // A folder's own timestamp only changes when direct children do, so look at the files inside.
                     var newest = FileSize.NewestWrite(d.FullName);
-                    if ((now - newest).TotalDays < MinAgeDays) continue;
-                    long size = FileSize.Of(d.FullName);
-                    if (size == 0) continue;
+                    if ((now - newest).TotalDays < MinAgeDays)
+                    {
+                        continue;
+                    }
+
+                    var size = FileSize.Of(d.FullName);
+                    if (size == 0)
+                    {
+                        continue;
+                    }
+
                     result.Add(new LeftoverFolder(d.FullName, d.Name, size, newest));
                 }
-                catch { }
+                catch
+                {
+                }
             }
         }
         return result.OrderByDescending(r => r.Bytes).ToList();

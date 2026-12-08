@@ -8,7 +8,9 @@ public static class KnownFolders
 
     public static string UserProfile => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    /// <summary>The real Downloads folder (it can be relocated, so it is not simply Profile\Downloads).</summary>
+    /// <summary>
+    /// The real Downloads folder (it can be relocated, so it is not simply Profile\Downloads).
+    /// </summary>
     public static string Downloads
     {
         get
@@ -17,10 +19,20 @@ public static class KnownFolders
             {
                 if (SHGetKnownFolderPath(DownloadsId, 0, IntPtr.Zero, out var p) == 0)
                 {
-                    try { return Marshal.PtrToStringUni(p)!; } finally { Marshal.FreeCoTaskMem(p); }
+                    try
+                    {
+                        return Marshal.PtrToStringUni(p)!;
+                    }
+                    finally
+                    {
+                        Marshal.FreeCoTaskMem(p);
+                    }
                 }
             }
-            catch { }
+            catch
+            {
+            }
+
             return Path.Combine(UserProfile, "Downloads");
         }
     }

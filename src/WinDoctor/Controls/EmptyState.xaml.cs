@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace WinDoctor.Controls;
 
-/// <summary>Icon, title, one-line explanation and an optional next action. Used when a list has nothing to show.</summary>
+/// <summary>
+/// Icon, title, one-line explanation and an optional next action. Used when a list has nothing to show.
+/// </summary>
 public sealed partial class EmptyState : UserControl
 {
     public static readonly DependencyProperty GlyphProperty = DependencyProperty.Register(
@@ -16,7 +18,7 @@ public sealed partial class EmptyState : UserControl
         nameof(ActionText), typeof(string), typeof(EmptyState), new PropertyMetadata("", (d, e) =>
         {
             var s = (EmptyState)d;
-            string t = (string)e.NewValue;
+            var t = (string)e.NewValue;
             s.ActionButton.Content = t;
             s.ActionButton.Visibility = t.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }));

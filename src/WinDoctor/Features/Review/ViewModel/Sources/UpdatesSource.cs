@@ -3,7 +3,9 @@ using WinDoctor.Core.Updates;
 
 namespace WinDoctor.Features.Review;
 
-/// <summary>Apps with a newer version in winget. Ticked ones are updated one at a time; nothing runs until the user confirms.</summary>
+/// <summary>
+/// Apps with a newer version in winget. Ticked ones are updated one at a time; nothing runs until the user confirms.
+/// </summary>
 public sealed class UpdatesSource : ReviewSource
 {
     private string? _problem;
@@ -27,6 +29,7 @@ public sealed class UpdatesSource : ReviewSource
             ValueText = p.Available.Length > 0 ? $"{p.Version} → {p.Available}" : p.Version,
             Payload = p,
         }).ToList();
+
         return new ReviewScan(rows, _problem);
     }
 
@@ -42,13 +45,24 @@ public sealed class UpdatesSource : ReviewSource
     {
         int ok = 0, failed = 0, n = 0;
         var failedNames = new List<string>();
+
         foreach (var row in chosen)
         {
             var pkg = (WingetPackage)row.Payload!;
             progress.Report(Strings.F("S_2a66d65d1c", "Updating {0} ({1} of {2})…", pkg.Name, ++n, chosen.Count));
-            int code = await WingetUpgrades.UpgradeAsync(pkg.Id);
-            if (code == 0) ok++; else { failed++; failedNames.Add(pkg.Name); }
+            var code = await WingetUpgrades.UpgradeAsync(pkg.Id);
+
+            if (code == 0)
+            {
+                ok++;
+            }
+            else
+            {
+                failed++;
+                failedNames.Add(pkg.Name);
+            }
         }
+
         return failed == 0
             ? new ReviewResult(Strings.F("S_6ecdb6c822", "Updated {0} app(s).", ok), NoticeLevel.Success)
             : new ReviewResult(Strings.F("S_d5a931b663", "Updated {0} app(s). {1} did not finish ({2}). They may be open, or need administrator approval; try again after closing them.", ok, failed, string.Join(", ", failedNames.Take(3))), NoticeLevel.Warning);

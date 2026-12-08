@@ -2,7 +2,9 @@ namespace WinDoctor.Core.Downloads;
 
 public sealed record LargeFile(string Path, string Name, long Bytes, DateTime ModifiedUtc);
 
-/// <summary>Big files you have not touched in a long time, in your personal folders only.</summary>
+/// <summary>
+/// Big files you have not touched in a long time, in your personal folders only.
+/// </summary>
 public static class LargeOldFiles
 {
     public const long MinBytes = 100L * 1024 * 1024;
@@ -24,16 +26,32 @@ public static class LargeOldFiles
             foreach (var f in new DirectoryInfo(folder).EnumerateFiles("*", Cleaning.FileSize.Recursive))
             {
                 ct.ThrowIfCancellationRequested();
+
                 try
                 {
-                    if (f.Length < minBytes || (f.Attributes & CloudOnly) != 0) continue;
+                    if (f.Length < minBytes || (f.Attributes & CloudOnly) != 0)
+                    {
+                        continue;
+                    }
+
                     var newest = f.LastWriteTimeUtc > f.LastAccessTimeUtc ? f.LastWriteTimeUtc : f.LastAccessTimeUtc;
-                    if ((now - newest).TotalDays < minAgeDays) continue;
-                    if (seen.Add(f.FullName)) found.Add(new LargeFile(f.FullName, f.Name, f.Length, newest));
+
+                    if ((now - newest).TotalDays < minAgeDays)
+                    {
+                        continue;
+                    }
+
+                    if (seen.Add(f.FullName))
+                    {
+                        found.Add(new LargeFile(f.FullName, f.Name, f.Length, newest));
+                    }
                 }
-                catch { }
+                catch
+                {
+                }
             }
         }
+
         return found.OrderByDescending(f => f.Bytes).Take(MaxResults).ToList();
     }
 }

@@ -18,7 +18,7 @@ public class SettingsTests
     public void Round_trips_and_survives_corruption()
     {
         using var d = new TempDir();
-        string path = Path.Combine(d.Path, "sub", "settings.json");
+        var path = Path.Combine(d.Path, "sub", "settings.json");
         var s = new AppSettings { Nudges = true, ShowInTray = false, DismissedUpdate = "1.2.0", LastUpdateCheckUtc = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc) };
         Assert.True(s.Save(path));
         var back = AppSettings.Load(path);
@@ -39,4 +39,3 @@ public class SettingsTests
         Assert.False(new AppSettings { CheckForUpdates = false }.UpdateCheckDue(now));
     }
 }
-

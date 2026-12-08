@@ -55,4 +55,3 @@ public class HealthScoreTests
         Assert.Equal(100, HealthScore.Compute(Severity.Ok, [R(Severity.Skipped), R(Severity.Ok)]).Score);
     }
 }
-

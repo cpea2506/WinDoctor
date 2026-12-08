@@ -16,4 +16,3 @@ public class LargeOldTests
         Assert.Equal("big-old.bin", r.Single().Name);
     }
 }
-

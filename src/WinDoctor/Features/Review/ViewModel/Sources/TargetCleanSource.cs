@@ -4,7 +4,9 @@ namespace WinDoctor.Features.Review;
 
 public enum TargetFlavor { Clean, Developer, Browsers }
 
-/// <summary>Cache locations that apps rebuild (temp files, developer caches, browser caches). Removal deletes permanently, one guarded entry at a time.</summary>
+/// <summary>
+/// Cache locations that apps rebuild (temp files, developer caches, browser caches). Removal deletes permanently, one guarded entry at a time.
+/// </summary>
 public sealed class TargetCleanSource(TargetFlavor flavor) : ReviewSource
 {
     public override bool IsPermanent => true;
@@ -58,21 +60,24 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : ReviewSource
             ct.ThrowIfCancellationRequested();
             progress.Report(Strings.F("S_944f377a2a", "Checking {0}…", t.Title));
             var c = CleanRules.Scan(t);
-            bool usable = c.SkipReason == null;
-            string detail = flavor == TargetFlavor.Browsers
+            var usable = c.SkipReason == null;
+            var detail = flavor == TargetFlavor.Browsers
                 ? (usable ? t.Description : $"{t.Description} {c.SkipReason}") + ExtensionText(profiles, t)
                 : usable
                     ? $"{t.Description}{(t.RequiresAdmin ? Strings.Get("Review_needsAdmin", " (asks for administrator approval)") : "")}"
                     : $"{t.Description} {c.SkipReason}";
+
             return new ReviewRow { Title = t.Title, Detail = detail, Bytes = c.Bytes, IsEnabled = usable, Payload = c };
         }).Where(r => !r.IsEnabled || ((CleanCandidate)r.Payload!).Children.Count > 0).OrderByDescending(r => r.Bytes).ToList();
+
         return new ReviewScan(rows);
     }, ct);
 
     private static string ExtensionText(IReadOnlyList<BrowserProfile> profiles, CleanTarget t)
     {
         var mine = profiles.Where(p => t.Title.StartsWith(p.Browser, StringComparison.Ordinal)).ToList();
-        int ext = mine.Sum(p => p.Extensions.Count);
+        var ext = mine.Sum(p => p.Extensions.Count);
+
         return ext > 0
             ? Strings.F("S_cf3d43c73b", " {0} extension(s) installed: {1}{2}.", ext, string.Join(", ", mine.SelectMany(p => p.Extensions).Take(6)), ext > 6 ? ", …" : "")
             : "";

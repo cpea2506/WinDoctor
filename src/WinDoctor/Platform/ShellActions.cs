@@ -3,7 +3,9 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace WinDoctor.Platform;
 
-/// <summary>The standard shell actions on a file or folder: open its location, copy its path, show its Properties.</summary>
+/// <summary>
+/// The standard shell actions on a file or folder: open its location, copy its path, show its Properties.
+/// </summary>
 public static class ShellActions
 {
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -26,22 +28,36 @@ public static class ShellActions
 
     public static void OpenLocation(string? path)
     {
-        if (!Exists(path)) return;
+        if (!Exists(path))
+        {
+            return;
+        }
+
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe") { ArgumentList = { "/select," + path }, UseShellExecute = false });
     }
 
     public static void Copy(string? text)
     {
-        if (string.IsNullOrEmpty(text)) return;
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
         var data = new DataPackage();
         data.SetText(text);
         Clipboard.SetContent(data);
     }
 
-    /// <summary>The same Properties window Explorer shows.</summary>
+    /// <summary>
+    /// The same Properties window Explorer shows.
+    /// </summary>
     public static void ShowProperties(string? path)
     {
-        if (!Exists(path)) return;
+        if (!Exists(path))
+        {
+            return;
+        }
+
         var info = new ShellExecuteInfo
         {
             cbSize = Marshal.SizeOf<ShellExecuteInfo>(),

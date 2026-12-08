@@ -2,7 +2,9 @@ using System.Diagnostics;
 
 namespace WinDoctor.Core.Cleaning;
 
-/// <summary>A cache location that Windows or an app rebuilds on demand. Only its direct children are ever removed.</summary>
+/// <summary>
+/// A cache location that Windows or an app rebuilds on demand. Only its direct children are ever removed.
+/// </summary>
 public sealed record CleanTarget(
     string Id,
     string Title,
@@ -22,9 +24,9 @@ public static class CleanRules
 {
     public static IReadOnlyList<CleanTarget> Defaults()
     {
-        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        string temp = Path.GetTempPath();
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var temp = Path.GetTempPath();
 
         return
         [
@@ -43,12 +45,14 @@ public static class CleanRules
         ];
     }
 
-    /// <summary>Package and build caches. Tools download them again when needed, so deleting is safe but the next build is slower.</summary>
+    /// <summary>
+    /// Package and build caches. Tools download them again when needed, so deleting is safe but the next build is slower.
+    /// </summary>
     public static IReadOnlyList<CleanTarget> DeveloperTargets()
     {
-        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
         return
         [
@@ -69,29 +73,44 @@ public static class CleanRules
         ];
     }
 
-    /// <summary>Lists what a cleanup would remove. Reads only; deletes nothing.</summary>
+    /// <summary>
+    /// Lists what a cleanup would remove. Reads only; deletes nothing.
+    /// </summary>
     public static CleanCandidate Scan(CleanTarget target, Func<string, bool>? isRunning = null)
     {
         isRunning ??= name => Process.GetProcessesByName(name).Length > 0;
 
         var blocker = target.BlockingProcesses?.FirstOrDefault(isRunning);
         if (blocker != null)
+        {
             return new CleanCandidate(target, [], $"{blocker} is running. Close it to include this.");
+        }
 
         var children = new List<ChildEntry>();
         foreach (var root in target.Roots)
         {
-            if (!Directory.Exists(root)) continue;
+            if (!Directory.Exists(root))
+            {
+                continue;
+            }
+
             try
             {
                 foreach (var e in new DirectoryInfo(root).EnumerateFileSystemInfos())
                 {
-                    if (e.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
-                    bool dir = e is DirectoryInfo;
+                    if (e.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    {
+                        continue;
+                    }
+
+                    var dir = e is DirectoryInfo;
                     children.Add(new ChildEntry(e.FullName, FileSize.Of(e.FullName), dir));
                 }
             }
-            catch { /* unreadable root: show nothing for it */ }
+            catch
+            {
+                /* unreadable root: show nothing for it */
+            }
         }
         return new CleanCandidate(target, children, null);
     }

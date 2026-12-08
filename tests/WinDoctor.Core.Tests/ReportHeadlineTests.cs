@@ -26,4 +26,3 @@ public class ReportHeadlineTests
     public void Html_report_without_headline_still_works() =>
         Assert.Contains("WinDoctor report", ReportWriter.ToHtml([], DateTime.Now, "PC", "Windows"));
 }
-

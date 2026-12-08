@@ -10,13 +10,17 @@ public enum WingetStatus { Ok, NotInstalled, Failed }
 
 public sealed record WingetListResult(WingetStatus Status, IReadOnlyList<WingetPackage> Packages, string Message);
 
-/// <summary>Lists and installs app updates through the Windows Package Manager. Nothing runs until the user picks packages and confirms.</summary>
+/// <summary>
+/// Lists and installs app updates through the Windows Package Manager. Nothing runs until the user picks packages and confirms.
+/// </summary>
 public static partial class WingetUpgrades
 {
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}$")]
     private static partial Regex IdRegex();
 
-    /// <summary>Package ids are passed to a process, so only plain id characters are accepted.</summary>
+    /// <summary>
+    /// Package ids are passed to a process, so only plain id characters are accepted.
+    /// </summary>
     public static bool IsSafeId(string id) => IdRegex().IsMatch(id);
 
     /// <summary>
@@ -31,15 +35,22 @@ public static partial class WingetUpgrades
 
         foreach (var raw in output.Replace("\r\n", "\n").Split('\n'))
         {
-            string line = raw.Contains('\r') ? raw[(raw.LastIndexOf('\r') + 1)..] : raw;
+            var line = raw.Contains('\r') ? raw[(raw.LastIndexOf('\r') + 1)..] : raw;
             line = line.TrimEnd();
-            if (line.Trim().Length <= 1) continue; // spinner frames and blanks
+            if (line.Trim().Length <= 1)
+            {
+                continue; // spinner frames and blanks
+            }
 
             if (cols == null || IsHeader(line))
             {
                 if (IsHeader(line))
                 {
-                    if (seenFirst) explicitTable = true;
+                    if (seenFirst)
+                    {
+                        explicitTable = true;
+                    }
+
                     seenFirst = true;
                     cols = new[] { Col(line, "Name"), Col(line, "Id"), Col(line, "Version"), Col(line, "Available"), Col(line, "Source") };
                     continue;
@@ -47,22 +58,37 @@ public static partial class WingetUpgrades
                 continue;
             }
 
-            if (line.StartsWith("---", StringComparison.Ordinal)) continue;
+            if (line.StartsWith("---", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             if (line.Contains("upgrades available", StringComparison.OrdinalIgnoreCase)
                 || line.Contains("upgrade available", StringComparison.OrdinalIgnoreCase)
                 || line.StartsWith("The following packages", StringComparison.OrdinalIgnoreCase)
-                || line.Length <= cols[1]) continue;
+                || line.Length <= cols[1])
+            {
+                continue;
+            }
 
             string Cell(int i)
             {
-                int start = cols[i];
-                if (start < 0 || start >= line.Length) return "";
-                int end = i + 1 < cols.Length && cols[i + 1] >= 0 ? Math.Min(cols[i + 1], line.Length) : line.Length;
+                var start = cols[i];
+                if (start < 0 || start >= line.Length)
+                {
+                    return "";
+                }
+
+                var end = i + 1 < cols.Length && cols[i + 1] >= 0 ? Math.Min(cols[i + 1], line.Length) : line.Length;
                 return line[start..Math.Max(start, end)].Trim();
             }
 
-            string id = Cell(1);
-            if (!IsSafeId(id)) continue;
+            var id = Cell(1);
+            if (!IsSafeId(id))
+            {
+                continue;
+            }
+
             result.Add(new WingetPackage(Cell(0), id, Cell(2), Cell(3), Cell(4), explicitTable));
         }
         return result;
@@ -81,18 +107,30 @@ public static partial class WingetUpgrades
     {
         var (code, text) = await RunAsync(["upgrade", "--include-unknown", "--accept-source-agreements", "--disable-interactivity"], ct);
         if (code == int.MinValue)
+        {
             return new WingetListResult(WingetStatus.NotInstalled, [], "The Windows Package Manager (winget) is not available on this PC.");
+        }
+
         var packages = Parse(text);
         if (packages.Count == 0 && code != 0 && !text.Contains("No installed package", StringComparison.OrdinalIgnoreCase)
             && !text.Contains("No applicable", StringComparison.OrdinalIgnoreCase))
+        {
             return new WingetListResult(WingetStatus.Failed, [], $"winget could not check for updates (exit code {code}).");
+        }
+
         return new WingetListResult(WingetStatus.Ok, packages, "");
     }
 
-    /// <summary>Upgrades one package by exact id. Returns the winget exit code (0 means success).</summary>
+    /// <summary>
+    /// Upgrades one package by exact id. Returns the winget exit code (0 means success).
+    /// </summary>
     public static async Task<int> UpgradeAsync(string id, CancellationToken ct = default)
     {
-        if (!IsSafeId(id)) return -1;
+        if (!IsSafeId(id))
+        {
+            return -1;
+        }
+
         var (code, _) = await RunAsync(["upgrade", "--id", id, "--exact", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"], ct);
         return code;
     }
@@ -107,17 +145,28 @@ public static partial class WingetUpgrades
             CreateNoWindow = true,
             StandardOutputEncoding = Encoding.UTF8,
         };
-        foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var a in args)
+        {
+            psi.ArgumentList.Add(a);
+        }
+
         try
         {
             using var p = Process.Start(psi);
-            if (p == null) return (int.MinValue, "");
+            if (p == null)
+            {
+                return (int.MinValue, "");
+            }
+
             var read = p.StandardOutput.ReadToEndAsync(ct);
             p.StandardError.ReadToEndAsync(ct).Ignore();
             await p.WaitForExitAsync(ct);
             return (p.ExitCode, await read);
         }
-        catch (System.ComponentModel.Win32Exception) { return (int.MinValue, ""); }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return (int.MinValue, "");
+        }
     }
 
     private static void Ignore(this Task t) => t.ContinueWith(_ => { }, TaskScheduler.Default);

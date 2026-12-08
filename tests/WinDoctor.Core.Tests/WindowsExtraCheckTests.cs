@@ -86,7 +86,10 @@ public class WindowsExtraCheckTests
     public async Task All_checks_run_without_throwing_and_ids_are_unique()
     {
         Assert.Equal(DoctorChecks.All.Count, DoctorChecks.All.Select(c => c.Id).Distinct().Count());
-        foreach (var c in DoctorChecks.All.Where(c => !c.IsSlow)) Assert.NotNull(await c.RunAsync());
+
+        foreach (var c in DoctorChecks.All.Where(c => !c.IsSlow))
+        {
+            Assert.NotNull(await c.RunAsync());
+        }
     }
 }
-

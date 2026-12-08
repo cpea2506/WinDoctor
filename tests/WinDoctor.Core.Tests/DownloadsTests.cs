@@ -32,4 +32,3 @@ public class DownloadsTests
         Assert.Equal(DownloadKind.Installer, items[0].Kind);
     }
 }
-

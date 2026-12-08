@@ -23,13 +23,24 @@ public sealed partial class StartupPage : Page
 
     private void Remove_Click(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is StartupRow row) Vm.RemoveCommand.Execute(row);
+        if (((FrameworkElement)sender).DataContext is StartupRow row)
+        {
+            Vm.RemoveCommand.Execute(row);
+        }
     }
 
     private void Toggle_Toggled(object sender, RoutedEventArgs e)
     {
         var sw = (ToggleSwitch)sender;
-        if (sw.DataContext is not StartupRow row || sw.IsOn == row.Enabled) return;
-        if (!Vm.SetEnabled(row, sw.IsOn)) sw.IsOn = row.Enabled; // revert; Toggled fires again but now matches
+
+        if (sw.DataContext is not StartupRow row || sw.IsOn == row.Enabled)
+        {
+            return;
+        }
+
+        if (!Vm.SetEnabled(row, sw.IsOn))
+        {
+            sw.IsOn = row.Enabled; // revert; Toggled fires again but now matches
+        }
     }
 }

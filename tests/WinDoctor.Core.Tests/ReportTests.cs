@@ -18,7 +18,7 @@ public class ReportTests
     [Fact]
     public void Html_encodes_everything_and_leaves_no_raw_markup()
     {
-        string html = ReportWriter.ToHtml(Sample, new DateTime(2026, 1, 2), "PC<1>", "Windows");
+        var html = ReportWriter.ToHtml(Sample, new DateTime(2026, 1, 2), "PC<1>", "Windows");
         Assert.DoesNotContain("<b>Bad</b>", html);
         Assert.Contains("&lt;b&gt;Bad&lt;/b&gt; &amp; title", html);
         Assert.Contains("PC&lt;1&gt;", html);
@@ -36,4 +36,3 @@ public class ReportTests
         Assert.Equal(2, doc.RootElement.GetProperty("checks").GetArrayLength());
     }
 }
-

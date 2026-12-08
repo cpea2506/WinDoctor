@@ -3,7 +3,9 @@ using WinDoctor.Core.Cleaning;
 
 namespace WinDoctor.Features.Review;
 
-/// <summary>One row the user can tick. Payload carries the thing to act on.</summary>
+/// <summary>
+/// One row the user can tick. Payload carries the thing to act on.
+/// </summary>
 public sealed partial class ReviewRow : ObservableObject
 {
     [ObservableProperty] public partial bool IsSelected { get; set; }
@@ -15,7 +17,9 @@ public sealed partial class ReviewRow : ObservableObject
     public bool IsEnabled { get; init; } = true;
     public object? Payload { get; init; }
 
-    /// <summary>Shown instead of the size when set (for example "1.2 -> 1.3" for an app update).</summary>
+    /// <summary>
+    /// Shown instead of the size when set (for example "1.2 -> 1.3" for an app update).
+    /// </summary>
     public string? ValueText { get; init; }
 
     public string SizeText => ValueText ?? FileSize.Format(Bytes);

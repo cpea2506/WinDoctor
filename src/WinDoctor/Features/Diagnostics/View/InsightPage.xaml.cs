@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace WinDoctor.Features.Diagnostics;
 
-/// <summary>Shared page for the read-only insight views: Crashes, Disk and battery, Boot time, Network and Restore points.</summary>
+/// <summary>
+/// Shared page for the read-only insight views: Crashes, Disk and battery, Boot time, Network and Restore points.
+/// </summary>
 public sealed partial class InsightPage : Page
 {
     public InsightModel Model { get; private set; } = null!;

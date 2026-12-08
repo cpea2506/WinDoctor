@@ -38,7 +38,7 @@ public class CleanTests
     public async Task Locked_file_counts_as_failure_not_freed()
     {
         using var d = new TempDir();
-        string f = d.File("locked.tmp", 40);
+        var f = d.File("locked.tmp", 40);
         var cand = CleanRules.Scan(new CleanTarget("t", "T", "", [d.Path]), _ => false);
         using var hold = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None);
         var outcome = await Cleaner.CleanAsync([cand]);
@@ -50,7 +50,7 @@ public class CleanTests
     public async Task Tampered_child_outside_root_is_refused()
     {
         using var d = new TempDir(); using var other = new TempDir();
-        string victim = other.File("keep.txt");
+        var victim = other.File("keep.txt");
         var target = new CleanTarget("t", "T", "", [d.Path]);
         var cand = new CleanCandidate(target, [new ChildEntry(victim, 10, false)], null);
         var outcome = await Cleaner.CleanAsync([cand]);
@@ -58,4 +58,3 @@ public class CleanTests
         Assert.Equal(0, outcome.Removed);
     }
 }
-

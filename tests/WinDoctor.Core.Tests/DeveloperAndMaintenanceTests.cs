@@ -14,7 +14,7 @@ public class DeveloperAndMaintenanceTests
     [Fact]
     public void Developer_targets_are_inside_profile_and_not_admin()
     {
-        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         foreach (var t in CleanRules.DeveloperTargets())
         {
             Assert.False(t.RequiresAdmin);
@@ -38,4 +38,3 @@ public class DeveloperAndMaintenanceTests
         Assert.NotNull(PermissionScanner.FromFileTime(DateTime.UtcNow.ToFileTimeUtc()));
     }
 }
-

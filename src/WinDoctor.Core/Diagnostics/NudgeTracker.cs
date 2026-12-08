@@ -20,28 +20,51 @@ public sealed class NudgeTracker
         var active = new Dictionary<string, (string Title, string Message)>();
 
         if (s.Pressure == MemoryPressure.Critical)
+        {
             active["memory"] = ("Memory is almost full",
                 $"{s.MemoryUsedPercent:0}% of RAM has been in use for a while. Close apps you do not need.");
+        }
 
         foreach (var p in s.TopProcesses)
         {
-            if (p.CpuPercent < CpuThreshold || SlownessAnalyzer.SystemProcesses.Contains(p.Name)) continue;
+            if (p.CpuPercent < CpuThreshold || SlownessAnalyzer.SystemProcesses.Contains(p.Name))
+            {
+                continue;
+            }
+
             active[$"cpu:{p.Name}"] = ($"{p.Name} is using a lot of CPU",
                 $"It has been using about {p.CpuPercent:0}% CPU. Your PC may feel slow.");
         }
 
         foreach (var key in _since.Keys.Where(k => !active.ContainsKey(k)).ToList())
+        {
             _since.Remove(key); // the problem went away: restart the clock
+        }
 
         var fire = new List<Nudge>();
+
         foreach (var (key, (title, message)) in active)
         {
-            if (!_since.TryGetValue(key, out var first)) { _since[key] = now; continue; }
-            if (now - first < Sustain) continue;
-            if (_lastFired.TryGetValue(key, out var last) && now - last < Cooldown) continue;
+            if (!_since.TryGetValue(key, out var first))
+            {
+                _since[key] = now;
+                continue;
+            }
+
+            if (now - first < Sustain)
+            {
+                continue;
+            }
+
+            if (_lastFired.TryGetValue(key, out var last) && now - last < Cooldown)
+            {
+                continue;
+            }
+
             _lastFired[key] = now;
             fire.Add(new Nudge(key, title, message));
         }
+
         return fire;
     }
 }
