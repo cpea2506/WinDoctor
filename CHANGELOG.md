@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Review lists show a checkbox on every row, so it is clear what is selected. Select all and none, Ctrl+A, Space and Delete work as before.
-- Tasks and services: Remove for non-Microsoft entries that are clearly unused (the program is gone, or the entry is already disabled). A guard refuses Microsoft and Windows entries, running or system-critical services and anything it cannot verify. Each removal is backed up first and can be undone with Restore removed entries.
-
+- Every row in a review list now has a checkbox, so it is always clear what is selected. Select all and none, Ctrl+A, Space and Delete work as before.
+- Tasks and services: you can now remove entries that are clearly unused (their program is gone, or they are already disabled), not only disable them. Microsoft and Windows entries, running or system-critical services and anything that cannot be verified are never offered. Each removal asks for administrator approval once and is backed up first; Restore removed entries puts them back.
+- Wi-Fi quality now shows on Windows in other languages.
+- A failure while a page loads is now logged instead of closing the app.
+- Review pages keep one highlighted Scan button; the action at the bottom is a plain button. Two Settings rows now line up with the others.
 ## 0.1.0
 
 First release.

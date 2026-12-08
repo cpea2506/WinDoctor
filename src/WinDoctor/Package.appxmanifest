@@ -12,7 +12,7 @@
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   IgnorableNamespaces="uap rescap desktop com">
 
-  <Identity Name="WinDoctor" Publisher="CN=WinDoctor" Version="0.1.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="WinDoctor" Publisher="CN=WinDoctor" Version="0.2.0.0" ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>WinDoctor</DisplayName>
