@@ -9,6 +9,9 @@ namespace WinDoctor.Shell;
 /// </summary>
 public static class ShortcutRegistry
 {
+    /// <summary>
+    /// Adds the window-wide keyboard shortcuts to the root element.
+    /// </summary>
     public static void Register(UIElement root, INavigationService nav, IReadOnlyList<string> sidebarTags, Action openSearch)
     {
         void Add(Windows.System.VirtualKey key, Windows.System.VirtualKeyModifiers mod, Action run)

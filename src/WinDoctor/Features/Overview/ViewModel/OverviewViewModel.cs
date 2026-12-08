@@ -18,6 +18,9 @@ public sealed partial class OverviewViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private string? _lastExport;
 
+    /// <summary>
+    /// Creates the view model.
+    /// </summary>
     public OverviewViewModel(SystemModel system, INavigationService nav, ISettingsService settings)
     {
         System = system;
@@ -33,8 +36,19 @@ public sealed partial class OverviewViewModel : ObservableObject
         };
     }
 
+    /// <summary>
+    /// The system status shown on the page.
+    /// </summary>
     public SystemModel System { get; }
+
+    /// <summary>
+    /// The bars showing space freed over time.
+    /// </summary>
     public BulkCollection<FreedBar> FreedBars { get; } = [];
+
+    /// <summary>
+    /// Whether the first-run tip should be shown.
+    /// </summary>
     public bool ShowFirstRunTip => !_settings.Current.FirstRunShown;
 
     [ObservableProperty] public partial string FreedTotalText { get; set; } = "";
@@ -44,11 +58,17 @@ public sealed partial class OverviewViewModel : ObservableObject
     [ObservableProperty] public partial string ExportMessage { get; set; } = "";
     [ObservableProperty] public partial NoticeLevel ExportLevel { get; set; } = NoticeLevel.Success;
 
+    /// <summary>
+    /// Records that the first-run tip was shown.
+    /// </summary>
     public void MarkFirstRunShown()
     {
         _settings.Update(s => s with { FirstRunShown = true });
     }
 
+    /// <summary>
+    /// Loads the space-freed history.
+    /// </summary>
     public async Task LoadFreedAsync()
     {
         var entries = await Task.Run(() => CleanHistory.Load());

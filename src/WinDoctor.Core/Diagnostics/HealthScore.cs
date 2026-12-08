@@ -2,6 +2,13 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Diagnostics;
 
+/// <summary>
+/// The health score with its severity and wording.
+/// </summary>
+/// <param name="Score">The score from 0 to 100.</param>
+/// <param name="Level">The overall severity.</param>
+/// <param name="Headline">A short heading for the result.</param>
+/// <param name="Verdict">A sentence explaining the result.</param>
 public sealed record HealthScoreResult(Percent Score, Severity Level, string Headline, string Verdict);
 
 /// <summary>
@@ -10,11 +17,29 @@ public sealed record HealthScoreResult(Percent Score, Severity Level, string Hea
 /// </summary>
 public static class HealthScore
 {
+    /// <summary>
+    /// Points taken off for each critical check.
+    /// </summary>
     public const int CriticalCheckPenalty = 18;
+
+    /// <summary>
+    /// Points taken off for each warning check.
+    /// </summary>
     public const int WarnCheckPenalty = 6;
+
+    /// <summary>
+    /// Points taken off when the live status is critical.
+    /// </summary>
     public const int LiveCriticalPenalty = 20;
+
+    /// <summary>
+    /// Points taken off when the live status is a warning.
+    /// </summary>
     public const int LiveWarnPenalty = 8;
 
+    /// <summary>
+    /// Computes the health score from the live status and the check results.
+    /// </summary>
     public static HealthScoreResult Compute(Severity live, IReadOnlyList<CheckResult>? checks)
     {
         var score = 100;

@@ -5,6 +5,9 @@ using WinDoctor.Core.Activation;
 
 namespace WinDoctor;
 
+/// <summary>
+/// The application entry point and service host.
+/// </summary>
 public partial class App : Application
 {
     private const string InstanceKey = "WinDoctor.Main";
@@ -14,8 +17,14 @@ public partial class App : Application
     /// </summary>
     public IServiceProvider Services { get; private set; } = null!;
 
+    /// <summary>
+    /// Gets a registered service.
+    /// </summary>
     public static T GetService<T>() where T : notnull => ((App)Current).Services.GetRequiredService<T>();
 
+    /// <summary>
+    /// Creates the application.
+    /// </summary>
     public App()
     {
         InitializeComponent();
@@ -25,6 +34,9 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, e) => NativeLog.Write("unobserved task exception", e.Exception);
     }
 
+    /// <summary>
+    /// Starts the app when it is launched.
+    /// </summary>
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         // One copy only. A second launch (shortcut, jump list task, toast button) hands its request to the first and exits.

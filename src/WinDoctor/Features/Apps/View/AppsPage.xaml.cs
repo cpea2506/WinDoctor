@@ -4,12 +4,24 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace WinDoctor.Features.Apps;
 
+/// <summary>
+/// The page listing installed apps.
+/// </summary>
 public sealed partial class AppsPage : Page
 {
+    /// <summary>
+    /// The view model behind the page.
+    /// </summary>
     public AppsViewModel Vm { get; } = App.GetService<AppsViewModel>();
 
+    /// <summary>
+    /// Creates the page.
+    /// </summary>
     public AppsPage() => InitializeComponent();
 
+    /// <summary>
+    /// Refreshes the app list each time the page is shown.
+    /// </summary>
     protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.RefreshAsync();
 
     private void ClearSearch_Click(object sender, RoutedEventArgs e) => Vm.ClearSearchCommand.Execute(null);

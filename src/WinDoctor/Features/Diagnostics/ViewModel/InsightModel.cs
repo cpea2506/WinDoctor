@@ -12,20 +12,80 @@ using WinDoctor.Core.Startup;
 
 namespace WinDoctor.Features.Diagnostics;
 
-public enum InsightKind { Crashes, Hardware, Boot, Network, Restore }
+/// <summary>
+/// Which read-only insight page a model loads.
+/// </summary>
+public enum InsightKind
+{
+    /// <summary>
+    /// Blue screens, unexpected shutdowns and app crashes.
+    /// </summary>
+    Crashes,
+
+    /// <summary>
+    /// Disk health and battery wear.
+    /// </summary>
+    Hardware,
+
+    /// <summary>
+    /// Boot time and slow startup apps.
+    /// </summary>
+    Boot,
+
+    /// <summary>
+    /// DNS servers, Wi-Fi link and latency.
+    /// </summary>
+    Network,
+
+    /// <summary>
+    /// System Restore points.
+    /// </summary>
+    Restore,
+}
 
 /// <summary>
 /// One read-only row: a status icon, a title, an explanation and a value on the right.
 /// </summary>
 public sealed class InsightRow(Severity level, string title, string detail, string value = "")
 {
+    /// <summary>
+    /// The row's headline.
+    /// </summary>
     public string Title { get; } = title;
+
+    /// <summary>
+    /// The explanation shown under the title.
+    /// </summary>
     public string Detail { get; } = detail;
+
+    /// <summary>
+    /// The short value shown on the right.
+    /// </summary>
     public string Value { get; } = value;
+
+    /// <summary>
+    /// How serious the row is.
+    /// </summary>
     public Severity Level { get; } = level;
+
+    /// <summary>
+    /// Whether the row is healthy.
+    /// </summary>
     public bool IsOk => Level == Severity.Ok;
+
+    /// <summary>
+    /// Whether the row is a warning.
+    /// </summary>
     public bool IsWarn => Level == Severity.Warn;
+
+    /// <summary>
+    /// Whether the row is critical.
+    /// </summary>
     public bool IsCritical => Level == Severity.Critical;
+
+    /// <summary>
+    /// Whether the row is informational only.
+    /// </summary>
     public bool IsInfo => Level == Severity.Skipped;
 }
 
@@ -38,6 +98,9 @@ public sealed partial class InsightModel : ObservableObject
     private readonly IDialogService _dialogs;
     private CancellationTokenSource? _cts;
 
+    /// <summary>
+    /// Creates the model for one kind of insight page.
+    /// </summary>
     public InsightModel(InsightKind kind, IDialogService dialogs)
     {
         _dialogs = dialogs;
@@ -67,13 +130,44 @@ public sealed partial class InsightModel : ObservableObject
         Status = Strings.Get("S_11852e432f", "Press Refresh to read.");
     }
 
+    /// <summary>
+    /// The page title.
+    /// </summary>
     public string Title { get; }
+
+    /// <summary>
+    /// The text under the page title.
+    /// </summary>
     public string Description { get; }
+
+    /// <summary>
+    /// The label of the secondary button, or empty when there is none.
+    /// </summary>
     public string SecondaryText { get; }
+
+    /// <summary>
+    /// The icon glyph of the secondary button.
+    /// </summary>
     public string EmptyGlyph { get; }
+
+    /// <summary>
+    /// The headline shown when there is nothing to list.
+    /// </summary>
     public string EmptyTitle { get; }
+
+    /// <summary>
+    /// The explanation shown when there is nothing to list.
+    /// </summary>
     public string EmptyMessage { get; }
+
+    /// <summary>
+    /// Which insight page this model loads.
+    /// </summary>
     public InsightKind Kind => _kind;
+
+    /// <summary>
+    /// The rows currently shown.
+    /// </summary>
     public ObservableCollection<InsightRow> Rows { get; } = [];
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
@@ -86,6 +180,9 @@ public sealed partial class InsightModel : ObservableObject
     [ObservableProperty] public partial bool HasAction { get; set; }
     [ObservableProperty] public partial string ActionText { get; set; } = "";
 
+    /// <summary>
+    /// Whether the page has a secondary button.
+    /// </summary>
     public bool HasSecondary => SecondaryText.Length > 0;
 
     /// <summary>
@@ -93,8 +190,14 @@ public sealed partial class InsightModel : ObservableObject
     /// </summary>
     public bool ShowsSecondary => _kind == InsightKind.Restore;
 
+    /// <summary>
+    /// Cancels a read that is still running.
+    /// </summary>
     public void Cancel() => _cts?.Cancel();
 
+    /// <summary>
+    /// Reads the page's data again and replaces the rows.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     public async Task RefreshAsync()
     {

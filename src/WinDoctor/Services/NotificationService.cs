@@ -11,8 +11,14 @@ public interface INotificationService
     bool Notify(string title, string message, bool warning = true);
 }
 
+/// <summary>
+/// Shows notifications through the tray icon.
+/// </summary>
 public sealed class NotificationService(TrayController tray) : INotificationService
 {
+    /// <summary>
+    /// Shows a notification and returns whether it was shown.
+    /// </summary>
     public bool Notify(string title, string message, bool warning = true) =>
         Toasts.Show(title, message) || tray.Balloon(title, message, warning);
 }

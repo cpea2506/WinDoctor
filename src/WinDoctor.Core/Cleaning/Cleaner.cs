@@ -3,8 +3,19 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Core.Cleaning;
 
+/// <summary>
+/// The result of a cleaning run.
+/// </summary>
+/// <param name="FreedBytes">The space freed.</param>
+/// <param name="Removed">How many items were removed.</param>
+/// <param name="Failed">How many items could not be removed.</param>
+/// <param name="AdminDeclined">Whether the user declined the administrator prompt.</param>
+/// <param name="Notes">Messages about the run.</param>
 public sealed record CleanOutcome(long FreedBytes, int Removed, int Failed, bool AdminDeclined, IReadOnlyList<string> Notes);
 
+/// <summary>
+/// Removes the files found by a cleaning scan.
+/// </summary>
 public static class Cleaner
 {
     /// <summary>

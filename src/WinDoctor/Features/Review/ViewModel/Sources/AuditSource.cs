@@ -10,13 +10,39 @@ namespace WinDoctor.Features.Review;
 /// </summary>
 public sealed class AuditSource : IReviewSource, ISecondaryActionSource
 {
+    /// <summary>
+    /// The heading of the review list.
+    /// </summary>
     public string Title => Strings.Get("S_24b8663c97", "Tasks and services");
+
+    /// <summary>
+    /// The explanation shown above the list.
+    /// </summary>
     public string Description => Strings.Get("S_a4840764e3", "Scheduled tasks and services that are not from Microsoft, with unusual ones first: a missing program, a temporary-folder location, or new and unsigned. Disabling asks for administrator approval, changes only the start setting (nothing is deleted or stopped now), and is recorded here so you can re-enable it.");
+
+    /// <summary>
+    /// The label of the main action button.
+    /// </summary>
     public string ActionText => Strings.Get("S_bdc16fe158", "Disable selected");
+
+    /// <summary>
+    /// The label of the secondary action button.
+    /// </summary>
     public string SecondaryText => Strings.Get("S_576f304085", "Re-enable selected");
+
+    /// <summary>
+    /// The heading shown when there is nothing to review.
+    /// </summary>
     public string EmptyTitle => Strings.Get("S_93be468085", "No third-party tasks or services");
+
+    /// <summary>
+    /// The message shown when there is nothing to review.
+    /// </summary>
     public string EmptyMessage => Strings.Get("S_e5869f379e", "Every scheduled task and service on this PC is from Microsoft.");
 
+    /// <summary>
+    /// Reads the third-party scheduled tasks and services, unusual ones first.
+    /// </summary>
     public async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
     {
         var entries = await SystemAuditReader.ReadAsync(ct);
@@ -55,16 +81,28 @@ public sealed class AuditSource : IReviewSource, ISecondaryActionSource
 
     private static string NeedsLook => Strings.Get("S_ddb0e5f4b5", "Needs a look");
 
+    /// <summary>
+    /// Describes the scan in one sentence.
+    /// </summary>
     public string Summarize(ReviewScan scan) =>
         scan.Rows.Count == 0
             ? Strings.Get("S_ba3d48080c", "Nothing to review. All clear.")
             : Strings.F("S_ab9379f380", "{0} third-party item(s); {1} need a look.", scan.Rows.Count, scan.Rows.Count(r => r.ValueText == NeedsLook));
 
+    /// <summary>
+    /// Whether the list shows sizes (it does, though every row is zero).
+    /// </summary>
     public bool ShowsSize => true;
 
+    /// <summary>
+    /// Returns the text of the confirmation dialog for disabling items.
+    /// </summary>
     public string ConfirmBody(int count, long bytes) =>
         Strings.F("S_8c638fd098", "{0} item(s) will be set to disabled. Windows asks for administrator approval. Nothing is deleted, and a running service keeps running until the next restart. You can undo this with Re-enable selected.", count);
 
+    /// <summary>
+    /// Disables the chosen tasks and services.
+    /// </summary>
     public Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) => ChangeAsync(chosen, disable: true, progress, ct);
 
     /// <summary>

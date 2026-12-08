@@ -5,12 +5,37 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Network;
 
+/// <summary>
+/// Describes the DNS servers configured on a network adapter.
+/// </summary>
+/// <param name="Adapter">The adapter name.</param>
+/// <param name="Servers">The DNS server addresses.</param>
 public sealed record DnsInfo(string Adapter, IReadOnlyList<string> Servers);
 
+/// <summary>
+/// Describes the current Wi-Fi connection.
+/// </summary>
+/// <param name="Ssid">The network name.</param>
+/// <param name="SignalPercent">The signal strength as a percentage.</param>
+/// <param name="ReceiveMbps">The receive rate in Mbps, if known.</param>
+/// <param name="TransmitMbps">The transmit rate in Mbps, if known.</param>
+/// <param name="RadioType">The radio type, if known.</param>
+/// <param name="Channel">The channel, if known.</param>
 public sealed record WifiInfo(string Ssid, int SignalPercent, string? ReceiveMbps, string? TransmitMbps, string? RadioType, string? Channel);
 
+/// <summary>
+/// Holds the result of pinging a target.
+/// </summary>
+/// <param name="Target">The host that was pinged.</param>
+/// <param name="Label">A friendly label for the target.</param>
+/// <param name="Sent">The number of pings sent.</param>
+/// <param name="Received">The number of replies received.</param>
+/// <param name="AverageMs">The average round-trip time in milliseconds.</param>
 public sealed record LatencyResult(string Target, string Label, int Sent, int Received, double AverageMs)
 {
+    /// <summary>
+    /// Gets the percentage of pings that received no reply.
+    /// </summary>
     public int LossPercent => Sent == 0 ? 0 : 100 * (Sent - Received) / Sent;
 }
 
@@ -19,6 +44,9 @@ public sealed record LatencyResult(string Target, string Label, int Sent, int Re
 /// </summary>
 public static class NetworkInfo
 {
+    /// <summary>
+    /// Reads the DNS servers configured on each network adapter.
+    /// </summary>
     public static IReadOnlyList<DnsInfo> ReadDns()
     {
         var list = new List<DnsInfo>();
@@ -100,6 +128,9 @@ public static class NetworkInfo
     /// </summary>
     public static readonly TimeSpan WifiTimeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// Reads the current Wi-Fi connection, or null if there is none.
+    /// </summary>
     public static async Task<WifiInfo?> ReadWifiAsync(CancellationToken ct = default)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -140,6 +171,9 @@ public static class NetworkInfo
         }
     }
 
+    /// <summary>
+    /// Rates a Wi-Fi signal strength percentage.
+    /// </summary>
     public static (Severity Level, string Text) RateSignal(int percent) => percent switch
     {
         >= 70 => (Severity.Ok, "Strong signal."),
@@ -147,6 +181,9 @@ public static class NetworkInfo
         _ => (Severity.Critical, "Weak signal. Expect drops and slow speeds."),
     };
 
+    /// <summary>
+    /// Rates a ping result by loss and latency.
+    /// </summary>
     public static (Severity Level, string Text) RateLatency(LatencyResult r)
     {
         if (r.Received == 0)
@@ -186,6 +223,9 @@ public static class NetworkInfo
         }
     }
 
+    /// <summary>
+    /// Pings a host and returns the latency and loss.
+    /// </summary>
     public static async Task<LatencyResult> PingAsync(string host, string label, int count = 4, CancellationToken ct = default)
     {
         var ok = 0; long total = 0;

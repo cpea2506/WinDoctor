@@ -14,6 +14,9 @@ public sealed class WindowBoundsService(ISettingsService settings)
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _saveTimer;
     private RectInt32 _lastNormalBounds;
 
+    /// <summary>
+    /// Restores the saved window bounds and starts tracking changes.
+    /// </summary>
     public void Initialize(Window window)
     {
         _window = window;
@@ -74,6 +77,9 @@ public sealed class WindowBoundsService(ISettingsService settings)
         _saveTimer?.Start();
     }
 
+    /// <summary>
+    /// Saves the window's current size and position.
+    /// </summary>
     public void Save()
     {
         if (_window is null)

@@ -7,13 +7,35 @@ namespace WinDoctor.Services;
 /// </summary>
 public interface IUiTimer
 {
+    /// <summary>
+    /// Raised each time the timer ticks, on the UI thread.
+    /// </summary>
     event Action Tick;
+
+    /// <summary>
+    /// The time between ticks.
+    /// </summary>
     TimeSpan Interval { get; set; }
+
+    /// <summary>
+    /// Whether the timer is running.
+    /// </summary>
     bool IsRunning { get; }
+
+    /// <summary>
+    /// Starts the timer.
+    /// </summary>
     void Start();
+
+    /// <summary>
+    /// Stops the timer.
+    /// </summary>
     void Stop();
 }
 
+/// <summary>
+/// Creates timers that tick on the UI thread.
+/// </summary>
 public interface ITimerFactory
 {
     /// <summary>
@@ -22,8 +44,12 @@ public interface ITimerFactory
     IUiTimer Create();
 }
 
+/// <summary>
+/// Creates timers backed by the UI dispatcher queue.
+/// </summary>
 public sealed class UiTimerFactory : ITimerFactory
 {
+    /// <inheritdoc/>
     public IUiTimer Create() => new UiTimer(DispatcherQueue.GetForCurrentThread().CreateTimer());
 
     private sealed class UiTimer : IUiTimer

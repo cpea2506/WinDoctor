@@ -7,6 +7,9 @@ namespace WinDoctor.Core.Diagnostics;
 /// </summary>
 public sealed record ScanSummaryResult(string Title, string Message, bool ShouldNotify, Severity Level);
 
+/// <summary>
+/// Builds the notification text for a finished scan.
+/// </summary>
 public static class ScanSummary
 {
     /// <summary>

@@ -29,13 +29,23 @@ public interface IUpdateService
     void Dismiss();
 }
 
+/// <summary>
+/// Checks for new releases and tracks whether the user dismissed them.
+/// </summary>
+/// <param name="settings">The settings service used to store update state.</param>
 public sealed class UpdateService(ISettingsService settings) : IUpdateService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
     private ReleaseInfo? _pending;
 
+    /// <summary>
+    /// Raised when a newer release is found.
+    /// </summary>
     public event Action<ReleaseInfo, string>? UpdateAvailable;
 
+    /// <summary>
+    /// Checks whether a newer release is available.
+    /// </summary>
     public async Task<ReleaseInfo?> CheckAsync(bool manual, CancellationToken ct = default)
     {
         var s = settings.Current;
@@ -62,6 +72,9 @@ public sealed class UpdateService(ISettingsService settings) : IUpdateService
         return release;
     }
 
+    /// <summary>
+    /// Opens the release page in the default browser.
+    /// </summary>
     public void OpenReleasePage()
     {
         if (_pending?.PageUrl is { Length: > 0 } url
@@ -79,6 +92,9 @@ public sealed class UpdateService(ISettingsService settings) : IUpdateService
         }
     }
 
+    /// <summary>
+    /// Dismisses the current update notice.
+    /// </summary>
     public void Dismiss()
     {
         if (_pending is null)

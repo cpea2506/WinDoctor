@@ -9,6 +9,9 @@ public static class Motion
 {
     private static readonly Windows.UI.ViewManagement.UISettings Settings = new();
 
+    /// <summary>
+    /// Returns the transition used when navigating between pages.
+    /// </summary>
     public static NavigationTransitionInfo Transition()
     {
         bool animate;

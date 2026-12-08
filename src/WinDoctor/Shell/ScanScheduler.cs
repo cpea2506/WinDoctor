@@ -15,6 +15,9 @@ public sealed class ScanScheduler(ISettingsService settings, SystemModel system,
     /// </summary>
     public event Action<ScanSummaryResult>? NoticeNeeded;
 
+    /// <summary>
+    /// Starts the scheduler on the given dispatcher queue.
+    /// </summary>
     public void Start(Microsoft.UI.Dispatching.DispatcherQueue queue)
     {
         var first = queue.CreateTimer();
@@ -29,6 +32,9 @@ public sealed class ScanScheduler(ISettingsService settings, SystemModel system,
         _repeat.Start();
     }
 
+    /// <summary>
+    /// Runs a scan if one is due under the current schedule.
+    /// </summary>
     public async Task RunIfDueAsync()
     {
         var now = clock.GetUtcNow().UtcDateTime;

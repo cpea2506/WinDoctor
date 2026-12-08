@@ -4,9 +4,37 @@ using System.Text.RegularExpressions;
 
 namespace WinDoctor.Core.Updates;
 
+/// <summary>
+/// A package with an upgrade available through winget.
+/// </summary>
+/// <param name="Name">The display name.</param>
+/// <param name="Id">The winget package id.</param>
+/// <param name="Version">The installed version.</param>
+/// <param name="Available">The version available to install.</param>
+/// <param name="Source">The winget source the package comes from.</param>
+/// <param name="NeedsExplicitTarget">Whether the upgrade must name the package explicitly.</param>
 public sealed record WingetPackage(string Name, WingetPackageId Id, string Version, string Available, string Source, bool NeedsExplicitTarget);
 
-public enum WingetStatus { Ok, NotInstalled, Failed }
+/// <summary>
+/// Whether winget could be run and listed packages.
+/// </summary>
+public enum WingetStatus
+{
+    /// <summary>
+    /// The list was read.
+    /// </summary>
+    Ok,
+
+    /// <summary>
+    /// Winget is not installed.
+    /// </summary>
+    NotInstalled,
+
+    /// <summary>
+    /// Winget ran but the list could not be read.
+    /// </summary>
+    Failed,
+}
 
 /// <summary>
 /// The outcome of asking winget what can be updated. Made only through the factory methods, so a result always matches its status.
@@ -20,8 +48,14 @@ public sealed record WingetListResult
         Message = message;
     }
 
+    /// <summary>
+    /// Whether the list was read.
+    /// </summary>
     public WingetStatus Status { get; }
 
+    /// <summary>
+    /// The packages with upgrades available.
+    /// </summary>
     public IReadOnlyList<WingetPackage> Packages { get; }
 
     /// <summary>
@@ -29,13 +63,25 @@ public sealed record WingetListResult
     /// </summary>
     public string Message { get; }
 
+    /// <summary>
+    /// Whether the list was read successfully.
+    /// </summary>
     public bool IsSuccess => Status == WingetStatus.Ok;
 
+    /// <summary>
+    /// Creates a successful result holding the packages.
+    /// </summary>
     public static WingetListResult Listed(IReadOnlyList<WingetPackage> packages) => new(WingetStatus.Ok, packages, "");
 
+    /// <summary>
+    /// Creates a result for when winget is not installed.
+    /// </summary>
     public static WingetListResult NotInstalled() =>
         new(WingetStatus.NotInstalled, [], "The Windows Package Manager (winget) is not available on this PC.");
 
+    /// <summary>
+    /// Creates a failed result with a message.
+    /// </summary>
     public static WingetListResult Failed(string message) => new(WingetStatus.Failed, [], message);
 }
 
@@ -130,6 +176,9 @@ public static partial class WingetUpgrades
     /// </summary>
     public static readonly TimeSpan ListTimeout = TimeSpan.FromMinutes(2);
 
+    /// <summary>
+    /// Lists the packages that have upgrades available.
+    /// </summary>
     public static async Task<WingetListResult> ListAsync(CancellationToken ct = default)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

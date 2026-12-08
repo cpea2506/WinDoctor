@@ -13,6 +13,9 @@ public sealed partial class AppsViewModel(IDialogService dialogs, IShellActions 
 {
     private IReadOnlyList<InstalledApp> _all = [];
 
+    /// <summary>
+    /// The installed apps shown in the list, after filtering.
+    /// </summary>
     public BulkCollection<AppRow> Rows { get; } = [];
 
     [ObservableProperty] public partial string Search { get; set; } = "";
@@ -24,6 +27,9 @@ public sealed partial class AppsViewModel(IDialogService dialogs, IShellActions 
 
     partial void OnSearchChanged(string value) => ApplyFilter();
 
+    /// <summary>
+    /// Reads the installed apps again.
+    /// </summary>
     [RelayCommand]
     public async Task RefreshAsync()
     {

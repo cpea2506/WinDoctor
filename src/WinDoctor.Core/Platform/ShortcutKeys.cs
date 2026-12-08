@@ -7,6 +7,9 @@ namespace WinDoctor.Core.Platform;
 /// </summary>
 public static class ShortcutKeys
 {
+    /// <summary>
+    /// Returns whether the virtual key can be used in a keyboard accelerator.
+    /// </summary>
     public static bool IsAcceleratorSafe(int virtualKey) =>
         virtualKey is >= 0x30 and <= 0x39      // 0-9
             or >= 0x41 and <= 0x5A             // A-Z

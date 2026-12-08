@@ -10,13 +10,25 @@ public sealed class UpdatesSource : IReviewSource
 {
     private string? _problem;
 
+    /// <inheritdoc/>
     public string Title => Strings.Get("S_16213f85d7", "App updates");
+
+    /// <inheritdoc/>
     public string Description => Strings.Get("S_171a9ce999", "Apps with a newer version in the Windows Package Manager (winget). Tick the ones to update. Some installers ask for administrator approval or close the app first.");
+
+    /// <inheritdoc/>
     public string ActionText => Strings.Get("S_45f73b8dc9", "Update selected");
+
+    /// <inheritdoc/>
     public string EmptyTitle => Strings.Get("S_f518031748", "Everything is up to date");
+
+    /// <inheritdoc/>
     public string EmptyMessage => Strings.Get("S_a6d4852fa6", "winget did not find newer versions of your installed apps.");
+
+    /// <inheritdoc/>
     public bool ShowsSize => false;
 
+    /// <inheritdoc/>
     public async Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct)
     {
         var r = await WingetUpgrades.ListAsync(ct);
@@ -33,14 +45,17 @@ public sealed class UpdatesSource : IReviewSource
         return new ReviewScan(rows, _problem);
     }
 
+    /// <inheritdoc/>
     public string Summarize(ReviewScan scan) =>
         scan.Problem ?? (scan.Rows.Count == 0
             ? Strings.Get("S_ba3d48080c", "Nothing to review. All clear.")
             : Strings.F("S_c56acb936f", "{0} update(s) available.", scan.Rows.Count));
 
+    /// <inheritdoc/>
     public string ConfirmBody(int count, long bytes) =>
         Strings.F("S_4ba8ef51d4", "{0} app(s) will be updated through winget. Installers may ask for administrator approval or close the app.", count);
 
+    /// <inheritdoc/>
     public async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct)
     {
         int ok = 0, failed = 0, n = 0;

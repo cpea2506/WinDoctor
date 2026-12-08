@@ -12,6 +12,9 @@ public static class AppIdentity
 
     private const int AppModelErrorNoPackage = 15700;
 
+    /// <summary>
+    /// Gets whether the app runs with package identity.
+    /// </summary>
     public static bool IsPackaged { get; } = Detect();
 
     private static bool Detect()

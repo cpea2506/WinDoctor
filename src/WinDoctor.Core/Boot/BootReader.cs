@@ -4,7 +4,36 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Core.Boot;
 
-public enum BootReadStatus { Ok, NeedsAdministrator, NoData, Declined, Failed }
+/// <summary>
+/// How reading the boot log ended.
+/// </summary>
+public enum BootReadStatus
+{
+    /// <summary>
+    /// The boot log was read.
+    /// </summary>
+    Ok,
+
+    /// <summary>
+    /// Reading the log needs administrator rights.
+    /// </summary>
+    NeedsAdministrator,
+
+    /// <summary>
+    /// The log held no usable boot data.
+    /// </summary>
+    NoData,
+
+    /// <summary>
+    /// The user declined the administrator prompt.
+    /// </summary>
+    Declined,
+
+    /// <summary>
+    /// The read failed.
+    /// </summary>
+    Failed,
+}
 
 /// <summary>
 /// The outcome of reading the boot log. Made only through the factory methods.
@@ -20,24 +49,51 @@ public sealed record BootReadResult
         Message = message;
     }
 
+    /// <summary>
+    /// How the read ended.
+    /// </summary>
     public BootReadStatus Status { get; }
 
+    /// <summary>
+    /// The boot report, or an empty one when nothing was read.
+    /// </summary>
     public BootReport Report { get; }
 
+    /// <summary>
+    /// A plain-language explanation when the read did not succeed.
+    /// </summary>
     public string Message { get; }
 
+    /// <summary>
+    /// True when the boot log was read.
+    /// </summary>
     public bool IsSuccess => Status == BootReadStatus.Ok;
 
+    /// <summary>
+    /// Creates a successful result carrying the report.
+    /// </summary>
     public static BootReadResult Read(BootReport report) => new(BootReadStatus.Ok, report, "");
 
+    /// <summary>
+    /// Creates a result for a log that was read but held no usable data.
+    /// </summary>
     public static BootReadResult NoData(string message, BootReport? report = null) => new(BootReadStatus.NoData, report ?? Empty, message);
 
+    /// <summary>
+    /// Creates a result for a log that needs administrator rights to read.
+    /// </summary>
     public static BootReadResult NeedsAdministrator() =>
         new(BootReadStatus.NeedsAdministrator, Empty, "Windows only lets administrators read the boot performance log.");
 
+    /// <summary>
+    /// Creates a result for an administrator prompt the user declined.
+    /// </summary>
     public static BootReadResult Declined() =>
         new(BootReadStatus.Declined, Empty, "Administrator approval was declined, so nothing was read.");
 
+    /// <summary>
+    /// Creates a result for a read that failed.
+    /// </summary>
     public static BootReadResult Failed(string message) => new(BootReadStatus.Failed, Empty, message);
 }
 

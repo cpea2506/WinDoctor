@@ -13,15 +13,36 @@ public sealed record CleanTarget(
     bool RequiresAdmin = false,
     IReadOnlyList<string>? BlockingProcesses = null);
 
+/// <summary>
+/// An item inside a clean target.
+/// </summary>
+/// <param name="Path">The full path of the item.</param>
+/// <param name="Bytes">The size of the item.</param>
+/// <param name="IsDirectory">Whether the item is a folder.</param>
 public sealed record ChildEntry(string Path, long Bytes, bool IsDirectory);
 
+/// <summary>
+/// A clean target with the items found in it.
+/// </summary>
+/// <param name="Target">The target that was scanned.</param>
+/// <param name="Children">The items found in the target.</param>
+/// <param name="SkipReason">Why the target is skipped, or null when it can be cleaned.</param>
 public sealed record CleanCandidate(CleanTarget Target, IReadOnlyList<ChildEntry> Children, string? SkipReason)
 {
+    /// <summary>
+    /// The total size of the items.
+    /// </summary>
     public long Bytes => Children.Sum(c => c.Bytes);
 }
 
+/// <summary>
+/// The built-in rules for what can be cleaned.
+/// </summary>
 public static class CleanRules
 {
+    /// <summary>
+    /// Returns the default clean targets.
+    /// </summary>
     public static IReadOnlyList<CleanTarget> Defaults()
     {
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

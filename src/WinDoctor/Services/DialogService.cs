@@ -14,6 +14,9 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, string content, string primaryText, CancellationToken ct = default);
 }
 
+/// <summary>
+/// Shows confirmation dialogs on the main window.
+/// </summary>
 public sealed class DialogService : IDialogService
 {
     private Func<XamlRoot?>? _root;
@@ -23,6 +26,7 @@ public sealed class DialogService : IDialogService
     /// </summary>
     public void Attach(Func<XamlRoot?> root) => _root = root;
 
+    /// <inheritdoc/>
     public async Task<bool> ConfirmAsync(string title, string content, string primaryText, CancellationToken ct = default)
     {
         var dialog = new ContentDialog

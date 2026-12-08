@@ -18,6 +18,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly TimeProvider _clock;
     private bool _loading = true;
 
+    /// <summary>
+    /// Creates the view model.
+    /// </summary>
     public SettingsViewModel(ISettingsService settings, IThemeService theme, TrayController tray, INotificationService notifications, IUpdateService updates, TimeProvider clock)
     {
         _settings = settings; _theme = theme; _tray = tray; _notifications = notifications; _updates = updates; _clock = clock;
@@ -32,6 +35,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _ = SyncStartupAsync();
     }
 
+    /// <summary>
+    /// The path of the settings file.
+    /// </summary>
     public string SettingsPath => AppSettings.DefaultPath;
 
     [ObservableProperty] public partial int ThemeIndex { get; set; }

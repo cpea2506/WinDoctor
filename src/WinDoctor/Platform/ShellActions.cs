@@ -24,8 +24,14 @@ public static class ShellActions
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool ShellExecuteEx(ref ShellExecuteInfo info);
 
+    /// <summary>
+    /// Whether the path points to an existing file or folder.
+    /// </summary>
     public static bool Exists(string? path) => !string.IsNullOrEmpty(path) && (File.Exists(path) || Directory.Exists(path));
 
+    /// <summary>
+    /// Opens File Explorer with the item selected; does nothing when it does not exist.
+    /// </summary>
     public static void OpenLocation(string? path)
     {
         if (!Exists(path))
@@ -36,6 +42,9 @@ public static class ShellActions
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe") { ArgumentList = { "/select," + path }, UseShellExecute = false });
     }
 
+    /// <summary>
+    /// Copies the text to the clipboard.
+    /// </summary>
     public static void Copy(string? text)
     {
         if (string.IsNullOrEmpty(text))

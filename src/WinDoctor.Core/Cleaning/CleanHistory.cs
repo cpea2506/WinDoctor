@@ -2,8 +2,20 @@ using System.Text.Json;
 
 namespace WinDoctor.Core.Cleaning;
 
+/// <summary>
+/// Records one cleaning run.
+/// </summary>
+/// <param name="AtUtc">When the clean happened, in UTC.</param>
+/// <param name="Bytes">The bytes freed.</param>
+/// <param name="Items">The number of items removed.</param>
+/// <param name="Source">What was cleaned.</param>
 public sealed record CleanEntry(DateTime AtUtc, long Bytes, int Items, string Source);
 
+/// <summary>
+/// Holds the bytes cleaned on one day.
+/// </summary>
+/// <param name="Day">The day.</param>
+/// <param name="Bytes">The bytes freed that day.</param>
 public sealed record DayTotal(DateTime Day, long Bytes);
 
 /// <summary>
@@ -11,11 +23,20 @@ public sealed record DayTotal(DateTime Day, long Bytes);
 /// </summary>
 public static class CleanHistory
 {
+    /// <summary>
+    /// The maximum number of entries kept in the history.
+    /// </summary>
     public const int MaxEntries = 500;
 
+    /// <summary>
+    /// Gets the default location of the history file.
+    /// </summary>
     public static string DefaultPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDoctor", "history.json");
 
+    /// <summary>
+    /// Loads the history from a file, or from the default path when none is given.
+    /// </summary>
     public static IReadOnlyList<CleanEntry> Load(string? path = null)
     {
         try
@@ -81,5 +102,8 @@ public static class CleanHistory
             .ToList();
     }
 
+    /// <summary>
+    /// Returns the total bytes freed across the entries.
+    /// </summary>
     public static long Total(IEnumerable<CleanEntry> entries) => entries.Sum(e => e.Bytes);
 }

@@ -5,10 +5,27 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Core.Processes;
 
+/// <summary>
+/// Describes a file loaded by a process.
+/// </summary>
+/// <param name="Name">The file name.</param>
+/// <param name="Path">The full path.</param>
+/// <param name="SizeBytes">The size in bytes.</param>
 public sealed record LoadedFile(string Name, string Path, long SizeBytes);
 
+/// <summary>
+/// Describes a TCP connection owned by a process.
+/// </summary>
+/// <param name="LocalAddress">The local IP address.</param>
+/// <param name="LocalPort">The local port.</param>
+/// <param name="RemoteAddress">The remote IP address.</param>
+/// <param name="RemotePort">The remote port.</param>
+/// <param name="State">The connection state.</param>
 public sealed record TcpConnection(string LocalAddress, int LocalPort, string RemoteAddress, int RemotePort, string State)
 {
+    /// <summary>
+    /// Gets whether the connection is listening for incoming connections.
+    /// </summary>
     public bool IsListening => State == "Listening";
 }
 
@@ -20,6 +37,9 @@ public sealed record ProcessDetail(
     DateTime? StartTimeUtc, int Threads, int Handles, long WorkingSetBytes, long PrivateBytes,
     IReadOnlyList<LoadedFile> Files, string? FilesError, IReadOnlyList<TcpConnection> Connections);
 
+/// <summary>
+/// Inspects the files and network connections of running processes.
+/// </summary>
 public static class ProcessInspector
 {
     /// <summary>

@@ -12,6 +12,11 @@ public sealed record BootTiming(DateTime TimeUtc, long BootMs, long MainPathMs, 
 /// </summary>
 public sealed record BootAppImpact(DateTime TimeUtc, string Name, string Path, long TotalMs, long DegradationMs);
 
+/// <summary>
+/// Holds the results of a startup analysis.
+/// </summary>
+/// <param name="Boots">Timings for recent boots.</param>
+/// <param name="Apps">Startup impact of apps.</param>
 public sealed record BootReport(IReadOnlyList<BootTiming> Boots, IReadOnlyList<BootAppImpact> Apps);
 
 /// <summary>
@@ -19,6 +24,9 @@ public sealed record BootReport(IReadOnlyList<BootTiming> Boots, IReadOnlyList<B
 /// </summary>
 public static class BootAnalyzer
 {
+    /// <summary>
+    /// The name of the Windows event log that holds boot diagnostics.
+    /// </summary>
     public const string LogName = "Microsoft-Windows-Diagnostics-Performance/Operational";
 
     /// <summary>
@@ -110,6 +118,9 @@ public static class BootAnalyzer
                 || s.Name.Equals(app.Name, StringComparison.OrdinalIgnoreCase)));
     }
 
+    /// <summary>
+    /// Formats a duration in milliseconds as seconds when it is a second or longer.
+    /// </summary>
     public static string Seconds(long ms) => ms < 1000 ? $"{ms} ms" : $"{ms / 1000.0:0.#} s";
 
     private static long Num(Dictionary<string, string> d, string key) => d.TryGetValue(key, out var v) && long.TryParse(v, out var n) ? n : 0;

@@ -2,6 +2,14 @@ using Microsoft.Win32;
 
 namespace WinDoctor.Core.Apps;
 
+/// <summary>
+/// An installed program.
+/// </summary>
+/// <param name="Name">The display name.</param>
+/// <param name="Publisher">The publisher.</param>
+/// <param name="Version">The installed version.</param>
+/// <param name="SizeBytes">The estimated size.</param>
+/// <param name="UninstallCommand">The command that uninstalls the program.</param>
 public sealed record InstalledApp(string Name, string Publisher, string Version, long SizeBytes, string UninstallCommand);
 
 /// <summary>
@@ -23,6 +31,9 @@ public static class InstalledApps
             || a.Publisher.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
+    /// <summary>
+    /// Lists the installed programs.
+    /// </summary>
     public static IReadOnlyList<InstalledApp> Scan()
     {
         var list = new List<InstalledApp>();
@@ -79,6 +90,9 @@ public static class InstalledApps
             a.GetValue("DisplayVersion") as string ?? "", kb * 1024L, uninstall!.Trim());
     }
 
+    /// <summary>
+    /// Returns whether an entry is a real program that should be listed.
+    /// </summary>
     public static bool ShouldInclude(string? name, string? uninstall, bool systemComponent, bool isUpdate) =>
         !string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(uninstall) && !systemComponent && !isUpdate;
 

@@ -14,8 +14,14 @@ public sealed partial class ReviewPage : Page
     private bool _scanned;
     private bool _syncing;
 
+    /// <summary>
+    /// The model for the list being shown.
+    /// </summary>
     public ReviewModel Model { get; private set; } = null!;
 
+    /// <summary>
+    /// Creates the model for the requested list and starts the first scan.
+    /// </summary>
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         Model = App.GetService<ReviewModelFactory>().Create(e.Parameter is ReviewKind k ? k : ReviewKind.Clean);
@@ -28,6 +34,9 @@ public sealed partial class ReviewPage : Page
         }
     }
 
+    /// <summary>
+    /// Cancels a scan that is still running.
+    /// </summary>
     protected override void OnNavigatedFrom(NavigationEventArgs e) => Model.CancelScan();
 
     // Shell menu on rows (the row's path or details travel in the item's Tag).

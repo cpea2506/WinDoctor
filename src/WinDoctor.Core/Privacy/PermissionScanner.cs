@@ -2,6 +2,13 @@ using Microsoft.Win32;
 
 namespace WinDoctor.Core.Privacy;
 
+/// <summary>
+/// Describes an app that has used a privacy-sensitive capability.
+/// </summary>
+/// <param name="Capability">The capability, such as camera or microphone.</param>
+/// <param name="App">The app name.</param>
+/// <param name="LastUsedUtc">When the app last used it, in UTC, if known.</param>
+/// <param name="InUseNow">Whether the app is using it now.</param>
 public sealed record AppPermission(string Capability, string App, DateTime? LastUsedUtc, bool InUseNow);
 
 /// <summary>
@@ -11,6 +18,9 @@ public static class PermissionScanner
 {
     private const string Root = @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\";
 
+    /// <summary>
+    /// Maps capability keys to display names.
+    /// </summary>
     public static readonly IReadOnlyDictionary<string, string> Capabilities = new Dictionary<string, string>
     {
         ["webcam"] = "Camera",
@@ -18,6 +28,9 @@ public static class PermissionScanner
         ["location"] = "Location",
     };
 
+    /// <summary>
+    /// Scans the registry for apps that have used privacy-sensitive capabilities.
+    /// </summary>
     public static IReadOnlyList<AppPermission> Scan()
     {
         var list = new List<AppPermission>();
@@ -60,6 +73,9 @@ public static class PermissionScanner
         return list.OrderBy(p => p.Capability).ThenByDescending(p => p.LastUsedUtc ?? DateTime.MinValue).ToList();
     }
 
+    /// <summary>
+    /// Returns a readable app name for a registry key.
+    /// </summary>
     public static string DisplayName(string key, bool packaged)
     {
         if (!packaged)
@@ -71,6 +87,9 @@ public static class PermissionScanner
         return us > 0 ? key[..us] : key;
     }
 
+    /// <summary>
+    /// Converts a registry file time value to a UTC date, or null if it is not valid.
+    /// </summary>
     public static DateTime? FromFileTime(object? v) =>
         v is long t && t > 0 ? DateTime.FromFileTimeUtc(t) : null;
 

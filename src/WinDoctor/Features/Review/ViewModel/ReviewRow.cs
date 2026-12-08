@@ -10,11 +10,34 @@ public sealed partial class ReviewRow : ObservableObject
 {
     [ObservableProperty] public partial bool IsSelected { get; set; }
 
+    /// <summary>
+    /// Gets the main text of the row.
+    /// </summary>
     public required string Title { get; init; }
+
+    /// <summary>
+    /// Gets the secondary text of the row.
+    /// </summary>
     public required string Detail { get; init; }
+
+    /// <summary>
+    /// Gets the size in bytes.
+    /// </summary>
     public required long Bytes { get; init; }
+
+    /// <summary>
+    /// Gets the file system path, if any.
+    /// </summary>
     public string? Path { get; init; }
+
+    /// <summary>
+    /// Gets whether the row can be selected.
+    /// </summary>
     public bool IsEnabled { get; init; } = true;
+
+    /// <summary>
+    /// Gets the source object the row was built from.
+    /// </summary>
     public object? Payload { get; init; }
 
     /// <summary>
@@ -22,6 +45,13 @@ public sealed partial class ReviewRow : ObservableObject
     /// </summary>
     public string? ValueText { get; init; }
 
+    /// <summary>
+    /// Gets the size as display text.
+    /// </summary>
     public string SizeText => ValueText ?? FileSize.Format(Bytes);
+
+    /// <summary>
+    /// Gets whether the row has a path.
+    /// </summary>
     public bool HasPath => Path is not null;
 }

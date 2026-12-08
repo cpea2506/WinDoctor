@@ -3,18 +3,31 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace WinDoctor.Features.Processes;
 
+/// <summary>
+/// The page that lists running processes.
+/// </summary>
 public sealed partial class ProcessesPage : Page, IShowHide
 {
     private readonly IShellActions _shell = App.GetService<IShellActions>();
     private bool _running;
 
+    /// <summary>
+    /// The model behind the page.
+    /// </summary>
     public ProcessesModel Model { get; } = new(App.GetService<ITimerFactory>());
 
+    /// <summary>
+    /// Creates the page.
+    /// </summary>
     public ProcessesPage() => InitializeComponent();
 
     private void EmptyClear_Click(object sender, RoutedEventArgs e) => Model.ClearSearchCommand.Execute(null);
 
     // No sampling while the section is hidden; the host calls these.
+
+    /// <summary>
+    /// Starts refreshing when the page is shown.
+    /// </summary>
     public async void OnShown()
     {
         if (_running)
@@ -26,6 +39,9 @@ public sealed partial class ProcessesPage : Page, IShowHide
         await Model.StartAsync();
     }
 
+    /// <summary>
+    /// Stops refreshing when the page is hidden.
+    /// </summary>
     public void OnHidden()
     {
         _running = false;

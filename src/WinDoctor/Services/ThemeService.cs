@@ -3,6 +3,9 @@ using Windows.UI.ViewManagement;
 
 namespace WinDoctor.Services;
 
+/// <summary>
+/// Reads and changes the app theme.
+/// </summary>
 public interface IThemeService
 {
     /// <summary>
@@ -10,6 +13,9 @@ public interface IThemeService
     /// </summary>
     string Current { get; }
 
+    /// <summary>
+    /// Saves and applies the theme: "System", "Light" or "Dark".
+    /// </summary>
     void Set(string theme);
 
     /// <summary>
@@ -18,18 +24,24 @@ public interface IThemeService
     void Apply(FrameworkElement root);
 }
 
+/// <summary>
+/// Applies the saved theme to the app window.
+/// </summary>
 public sealed class ThemeService(ISettingsService settings) : IThemeService
 {
     private FrameworkElement? _root;
 
+    /// <inheritdoc/>
     public string Current => settings.Current.Theme;
 
+    /// <inheritdoc/>
     public void Apply(FrameworkElement root)
     {
         _root = root;
         Update();
     }
 
+    /// <inheritdoc/>
     public void Set(string theme)
     {
         settings.Update(s => s with { Theme = theme });

@@ -7,6 +7,9 @@ namespace WinDoctor.Core.Models;
 /// </summary>
 public readonly record struct Percent
 {
+    /// <summary>
+    /// Creates a percentage from a whole number.
+    /// </summary>
     public Percent(int value)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(value, 0);
@@ -14,6 +17,9 @@ public readonly record struct Percent
         Value = value;
     }
 
+    /// <summary>
+    /// The percentage value.
+    /// </summary>
     public int Value { get; }
 
     /// <summary>
@@ -21,5 +27,8 @@ public readonly record struct Percent
     /// </summary>
     public static Percent Clamp(int value) => new(Math.Clamp(value, 0, 100));
 
+    /// <summary>
+    /// Returns the value as text.
+    /// </summary>
     public override string ToString() => Value.ToString(CultureInfo.CurrentCulture);
 }

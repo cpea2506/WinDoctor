@@ -6,6 +6,13 @@ namespace WinDoctor.Navigation;
 /// </summary>
 public interface IShowHide
 {
+    /// <summary>
+    /// Called when the page becomes visible.
+    /// </summary>
     void OnShown();
+
+    /// <summary>
+    /// Called when the page is hidden.
+    /// </summary>
     void OnHidden();
 }

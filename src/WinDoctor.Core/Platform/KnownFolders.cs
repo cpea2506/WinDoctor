@@ -2,10 +2,16 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Core.Platform;
 
+/// <summary>
+/// Locations of the user's personal folders.
+/// </summary>
 public static class KnownFolders
 {
     private static readonly Guid DownloadsId = new("374DE290-123F-4565-9164-39C4925E467B");
 
+    /// <summary>
+    /// The user's profile folder.
+    /// </summary>
     public static string UserProfile => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>
@@ -37,6 +43,9 @@ public static class KnownFolders
         }
     }
 
+    /// <summary>
+    /// Returns the user's personal folders, such as Downloads, Documents and Desktop.
+    /// </summary>
     public static IReadOnlyList<string> PersonalFolders() =>
     [
         Downloads,

@@ -66,6 +66,9 @@ public static class CommandSearch
         return total;
     }
 
+    /// <summary>
+    /// Returns the matching items ordered by relevance.
+    /// </summary>
     public static IReadOnlyList<T> Rank<T>(IEnumerable<T> items, string query, Func<T, string> title, Func<T, string> keywords) =>
         items.Select((item, index) => (item, index, score: Score(query, title(item), keywords(item))))
              .Where(x => x.score > 0)

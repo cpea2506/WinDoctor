@@ -30,6 +30,9 @@ public sealed class ActivationHandler(INavigationService nav, SystemModel system
         return LaunchArguments.Parse(string.Join(' ', Environment.GetCommandLineArgs().Skip(1)));
     }
 
+    /// <summary>
+    /// Handles a launch request.
+    /// </summary>
     public void Handle(LaunchRequest r)
     {
         switch (r.Action)

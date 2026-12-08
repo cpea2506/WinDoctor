@@ -11,6 +11,9 @@ namespace WinDoctor.Features.Processes;
 /// </summary>
 public sealed partial class ProcessRow : ObservableObject
 {
+    /// <summary>
+    /// Creates a row from a process snapshot.
+    /// </summary>
     public ProcessRow(ProcessInfo p)
     {
         Info = p;
@@ -20,11 +23,34 @@ public sealed partial class ProcessRow : ObservableObject
         Update(p);
     }
 
+    /// <summary>
+    /// The latest snapshot of the process.
+    /// </summary>
     public ProcessInfo Info { get; private set; }
+
+    /// <summary>
+    /// The process id.
+    /// </summary>
     public int Id { get; }
+
+    /// <summary>
+    /// The process name.
+    /// </summary>
     public string Name { get; }
+
+    /// <summary>
+    /// The full path of the executable, or empty when unknown.
+    /// </summary>
     public string Path { get; }
+
+    /// <summary>
+    /// The executable path used by the row's context menu.
+    /// </summary>
     public string PathForMenu => Path;
+
+    /// <summary>
+    /// Whether the executable exists on disk, so file actions can be offered.
+    /// </summary>
     public bool HasMenuPath => Path.Length > 0 && File.Exists(Path);
 
     [ObservableProperty]
@@ -38,10 +64,24 @@ public sealed partial class ProcessRow : ObservableObject
     [ObservableProperty]
     public partial int Handles { get; set; }
 
+    /// <summary>
+    /// The CPU use formatted for display.
+    /// </summary>
     public string CpuText => $"{Cpu:0.#}%";
+
+    /// <summary>
+    /// The working set formatted as a file size.
+    /// </summary>
     public string MemoryText => FileSize.Format(WorkingSet);
+
+    /// <summary>
+    /// A one-line description with the process id and path.
+    /// </summary>
     public string Caption => Path.Length > 0 ? $"PID {Id} · {Path}" : $"PID {Id}";
 
+    /// <summary>
+    /// Refreshes the row's live values from a new snapshot.
+    /// </summary>
     public void Update(ProcessInfo p)
     {
         Info = p;
@@ -50,11 +90,32 @@ public sealed partial class ProcessRow : ObservableObject
         Handles = p.Handles;
     }
 
+    /// <summary>
+    /// Returns the process name and id.
+    /// </summary>
     public override string ToString() => Strings.F("S_c446eeb58b", "{0}, PID {1}", Name, Id);
 }
 
+/// <summary>
+/// A labelled fact about the selected process.
+/// </summary>
+/// <param name="Label">The fact's name.</param>
+/// <param name="Value">The fact's value.</param>
 public sealed record FactRow(string Label, string Value);
+
+/// <summary>
+/// An open file of the selected process.
+/// </summary>
+/// <param name="Name">The file name.</param>
+/// <param name="Path">The full file path.</param>
+/// <param name="SizeText">The file size formatted for display.</param>
 public sealed record FileRow(string Name, string Path, string SizeText);
+
+/// <summary>
+/// A network connection of the selected process.
+/// </summary>
+/// <param name="Endpoint">The remote address and port.</param>
+/// <param name="State">The connection state.</param>
 public sealed record ConnectionRow(string Endpoint, string State);
 
 /// <summary>
@@ -68,6 +129,9 @@ public sealed partial class ProcessesModel : ObservableObject
     private readonly Dictionary<int, ProcessRow> _byId = new();
     private bool _busy, _detailBusy;
 
+    /// <summary>
+    /// Creates the model, using the factory for its refresh timer.
+    /// </summary>
     public ProcessesModel(ITimerFactory timers)
     {
         Filter = "";
@@ -80,9 +144,24 @@ public sealed partial class ProcessesModel : ObservableObject
         _timer.Tick += async () => await TickAsync();
     }
 
+    /// <summary>
+    /// The processes currently shown.
+    /// </summary>
     public ObservableCollection<ProcessRow> Rows { get; } = [];
+
+    /// <summary>
+    /// Facts about the selected process.
+    /// </summary>
     public ObservableCollection<FactRow> Facts { get; } = [];
+
+    /// <summary>
+    /// Files opened by the selected process.
+    /// </summary>
     public ObservableCollection<FileRow> Files { get; } = [];
+
+    /// <summary>
+    /// Network connections of the selected process.
+    /// </summary>
     public ObservableCollection<ConnectionRow> Connections { get; } = [];
 
     [ObservableProperty]
@@ -113,11 +192,21 @@ public sealed partial class ProcessesModel : ObservableObject
     [ObservableProperty]
     public partial string ConnectionsHeader { get; set; } = Strings.Get("S_9be4660419", "Network connections");
 
+    /// <summary>
+    /// Whether a process is selected.
+    /// </summary>
     public bool HasSelection => Selected is not null;
+
+    /// <summary>
+    /// Whether no process is selected.
+    /// </summary>
     public bool HasNoSelection => Selected is null;
 
     // ---- lifecycle ----
 
+    /// <summary>
+    /// Loads the process list and starts the refresh timer.
+    /// </summary>
     public async Task StartAsync()
     {
         await RefreshAsync();                 // first sample has no CPU baseline, so every row reads 0%
@@ -135,6 +224,9 @@ public sealed partial class ProcessesModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Stops the refresh timer.
+    /// </summary>
     public void Stop() => _timer.Stop();
 
     partial void OnIsLiveChanged(bool value)

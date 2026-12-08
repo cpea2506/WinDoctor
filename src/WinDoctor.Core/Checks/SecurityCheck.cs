@@ -9,10 +9,20 @@ namespace WinDoctor.Core.Checks;
 /// </summary>
 public sealed class SecurityCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The stable identifier of this check.
+    /// </summary>
     public string Id => "security";
+
+    /// <summary>
+    /// The display name of this check.
+    /// </summary>
     public string Title => "Security";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -26,6 +36,8 @@ public sealed class SecurityCheck : IDoctorCheck
     }, ct);
 
     /// <param name="defenderRealtime">null when Defender is not the active AV or cannot be read.</param>
+    /// <param name="firewallAllOn">null when the firewall state cannot be read.</param>
+    /// <param name="uacOn">null when the UAC state cannot be read.</param>
     public CheckResult Evaluate(bool? defenderRealtime, bool? firewallAllOn, bool? uacOn)
     {
         var detail = string.Join(Environment.NewLine,

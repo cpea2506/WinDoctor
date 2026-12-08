@@ -2,6 +2,15 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Core.Maintenance;
 
+/// <summary>
+/// One repair or reset task.
+/// </summary>
+/// <param name="Id">A stable identifier.</param>
+/// <param name="Title">The short name shown to the user.</param>
+/// <param name="Description">What the task does and its side effects.</param>
+/// <param name="Duration">A rough estimate of how long it takes.</param>
+/// <param name="Script">The elevated PowerShell script that does the work.</param>
+/// <param name="NeedsRestart">Whether Windows must restart for the change to take effect.</param>
 public sealed record MaintenanceAction(string Id, string Title, string Description, string Duration, string Script, bool NeedsRestart);
 
 /// <summary>
@@ -9,6 +18,9 @@ public sealed record MaintenanceAction(string Id, string Title, string Descripti
 /// </summary>
 public static class MaintenanceActions
 {
+    /// <summary>
+    /// Every maintenance task the app offers.
+    /// </summary>
     public static IReadOnlyList<MaintenanceAction> All { get; } =
     [
         new("sfc", "Check system files",
@@ -45,6 +57,9 @@ public static class MaintenanceActions
             "$s | ForEach-Object { Start-Service $_ }", false),
     ];
 
+    /// <summary>
+    /// Runs a task behind a UAC prompt and reports how it ended.
+    /// </summary>
     public static async Task<MaintenanceResult> RunAsync(MaintenanceAction a, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(a);

@@ -13,6 +13,9 @@ public sealed class NudgeService
     private readonly INotificationService _notifications;
     private readonly NudgeTracker _nudges = new();
 
+    /// <summary>
+    /// Creates the service that nudges the user about problems found by scans.
+    /// </summary>
     public NudgeService(ISettingsService settings, SystemModel system, TrayController tray, INotificationService notifications)
     {
         _settings = settings;

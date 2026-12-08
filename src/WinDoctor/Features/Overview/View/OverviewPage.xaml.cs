@@ -10,6 +10,9 @@ namespace WinDoctor.Features.Overview;
 /// </summary>
 public sealed partial class OverviewPage : Page, IShowHide
 {
+    /// <summary>
+    /// The view model behind the page.
+    /// </summary>
     public OverviewViewModel Vm { get; } = App.GetService<OverviewViewModel>();
 
     /// <summary>
@@ -17,6 +20,9 @@ public sealed partial class OverviewPage : Page, IShowHide
     /// </summary>
     public SystemModel Health => Vm.System;
 
+    /// <summary>
+    /// Creates the page.
+    /// </summary>
     public OverviewPage()
     {
         InitializeComponent();
@@ -25,6 +31,10 @@ public sealed partial class OverviewPage : Page, IShowHide
     }
 
     // Live data only while this section is visible. Sections stay alive when hidden, so the host calls these.
+
+    /// <summary>
+    /// Starts live sampling and draws the sparklines when the section becomes visible.
+    /// </summary>
     public void OnShown()
     {
         Vm.System.HistoryChanged -= DrawSparklines; // idempotent
@@ -34,6 +44,9 @@ public sealed partial class OverviewPage : Page, IShowHide
         _ = Vm.LoadFreedAsync();
     }
 
+    /// <summary>
+    /// Stops live sampling when the section is hidden.
+    /// </summary>
     public void OnHidden()
     {
         Vm.System.HistoryChanged -= DrawSparklines;

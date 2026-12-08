@@ -2,7 +2,26 @@ using System.Runtime.InteropServices;
 
 namespace WinDoctor.Platform.Tray;
 
-public enum TrayState { Ok, Warn, Critical }
+/// <summary>
+/// The overall state shown by the tray icon.
+/// </summary>
+public enum TrayState
+{
+    /// <summary>
+    /// Everything is fine.
+    /// </summary>
+    Ok,
+
+    /// <summary>
+    /// Something needs attention.
+    /// </summary>
+    Warn,
+
+    /// <summary>
+    /// Something needs urgent attention.
+    /// </summary>
+    Critical,
+}
 
 /// <summary>
 /// Notification-area icon with a right-click menu and balloon notifications, on plain Win32.
@@ -10,8 +29,19 @@ public enum TrayState { Ok, Warn, Critical }
 /// </summary>
 public sealed class TrayIcon : IDisposable
 {
+    /// <summary>
+    /// Raised when the user asks to open the window.
+    /// </summary>
     public event Action? OpenRequested;
+
+    /// <summary>
+    /// Raised when the user asks to run the checks.
+    /// </summary>
     public event Action? RunChecksRequested;
+
+    /// <summary>
+    /// Raised when the user asks to quit.
+    /// </summary>
     public event Action? QuitRequested;
 
     private const uint WmApp = 0x8000, WmTray = WmApp + 1;
@@ -32,6 +62,9 @@ public sealed class TrayIcon : IDisposable
     private string _statusLine = Strings.Get("S_820d6004b0", "Checking…");
     private bool _added, _disposed;
 
+    /// <summary>
+    /// Creates the tray icon using the icons in the assets folder.
+    /// </summary>
     public TrayIcon(string assetsDir)
     {
         foreach (var (state, file) in new[] { (TrayState.Ok, "tray-ok.ico"), (TrayState.Warn, "tray-warn.ico"), (TrayState.Critical, "tray-critical.ico") })
@@ -54,6 +87,9 @@ public sealed class TrayIcon : IDisposable
         Add();
     }
 
+    /// <summary>
+    /// Shows the state and status line.
+    /// </summary>
     public void Update(TrayState state, string statusLine)
     {
         _state = state;
@@ -83,6 +119,9 @@ public sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(NimModify, ref d);
     }
 
+    /// <summary>
+    /// Removes the tray icon.
+    /// </summary>
     public void Dispose()
     {
         if (_disposed)

@@ -4,16 +4,28 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace WinDoctor.Navigation;
 
+/// <summary>
+/// A page that hosts a set of tabs and shows one at a time.
+/// </summary>
 public sealed partial class TabHostPage : Page, IShowHide
 {
     private IReadOnlyList<TabSpec> _tabs = [];
     private readonly Dictionary<string, Frame> _frames = new();
     private string? _current;
 
+    /// <summary>
+    /// Creates the page.
+    /// </summary>
     public TabHostPage() => InitializeComponent();
 
+    /// <summary>
+    /// Gets the key of the tab that is showing.
+    /// </summary>
     public string? CurrentKey => _current;
 
+    /// <summary>
+    /// Reads the tabs to show from the navigation arguments.
+    /// </summary>
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         if (e.Parameter is not TabHostArgs args)
@@ -34,6 +46,9 @@ public sealed partial class TabHostPage : Page, IShowHide
         SelectTab(args.SelectedKey ?? _tabs[0].Key);
     }
 
+    /// <summary>
+    /// Selects the first tab.
+    /// </summary>
     public void SelectFirstTab()
     {
         if (_tabs.Count > 0)
@@ -99,7 +114,10 @@ public sealed partial class TabHostPage : Page, IShowHide
         (frame.Content as IShowHide)?.OnShown();
     }
 
+    /// <inheritdoc/>
     public void OnShown() => (CurrentFrame?.Content as IShowHide)?.OnShown();
+
+    /// <inheritdoc/>
     public void OnHidden() => (CurrentFrame?.Content as IShowHide)?.OnHidden();
 
     private Frame? CurrentFrame => _current is not null && _frames.TryGetValue(_current, out var f) ? f : null;
@@ -110,4 +128,9 @@ public sealed partial class TabHostPage : Page, IShowHide
 /// </summary>
 public sealed record TabSpec(string Key, string Title, Type Page, object? Parameter = null);
 
+/// <summary>
+/// Holds the tabs a tab host page should show.
+/// </summary>
+/// <param name="Tabs">The tabs to show.</param>
+/// <param name="SelectedKey">The key of the tab to select first, if any.</param>
 public sealed record TabHostArgs(IReadOnlyList<TabSpec> Tabs, string? SelectedKey);

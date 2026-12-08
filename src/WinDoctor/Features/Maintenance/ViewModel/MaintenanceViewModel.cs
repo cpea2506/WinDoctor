@@ -10,6 +10,9 @@ namespace WinDoctor.Features.Maintenance;
 /// </summary>
 public sealed partial class MaintenanceViewModel(IDialogService dialogs) : ObservableObject
 {
+    /// <summary>
+    /// The maintenance actions that can be run.
+    /// </summary>
     public IReadOnlyList<MaintenanceAction> Actions => MaintenanceActions.All;
 
     [ObservableProperty]

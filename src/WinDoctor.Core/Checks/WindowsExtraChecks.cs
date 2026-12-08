@@ -10,11 +10,21 @@ namespace WinDoctor.Core.Checks;
 /// </summary>
 public sealed class BatteryCheck : IDoctorCheck
 {
+    /// <summary>
+    /// Wear percentage at or above which the battery check warns.
+    /// </summary>
     public const double WarnWearPercent = 40;
+
+    /// <inheritdoc/>
     public string Id => "battery";
+
+    /// <inheritdoc/>
     public string Title => "Battery";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -40,6 +50,9 @@ public sealed class BatteryCheck : IDoctorCheck
         return 0;
     }
 
+    /// <summary>
+    /// Judges battery health from the design and full-charge capacities in milliwatt-hours.
+    /// </summary>
     public CheckResult Evaluate(long designMwh, long fullMwh)
     {
         if (designMwh <= 0 || fullMwh <= 0)
@@ -61,10 +74,16 @@ public sealed class BatteryCheck : IDoctorCheck
 /// </summary>
 public sealed class ServicesCheck : IDoctorCheck
 {
+    /// <inheritdoc/>
     public string Id => "services";
+
+    /// <inheritdoc/>
     public string Title => "Services";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -86,6 +105,9 @@ public sealed class ServicesCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Judges the check from the names of automatic services that stopped with an error.
+    /// </summary>
     public CheckResult Evaluate(IReadOnlyList<string> failed) =>
         failed.Count == 0
             ? new CheckResult(Id, Title, Severity.Ok, "No automatic service has failed.")
@@ -99,10 +121,16 @@ public sealed class ServicesCheck : IDoctorCheck
 /// </summary>
 public sealed class NetworkConfigCheck : IDoctorCheck
 {
+    /// <inheritdoc/>
     public string Id => "network-config";
+
+    /// <inheritdoc/>
     public string Title => "Proxy and hosts file";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -156,6 +184,9 @@ public sealed class NetworkConfigCheck : IDoctorCheck
         entries.Where(e => !(e.Ip == "0.0.0.0" || e.Ip == "::" || e.Ip == "::1" || e.Ip.StartsWith("127.")))
                .Select(e => $"{e.Ip}  {string.Join(' ', e.Hosts)}").ToList();
 
+    /// <summary>
+    /// Judges the check from the proxy server in use, if any, and the redirecting hosts entries.
+    /// </summary>
     public CheckResult Evaluate(string? proxyServer, IReadOnlyList<string> redirects)
     {
         var problems = new List<string>();
@@ -185,11 +216,21 @@ public sealed class NetworkConfigCheck : IDoctorCheck
 /// </summary>
 public sealed class StorageCheck : IDoctorCheck
 {
+    /// <summary>
+    /// Size of the old Windows copy at or above which the storage check warns.
+    /// </summary>
     public const long WindowsOldWarnBytes = 1L << 30;
+
+    /// <inheritdoc/>
     public string Id => "storage";
+
+    /// <inheritdoc/>
     public string Title => "System storage";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -206,6 +247,9 @@ public sealed class StorageCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Judges the check from the sizes of the hibernation file, page files and old Windows copy.
+    /// </summary>
     public CheckResult Evaluate(long hiberfil, long pagefile, long windowsOld)
     {
         var detail = string.Join(Environment.NewLine,
@@ -227,11 +271,21 @@ public sealed class StorageCheck : IDoctorCheck
 /// </summary>
 public sealed class WslDisksCheck : IDoctorCheck
 {
+    /// <summary>
+    /// Total virtual disk size at or above which the check warns.
+    /// </summary>
     public const long WarnBytes = 20L << 30;
+
+    /// <inheritdoc/>
     public string Id => "wsl-disks";
+
+    /// <inheritdoc/>
     public string Title => "WSL and Docker disks";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -264,6 +318,9 @@ public sealed class WslDisksCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Judges the check from the WSL and Docker virtual disks that were found.
+    /// </summary>
     public CheckResult Evaluate(IReadOnlyList<(string Path, long Bytes)> disks)
     {
         if (disks.Count == 0)
@@ -285,11 +342,21 @@ public sealed class WslDisksCheck : IDoctorCheck
 /// </summary>
 public sealed class DefenderDefinitionsCheck : IDoctorCheck
 {
+    /// <summary>
+    /// Definition age in days above which the check warns.
+    /// </summary>
     public const int WarnDays = 7;
+
+    /// <inheritdoc/>
     public string Id => "defender-definitions";
+
+    /// <inheritdoc/>
     public string Title => "Defender definitions";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -309,6 +376,9 @@ public sealed class DefenderDefinitionsCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Judges the check from the age of the virus definitions in days, or null when unknown.
+    /// </summary>
     public CheckResult Evaluate(int? ageDays) => ageDays switch
     {
         null => new CheckResult(Id, Title, Severity.Skipped, "Defender is not the active antivirus, or could not be read."),

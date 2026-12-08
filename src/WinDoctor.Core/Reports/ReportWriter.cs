@@ -10,6 +10,9 @@ namespace WinDoctor.Core.Reports;
 /// </summary>
 public static class ReportWriter
 {
+    /// <summary>
+    /// Renders check results as a JSON report.
+    /// </summary>
     public static string ToJson(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os) =>
         JsonSerializer.Serialize(new
         {
@@ -40,9 +43,15 @@ public static class ReportWriter
     /// </summary>
     public sealed record Headline(Percent Score, string Title, string Verdict, long FreedBytes);
 
+    /// <summary>
+    /// Renders check results as an HTML report.
+    /// </summary>
     public static string ToHtml(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os) =>
         ToHtml(results, generated, machine, os, null);
 
+    /// <summary>
+    /// Renders check results as an HTML report with an optional headline.
+    /// </summary>
     public static string ToHtml(IReadOnlyList<CheckResult> results, DateTime generated, string machine, string os, Headline? headline)
     {
         string E(string s) => WebUtility.HtmlEncode(s);

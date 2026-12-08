@@ -3,7 +3,31 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Crashes;
 
-public enum CrashKind { BlueScreen, UnexpectedShutdown, AppCrash, AppHang }
+/// <summary>
+/// The kinds of crash WinDoctor reads from the event log.
+/// </summary>
+public enum CrashKind
+{
+    /// <summary>
+    /// A stop error (blue screen).
+    /// </summary>
+    BlueScreen,
+
+    /// <summary>
+    /// The PC shut down without warning.
+    /// </summary>
+    UnexpectedShutdown,
+
+    /// <summary>
+    /// An app crashed.
+    /// </summary>
+    AppCrash,
+
+    /// <summary>
+    /// An app stopped responding.
+    /// </summary>
+    AppHang,
+}
 
 /// <summary>
 /// One crash-related event read from the Windows event log.
@@ -77,9 +101,15 @@ public static partial class CrashAnalyzer
         return digits == "00000000" ? null : "0x" + digits;
     }
 
+    /// <summary>
+    /// Explains a bugcheck code in plain language.
+    /// </summary>
     public static string DescribeBugCheck(string code) =>
         BugChecks.TryGetValue(code, out var b) ? $"{b.Name}. {b.Meaning}" : "Windows gave this stop code but WinDoctor has no plain-language note for it. Search the code on Microsoft's site.";
 
+    /// <summary>
+    /// Groups events that share a cause and ranks the groups.
+    /// </summary>
     public static IReadOnlyList<CrashGroup> Group(IEnumerable<CrashEvent> events, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(events);

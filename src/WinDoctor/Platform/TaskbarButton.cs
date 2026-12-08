@@ -46,6 +46,9 @@ public static class TaskbarButton
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint LoadImage(nint inst, string name, uint type, int cx, int cy, uint load);
     [DllImport("user32.dll")] private static extern bool DestroyIcon(nint icon);
 
+    /// <summary>
+    /// Attaches the taskbar button to the window with the given handle.
+    /// </summary>
     public static void Initialize(nint hwnd)
     {
         _hwnd = hwnd;

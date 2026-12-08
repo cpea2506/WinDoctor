@@ -7,6 +7,9 @@ namespace WinDoctor.Services;
 /// </summary>
 public interface ISettingsService
 {
+    /// <summary>
+    /// The current settings snapshot.
+    /// </summary>
     AppSettings Current { get; }
 
     /// <summary>
@@ -15,14 +18,22 @@ public interface ISettingsService
     void Update(Func<AppSettings, AppSettings> change);
 }
 
+/// <summary>
+/// Keeps the user's preferences in memory and saves them on every change.
+/// </summary>
 public sealed class SettingsService : ISettingsService
 {
     private readonly object _gate = new();
 
+    /// <summary>
+    /// Loads the saved settings.
+    /// </summary>
     public SettingsService() => Current = AppSettings.Load();
 
+    /// <inheritdoc/>
     public AppSettings Current { get; private set; }
 
+    /// <inheritdoc/>
     public void Update(Func<AppSettings, AppSettings> change)
     {
         ArgumentNullException.ThrowIfNull(change);

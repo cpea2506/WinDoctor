@@ -3,10 +3,26 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Hardware;
 
+/// <summary>
+/// Describes the health of a physical disk.
+/// </summary>
+/// <param name="Name">The disk name.</param>
+/// <param name="MediaType">The media type, such as SSD or HDD.</param>
+/// <param name="BusType">The bus type, such as NVMe or SATA.</param>
+/// <param name="SizeBytes">The capacity in bytes.</param>
+/// <param name="HealthStatus">The reported health status code.</param>
+/// <param name="WearPercent">The wear level as a percentage, if reported.</param>
+/// <param name="TemperatureC">The temperature in Celsius, if reported.</param>
+/// <param name="PowerOnHours">The hours powered on, if reported.</param>
 public sealed record DiskHealthInfo(
     string Name, string MediaType, string BusType, long SizeBytes, ushort HealthStatus,
     int? WearPercent, int? TemperatureC, long? PowerOnHours);
 
+/// <summary>
+/// Describes the health of the battery.
+/// </summary>
+/// <param name="DesignMilliwattHours">The capacity the battery was designed for.</param>
+/// <param name="FullChargeMilliwattHours">The capacity the battery holds when full today.</param>
 public sealed record BatteryHealthInfo(int DesignMilliwattHours, int FullChargeMilliwattHours)
 {
     /// <summary>
@@ -15,9 +31,19 @@ public sealed record BatteryHealthInfo(int DesignMilliwattHours, int FullChargeM
     public int HealthPercent => DesignMilliwattHours <= 0 ? 0 : (int)Math.Round(100.0 * FullChargeMilliwattHours / DesignMilliwattHours);
 }
 
+/// <summary>
+/// Holds the results of a hardware health scan.
+/// </summary>
+/// <param name="Disks">The disks found.</param>
+/// <param name="Battery">The battery health, if a battery is present.</param>
+/// <param name="HasBattery">Whether the device has a battery.</param>
+/// <param name="Notes">Notes about anything that could not be read.</param>
 public sealed record HardwareReport(
     IReadOnlyList<DiskHealthInfo> Disks, BatteryHealthInfo? Battery, bool HasBattery, IReadOnlyList<string> Notes);
 
+/// <summary>
+/// Reads disk and battery health from the system.
+/// </summary>
 public static class HardwareHealth
 {
     /// <summary>
@@ -68,6 +94,9 @@ public static class HardwareHealth
         return (Severity.Ok, "Windows reports this drive as healthy.");
     }
 
+    /// <summary>
+    /// Formats a number of hours for display.
+    /// </summary>
     public static string FormatHours(long hours) =>
         hours >= 24 * 365 ? $"{hours / (24.0 * 365):0.#} years powered on" : hours >= 24 ? $"{hours / 24} days powered on" : $"{hours} hours powered on";
 

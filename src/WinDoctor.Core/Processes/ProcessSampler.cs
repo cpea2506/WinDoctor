@@ -18,6 +18,9 @@ public sealed class ProcessSampler
     private readonly Dictionary<int, (DateTime StartUtc, string? Path)> _paths = new();
     private DateTime _lastSampleUtc = DateTime.MinValue;
 
+    /// <summary>
+    /// Lists the running processes with CPU use since the previous call.
+    /// </summary>
     public IReadOnlyList<ProcessInfo> Sample()
     {
         var now = DateTime.UtcNow;

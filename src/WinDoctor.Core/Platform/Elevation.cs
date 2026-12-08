@@ -11,11 +11,36 @@ public static class Elevation
 {
     private const int ErrorCancelled = 1223;
 
-    public enum Result { Completed, Declined, Failed }
+    /// <summary>
+    /// How an elevated action ended.
+    /// </summary>
+    public enum Result
+    {
+        /// <summary>
+        /// The action ran.
+        /// </summary>
+        Completed,
 
+        /// <summary>
+        /// The user declined the UAC prompt.
+        /// </summary>
+        Declined,
+
+        /// <summary>
+        /// The action could not be started.
+        /// </summary>
+        Failed,
+    }
+
+    /// <summary>
+    /// Runs a PowerShell script as administrator behind a UAC prompt.
+    /// </summary>
     public static async Task<Result> RunPowerShellAsync(string script, CancellationToken ct = default) =>
         (await RunPowerShellWithExitCodeAsync(script, ct).ConfigureAwait(false)).Result;
 
+    /// <summary>
+    /// Runs a PowerShell script as administrator behind a UAC prompt and also returns its exit code.
+    /// </summary>
     public static async Task<(Result Result, int ExitCode)> RunPowerShellWithExitCodeAsync(string script, CancellationToken ct = default)
     {
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));

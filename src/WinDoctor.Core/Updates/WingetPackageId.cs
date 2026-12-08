@@ -7,6 +7,9 @@ namespace WinDoctor.Core.Updates;
 /// </summary>
 public readonly partial record struct WingetPackageId
 {
+    /// <summary>
+    /// Creates an id from a validated value.
+    /// </summary>
     public WingetPackageId(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -24,6 +27,9 @@ public readonly partial record struct WingetPackageId
     /// </summary>
     public string Value { get; }
 
+    /// <summary>
+    /// Tries to create an id from text and returns whether it was valid.
+    /// </summary>
     public static bool TryCreate(string? text, out WingetPackageId id)
     {
         if (text is not null && IdRegex().IsMatch(text))
@@ -38,6 +44,9 @@ public readonly partial record struct WingetPackageId
         return false;
     }
 
+    /// <summary>
+    /// Returns the id as text.
+    /// </summary>
     public override string ToString() => Value ?? "";
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}$")]

@@ -13,6 +13,9 @@ public sealed partial class ChecksViewModel : ObservableObject
     private readonly IShellActions _shell;
     private string? _lastExport;
 
+    /// <summary>
+    /// Creates the view model for the checks page.
+    /// </summary>
     public ChecksViewModel(SystemModel system, IShellActions shell)
     {
         System = system;
@@ -28,8 +31,14 @@ public sealed partial class ChecksViewModel : ObservableObject
         };
     }
 
+    /// <summary>
+    /// Gets the shared system model.
+    /// </summary>
     public SystemModel System { get; }
 
+    /// <summary>
+    /// Gets whether any check results are available.
+    /// </summary>
     public bool HasResults => System.LastResults.Count > 0;
 
     /// <summary>

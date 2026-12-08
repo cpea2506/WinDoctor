@@ -15,6 +15,8 @@
     <Version>0.1.0</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+    <!-- Public and protected members are documented; CS1591 reports any that are not. All code here is hand-written, so nothing is suppressed. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

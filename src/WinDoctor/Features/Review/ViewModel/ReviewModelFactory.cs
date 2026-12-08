@@ -5,8 +5,14 @@ namespace WinDoctor.Features.Review;
 /// </summary>
 public sealed class ReviewModelFactory(IDialogService dialogs, ITaskbarService taskbar)
 {
+    /// <summary>
+    /// Creates the view model for the given kind of review list.
+    /// </summary>
     public ReviewModel Create(ReviewKind kind) => new(CreateSource(kind), dialogs, taskbar);
 
+    /// <summary>
+    /// Creates the data source for the given kind of review list.
+    /// </summary>
     public static IReviewSource CreateSource(ReviewKind kind) => kind switch
     {
         ReviewKind.Clean => new TargetCleanSource(TargetFlavor.Clean),

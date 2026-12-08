@@ -9,10 +9,16 @@ namespace WinDoctor.Platform;
 /// </summary>
 public static class LaunchAtSignIn
 {
+    /// <summary>
+    /// The startup task identifier declared in the package manifest.
+    /// </summary>
     public const string TaskId = "WinDoctorStartup";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "WinDoctor";
 
+    /// <summary>
+    /// Turns launching at sign-in on or off and returns whether it succeeded.
+    /// </summary>
     public static async Task<bool> SetAsync(bool enable, CancellationToken ct = default)
     {
         try

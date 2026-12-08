@@ -11,6 +11,9 @@ public sealed record Dest(string Key, string Glyph, string NavTag, string Fallba
 /// </summary>
 public static class NavMap
 {
+    /// <summary>
+    /// All navigation destinations.
+    /// </summary>
     public static IReadOnlyList<Dest> All { get; } =
     [
         new("overview", "", "overview", "Overview", "home health score"),
@@ -38,8 +41,14 @@ public static class NavMap
         new("about", "", "about", "About", "version"),
     ];
 
+    /// <summary>
+    /// Returns the localized title of a destination.
+    /// </summary>
     public static string Title(Dest d) => Strings.Get("Page_" + d.Key, d.Fallback);
 
+    /// <summary>
+    /// Finds a destination by its key, or null.
+    /// </summary>
     public static Dest? Find(string key) => All.FirstOrDefault(d => d.Key == key);
 
     /// <summary>
@@ -64,6 +73,9 @@ public static class NavMap
         };
     }
 
+    /// <summary>
+    /// Returns the page type and parameter for a navigation tag.
+    /// </summary>
     public static (Type Page, object? Parameter) PlainPage(string tag) => tag switch
     {
         "overview" => (typeof(OverviewPage), null),

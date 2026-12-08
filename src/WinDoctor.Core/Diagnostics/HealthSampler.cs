@@ -13,6 +13,9 @@ public sealed class HealthSampler
     private DateTime _lastProcTime = DateTime.MinValue;
     private readonly Dictionary<int, TimeSpan> _lastProcCpu = new();
 
+    /// <summary>
+    /// Takes a reading of CPU, memory, disk, power and the busiest processes.
+    /// </summary>
     public HealthSnapshot Sample()
     {
         var cpu = ReadCpu();

@@ -2,10 +2,40 @@ using WinDoctor.Core.Cleaning;
 
 namespace WinDoctor.Core.Downloads;
 
-public enum DownloadKind { Installer, Archive, Other }
+/// <summary>
+/// The broad kind of a downloaded item.
+/// </summary>
+public enum DownloadKind
+{
+    /// <summary>
+    /// An installer or disk image.
+    /// </summary>
+    Installer,
 
+    /// <summary>
+    /// A compressed archive.
+    /// </summary>
+    Archive,
+
+    /// <summary>
+    /// Anything else, including folders.
+    /// </summary>
+    Other,
+}
+
+/// <summary>
+/// One forgotten item in the Downloads folder.
+/// </summary>
+/// <param name="Path">The full path of the item.</param>
+/// <param name="Name">The file or folder name.</param>
+/// <param name="Bytes">The size on disk in bytes.</param>
+/// <param name="NewestUtc">The newest of the created, modified and accessed times.</param>
+/// <param name="Kind">The broad kind of the item.</param>
 public sealed record DownloadItem(string Path, string Name, long Bytes, DateTime NewestUtc, DownloadKind Kind)
 {
+    /// <summary>
+    /// How many whole days old the item is at the given time.
+    /// </summary>
     public int AgeDays(DateTime nowUtc) => (int)(nowUtc - NewestUtc).TotalDays;
 }
 
@@ -14,6 +44,9 @@ public sealed record DownloadItem(string Path, string Name, long Bytes, DateTime
 /// </summary>
 public static class DownloadsAudit
 {
+    /// <summary>
+    /// Days of inactivity after which an item counts as forgotten.
+    /// </summary>
     public const int StaleDays = 90;
 
     private static readonly HashSet<string> Installers = new(StringComparer.OrdinalIgnoreCase)
@@ -23,6 +56,9 @@ public static class DownloadsAudit
     private static readonly HashSet<string> Partial = new(StringComparer.OrdinalIgnoreCase)
         { ".crdownload", ".part", ".partial", ".tmp", ".download" };
 
+    /// <summary>
+    /// Classifies a file name by its extension.
+    /// </summary>
     public static DownloadKind Classify(string name)
     {
         var ext = Path.GetExtension(name);
@@ -30,10 +66,19 @@ public static class DownloadsAudit
         return Installers.Contains(ext) ? DownloadKind.Installer : Archives.Contains(ext) ? DownloadKind.Archive : DownloadKind.Other;
     }
 
+    /// <summary>
+    /// Whether the name looks like an unfinished download.
+    /// </summary>
     public static bool IsPartial(string name) => Partial.Contains(Path.GetExtension(name));
 
+    /// <summary>
+    /// Whether an item last touched at the given time counts as forgotten.
+    /// </summary>
     public static bool IsStale(DateTime newestUtc, DateTime nowUtc) => (nowUtc - newestUtc).TotalDays >= StaleDays;
 
+    /// <summary>
+    /// Lists the forgotten items in a folder, largest first.
+    /// </summary>
     public static IReadOnlyList<DownloadItem> Scan(string folder, DateTime? nowUtc = null)
     {
         var now = nowUtc ?? DateTime.UtcNow;

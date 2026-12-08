@@ -3,6 +3,13 @@ using System.Text.Json;
 
 namespace WinDoctor.Core.Updates;
 
+/// <summary>
+/// A published release.
+/// </summary>
+/// <param name="Tag">The release tag, for example "v1.2.0".</param>
+/// <param name="Version">The version parsed from the tag.</param>
+/// <param name="PageUrl">The address of the release page.</param>
+/// <param name="Notes">The release notes text.</param>
 public sealed record ReleaseInfo(string Tag, Version Version, string PageUrl, string Notes);
 
 /// <summary>
@@ -15,6 +22,9 @@ public static class UpdateChecker
     /// </summary>
     public const string Repo = "cpea2506/WinDoctor";
 
+    /// <summary>
+    /// Parses a release tag such as "v1.2.0"; null when it is not a version.
+    /// </summary>
     public static Version? ParseVersion(string? tag)
     {
         if (string.IsNullOrWhiteSpace(tag))
@@ -32,6 +42,9 @@ public static class UpdateChecker
         return Version.TryParse(t, out var v) ? v : null;
     }
 
+    /// <summary>
+    /// Whether the candidate version is newer than the current one.
+    /// </summary>
     public static bool IsNewer(Version candidate, Version current) => Normalize(candidate) > Normalize(current);
 
     private static Version Normalize(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0), Math.Max(v.Revision, 0));

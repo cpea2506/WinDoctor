@@ -11,10 +11,20 @@ namespace WinDoctor.Platform;
 public static class Toasts
 {
     private static bool _ready;
+
+    /// <summary>
+    /// Raised when the user presses a button on a toast.
+    /// </summary>
     public static event Action<LaunchRequest>? Invoked;
 
+    /// <summary>
+    /// Whether toasts are registered and can be shown.
+    /// </summary>
     public static bool IsReady => _ready;
 
+    /// <summary>
+    /// Registers for toasts; failure leaves <see cref="IsReady"/> false.
+    /// </summary>
     public static void Initialize()
     {
         try
@@ -64,6 +74,9 @@ public static class Toasts
         }
     }
 
+    /// <summary>
+    /// Unregisters from toasts.
+    /// </summary>
     public static void Unregister()
     {
         try

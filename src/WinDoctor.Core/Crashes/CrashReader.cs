@@ -2,6 +2,12 @@ using System.Diagnostics.Eventing.Reader;
 
 namespace WinDoctor.Core.Crashes;
 
+/// <summary>
+/// One minidump file left by a crash.
+/// </summary>
+/// <param name="Path">The full path of the file.</param>
+/// <param name="ModifiedUtc">When the file was last written, in UTC.</param>
+/// <param name="Bytes">The file size in bytes.</param>
 public sealed record MinidumpInfo(string Path, DateTime ModifiedUtc, long Bytes);
 
 /// <summary>
@@ -14,8 +20,14 @@ public sealed record CrashReport(IReadOnlyList<CrashEvent> Events, IReadOnlyList
 /// </summary>
 public static class CrashReader
 {
+    /// <summary>
+    /// The folder where Windows writes minidumps.
+    /// </summary>
     public static string MinidumpFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Minidump");
 
+    /// <summary>
+    /// Reads crash events from the last number of days and lists the minidumps.
+    /// </summary>
     public static CrashReport Read(int days, CancellationToken ct = default)
     {
         var events = new List<CrashEvent>();

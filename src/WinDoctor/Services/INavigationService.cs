@@ -10,8 +10,14 @@ public interface INavigationService
     /// </summary>
     void Go(string key);
 
+    /// <summary>
+    /// Goes back to the previous page.
+    /// </summary>
     void GoBack();
 
+    /// <summary>
+    /// Whether there is a previous page to go back to.
+    /// </summary>
     bool CanGoBack { get; }
 
     /// <summary>
@@ -19,5 +25,8 @@ public interface INavigationService
     /// </summary>
     void ShowWindow(string? key = null);
 
+    /// <summary>
+    /// Closes the app.
+    /// </summary>
     void Quit();
 }

@@ -8,7 +8,21 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Audit;
 
-public enum AuditKind { Task, Service }
+/// <summary>
+/// Whether an audited item is a scheduled task or a service.
+/// </summary>
+public enum AuditKind
+{
+    /// <summary>
+    /// A scheduled task.
+    /// </summary>
+    Task,
+
+    /// <summary>
+    /// A Windows service.
+    /// </summary>
+    Service,
+}
 
 /// <summary>
 /// One non-Microsoft scheduled task or service, with what WinDoctor could learn about its program.
@@ -17,6 +31,12 @@ public sealed record AuditEntry(
     AuditKind Kind, string Id, string Path, string DisplayName, string Command, string RunsAs,
     bool IsEnabled, string PreviousStart, DateTime? AddedUtc, bool BinaryMissing, bool? HasSignature, string Company);
 
+/// <summary>
+/// An audited item with how unusual it looks and why.
+/// </summary>
+/// <param name="Entry">The audited task or service.</param>
+/// <param name="Level">How much attention the item deserves.</param>
+/// <param name="Reasons">The reasons the item was flagged.</param>
 public sealed record AuditFinding(AuditEntry Entry, Severity Level, IReadOnlyList<string> Reasons);
 
 /// <summary>
@@ -24,6 +44,9 @@ public sealed record AuditFinding(AuditEntry Entry, Severity Level, IReadOnlyLis
 /// </summary>
 public static class AuditRules
 {
+    /// <summary>
+    /// How many days back an item counts as recently added.
+    /// </summary>
     public const int RecentDays = 30;
 
     private static readonly string[] OddFolders =
@@ -51,12 +74,18 @@ public static class AuditRules
         return m.Success ? m.Value : c.Split(' ')[0];
     }
 
+    /// <summary>
+    /// Returns whether the program lives in a folder that ordinary software rarely uses.
+    /// </summary>
     public static bool IsOddLocation(string program)
     {
         var p = program.Replace('/', '\\').ToLowerInvariant();
         return OddFolders.Any(f => p.Contains(f));
     }
 
+    /// <summary>
+    /// Returns whether the program belongs to Microsoft.
+    /// </summary>
     public static bool IsMicrosoft(string company, string program)
     {
         if (company.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
@@ -68,6 +97,9 @@ public static class AuditRules
         return p.StartsWith(@"c:\windows\", StringComparison.Ordinal) && company.Length == 0;
     }
 
+    /// <summary>
+    /// Rates one audited item and lists why it looks unusual.
+    /// </summary>
     public static AuditFinding Evaluate(AuditEntry e, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -105,6 +137,9 @@ public static class AuditRules
         return new AuditFinding(e, level, reasons);
     }
 
+    /// <summary>
+    /// Rates all items and orders them with the most worrying first.
+    /// </summary>
     public static IReadOnlyList<AuditFinding> Rank(IEnumerable<AuditEntry> entries, DateTime nowUtc)
     {
         ArgumentNullException.ThrowIfNull(entries);
@@ -132,6 +167,11 @@ public sealed record UndoRecord(AuditKind Kind, string Id, string Path, string D
 /// </summary>
 public static class AuditReconciler
 {
+    /// <summary>
+    /// The result of reconciling a change.
+    /// </summary>
+    /// <param name="Changed">How many items actually changed.</param>
+    /// <param name="RecordsToRemove">The undo records that no longer apply.</param>
     public sealed record Outcome(int Changed, IReadOnlyList<UndoRecord> RecordsToRemove);
 
     /// <param name="disable">True when the change was a disable, false for a re-enable.</param>
@@ -162,11 +202,20 @@ public static class AuditReconciler
     }
 }
 
+/// <summary>
+/// Reads and writes the log of items WinDoctor disabled, so they can be re-enabled.
+/// </summary>
 public static class UndoLog
 {
+    /// <summary>
+    /// The default location of the undo log.
+    /// </summary>
     public static string DefaultPath { get; } = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDoctor", "undo.json");
 
+    /// <summary>
+    /// Loads the undo records, or an empty list when none can be read.
+    /// </summary>
     public static IReadOnlyList<UndoRecord> Load(string? path = null)
     {
         try
@@ -215,6 +264,9 @@ public static class UndoLog
         return Save(all, path);
     }
 
+    /// <summary>
+    /// Removes one record from the undo log and returns whether the log was saved.
+    /// </summary>
     public static bool Remove(UndoRecord r, string? path = null) =>
         Save(Load(path).Where(x => !(x.Kind == r.Kind && x.Id.Equals(r.Id, StringComparison.OrdinalIgnoreCase) && x.Path.Equals(r.Path, StringComparison.OrdinalIgnoreCase))), path);
 }
@@ -227,6 +279,9 @@ public static partial class AuditActions
     [GeneratedRegex(@"^[^\x00-\x1F""<>|*?]{1,256}$")]
     private static partial Regex SafeNameRegex();
 
+    /// <summary>
+    /// Returns whether the name is safe to place in a script.
+    /// </summary>
     public static bool IsSafeName(string s) => SafeNameRegex().IsMatch(s);
 
     private static string Q(string s) => "'" + s.Replace("'", "''") + "'";
@@ -259,6 +314,9 @@ public static partial class AuditActions
             : $"sc.exe config {Q(e.Id)} start= disabled | Out-Null";
     }
 
+    /// <summary>
+    /// Builds the script that re-enables a previously disabled item, or null when its name is unsafe.
+    /// </summary>
     public static string? EnableScript(UndoRecord r)
     {
         if (!IsSafeName(r.Id) || (r.Kind == AuditKind.Task && !IsSafeName(r.Path)))
@@ -277,6 +335,9 @@ public static partial class AuditActions
 /// </summary>
 public static class SystemAuditReader
 {
+    /// <summary>
+    /// Reads all non-Microsoft scheduled tasks and services.
+    /// </summary>
     public static async Task<IReadOnlyList<AuditEntry>> ReadAsync(CancellationToken ct = default)
     {
         var tasks = await ReadTasksAsync(ct).ConfigureAwait(false);

@@ -10,11 +10,17 @@ namespace WinDoctor.Features.Permissions;
 /// </summary>
 public sealed partial class PermissionsViewModel : ObservableObject
 {
+    /// <summary>
+    /// The apps and the permissions they use.
+    /// </summary>
     public BulkCollection<PermissionRow> Rows { get; } = [];
 
     [ObservableProperty] public partial string Status { get; set; } = "";
     [ObservableProperty] public partial bool IsEmpty { get; set; }
 
+    /// <summary>
+    /// Reads the permissions and replaces the rows.
+    /// </summary>
     public async Task LoadAsync()
     {
         Status = Strings.Get("S_af08a3d097", "Reading permissions…");

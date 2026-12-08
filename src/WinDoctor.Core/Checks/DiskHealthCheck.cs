@@ -8,10 +8,24 @@ namespace WinDoctor.Core.Checks;
 /// </summary>
 public sealed class DiskHealthCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The check's identifier.
+    /// </summary>
     public string Id => "disk-health";
+
+    /// <summary>
+    /// The check's display name.
+    /// </summary>
     public string Title => "Disk health";
+
+    /// <summary>
+    /// Whether the check takes long to run.
+    /// </summary>
     public bool IsSlow => false;
 
+    /// <summary>
+    /// Runs the check.
+    /// </summary>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try

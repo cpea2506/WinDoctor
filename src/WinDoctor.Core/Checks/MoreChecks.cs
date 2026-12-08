@@ -11,11 +11,25 @@ namespace WinDoctor.Core.Checks;
 /// </summary>
 public sealed class WindowsUpdateCheck : IDoctorCheck
 {
+    /// <summary>
+    /// Days without an install after which the check warns.
+    /// </summary>
     public const int StaleDays = 60;
+
+    /// <summary>
+    /// The stable identifier of this check.
+    /// </summary>
     public string Id => "windows-update";
+
+    /// <summary>
+    /// The display name of this check.
+    /// </summary>
     public string Title => "Windows Update";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -42,6 +56,9 @@ public sealed class WindowsUpdateCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Rates the update state from the service setting and the last successful install.
+    /// </summary>
     public CheckResult Evaluate(bool serviceDisabled, DateTime? lastSuccessUtc, DateTime nowUtc)
     {
         var detail = $"Last successful install: {(lastSuccessUtc?.ToLocalTime().ToString("g") ?? "unknown")}";
@@ -66,10 +83,20 @@ public sealed class WindowsUpdateCheck : IDoctorCheck
 /// </summary>
 public sealed class DriversCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The stable identifier of this check.
+    /// </summary>
     public string Id => "drivers";
+
+    /// <summary>
+    /// The display name of this check.
+    /// </summary>
     public string Title => "Drivers";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -91,6 +118,9 @@ public sealed class DriversCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Rates the list of devices that report driver problems.
+    /// </summary>
     public CheckResult Evaluate(IReadOnlyList<string> problems) =>
         problems.Count == 0
             ? new CheckResult(Id, Title, Severity.Ok, "All devices report working drivers.")
@@ -104,12 +134,22 @@ public sealed class DriversCheck : IDoctorCheck
 /// </summary>
 public sealed class CrashesCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The stable identifier of this check.
+    /// </summary>
     public string Id => "crashes";
+
+    /// <summary>
+    /// The display name of this check.
+    /// </summary>
     public string Title => "Crashes";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
     private const string Week = "TimeCreated[timediff(@SystemTime) <= 604800000]";
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -125,6 +165,9 @@ public sealed class CrashesCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Rates the crash counts from the last 7 days.
+    /// </summary>
     public CheckResult Evaluate(int appCrashes, int unexpectedShutdowns, int blueScreens)
     {
         var detail = $"App crashes: {appCrashes}{Environment.NewLine}Unexpected shutdowns: {unexpectedShutdowns}{Environment.NewLine}Blue screens: {blueScreens}";
@@ -165,18 +208,34 @@ public sealed class CrashesCheck : IDoctorCheck
     }
 }
 
+/// <summary>
+/// Whether Secure Boot is turned on.
+/// </summary>
 public sealed class SecureBootCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The stable identifier of this check.
+    /// </summary>
     public string Id => "secure-boot";
+
+    /// <summary>
+    /// The display name of this check.
+    /// </summary>
     public string Title => "Secure Boot";
+
+    /// <inheritdoc/>
     public bool IsSlow => false;
 
+    /// <inheritdoc/>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         using var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State");
         return Evaluate(k?.GetValue("UEFISecureBootEnabled") is int v ? v != 0 : null);
     }, ct);
 
+    /// <summary>
+    /// Rates the Secure Boot state; null means it could not be read.
+    /// </summary>
     public CheckResult Evaluate(bool? enabled) => enabled switch
     {
         true => new CheckResult(Id, Title, Severity.Ok, "Secure Boot is on."),

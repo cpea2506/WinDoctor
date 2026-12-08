@@ -7,26 +7,61 @@ namespace WinDoctor.Core.Settings;
 /// </summary>
 public sealed record AppSettings
 {
+    /// <summary>
+    /// Whether the tray icon is shown.
+    /// </summary>
     public bool ShowInTray { get; init; } = true;
+
     /// <summary>
     /// Off by default: notifications are opt-in.
     /// </summary>
     public bool Nudges { get; init; }
+
+    /// <summary>
+    /// Whether WinDoctor checks for a newer version.
+    /// </summary>
     public bool CheckForUpdates { get; init; } = true;
+
+    /// <summary>
+    /// When the last update check ran, in UTC.
+    /// </summary>
     public DateTime? LastUpdateCheckUtc { get; init; }
+
+    /// <summary>
+    /// The version the user chose to skip, if any.
+    /// </summary>
     public string? DismissedUpdate { get; init; }
+
+    /// <summary>
+    /// Whether the first-run welcome has been shown.
+    /// </summary>
     public bool FirstRunShown { get; init; }
+
     /// <summary>
     /// "System", "Light" or "Dark".
     /// </summary>
     public string Theme { get; init; } = "System";
+
     /// <summary>
     /// "Off", "Daily" or "Weekly". Scans run only while WinDoctor is running (window or tray).
     /// </summary>
     public string ScheduledScan { get; init; } = "Off";
+
+    /// <summary>
+    /// When the last scheduled scan ran, in UTC.
+    /// </summary>
     public DateTime? LastScheduledScanUtc { get; init; }
+
+    /// <summary>
+    /// When the last scan finished, in UTC.
+    /// </summary>
     public DateTime? LastScanUtc { get; init; }
+
+    /// <summary>
+    /// The saved window size and position.
+    /// </summary>
     public WindowBounds? Window { get; init; }
+
     /// <summary>
     /// Start with Windows, hidden in the notification area.
     /// </summary>
@@ -52,6 +87,9 @@ public sealed record AppSettings
         return LastScheduledScanUtc is not { } last || nowUtc - last >= span;
     }
 
+    /// <summary>
+    /// The default location of the settings file.
+    /// </summary>
     public static string DefaultPath { get; } = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDoctor", "settings.json");
 
@@ -78,6 +116,9 @@ public sealed record AppSettings
         return new AppSettings();
     }
 
+    /// <summary>
+    /// Writes the settings to disk and returns whether it worked.
+    /// </summary>
     public bool Save(string? path = null)
     {
         try

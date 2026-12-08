@@ -2,9 +2,19 @@ using WinDoctor.Core.Models;
 
 namespace WinDoctor.Core.Checks;
 
+/// <summary>
+/// A single health check.
+/// </summary>
 public interface IDoctorCheck
 {
+    /// <summary>
+    /// A stable identifier for the check.
+    /// </summary>
     string Id { get; }
+
+    /// <summary>
+    /// The name shown to the user.
+    /// </summary>
     string Title { get; }
 
     /// <summary>
@@ -18,8 +28,14 @@ public interface IDoctorCheck
     Task<CheckResult> RunAsync(CancellationToken ct = default);
 }
 
+/// <summary>
+/// The set of health checks WinDoctor runs.
+/// </summary>
 public static class DoctorChecks
 {
+    /// <summary>
+    /// Every health check, in display order.
+    /// </summary>
     public static IReadOnlyList<IDoctorCheck> All { get; } =
     [
         new DiskHealthCheck(),

@@ -1,10 +1,28 @@
 namespace WinDoctor.Core.Models;
 
+/// <summary>
+/// How serious a check result is.
+/// </summary>
 public enum Severity
 {
+    /// <summary>
+    /// The check passed.
+    /// </summary>
     Ok,
+
+    /// <summary>
+    /// The check found something worth attention.
+    /// </summary>
     Warn,
+
+    /// <summary>
+    /// The check found a serious problem.
+    /// </summary>
     Critical,
+
+    /// <summary>
+    /// The check was not run.
+    /// </summary>
     Skipped,
 }
 

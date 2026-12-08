@@ -5,8 +5,14 @@ namespace WinDoctor.Core.Restore;
 /// </summary>
 public readonly record struct RestorePointDescription
 {
+    /// <summary>
+    /// The maximum length of a description.
+    /// </summary>
     public const int MaxLength = 100;
 
+    /// <summary>
+    /// Creates a description from a valid value.
+    /// </summary>
     public RestorePointDescription(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -19,8 +25,14 @@ public readonly record struct RestorePointDescription
         Value = value;
     }
 
+    /// <summary>
+    /// Gets the description text.
+    /// </summary>
     public string Value { get; }
 
+    /// <summary>
+    /// Tries to create a description from text.
+    /// </summary>
     public static bool TryCreate(string? text, out RestorePointDescription description)
     {
         if (text is not null && IsValid(text))
@@ -35,6 +47,9 @@ public readonly record struct RestorePointDescription
         return false;
     }
 
+    /// <summary>
+    /// Returns the description text.
+    /// </summary>
     public override string ToString() => Value ?? "";
 
     private static bool IsValid(string text) =>

@@ -12,6 +12,9 @@ public sealed class TrayController : IDisposable
     private readonly INavigationService _nav;
     private TrayIcon? _tray;
 
+    /// <summary>
+    /// Creates the tray controller.
+    /// </summary>
     public TrayController(ISettingsService settings, SystemModel system, INavigationService nav)
     {
         _settings = settings;
@@ -20,6 +23,9 @@ public sealed class TrayController : IDisposable
         _system.SnapshotTaken += OnSnapshot;
     }
 
+    /// <summary>
+    /// Gets whether the tray icon is showing.
+    /// </summary>
     public bool IsActive => _tray is not null;
 
     /// <summary>
@@ -70,6 +76,7 @@ public sealed class TrayController : IDisposable
         return true;
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         _tray?.Dispose();

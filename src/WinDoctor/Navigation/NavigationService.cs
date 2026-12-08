@@ -25,6 +25,9 @@ public sealed class NavigationService : INavigationService
     /// </summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// Connects the service to the navigation view, content host and window callbacks.
+    /// </summary>
     public void Attach(NavigationView nav, Panel host, Action<string?> showWindow, Action quit)
     {
         _nav = nav;
@@ -33,6 +36,9 @@ public sealed class NavigationService : INavigationService
         _quit = quit;
     }
 
+    /// <summary>
+    /// Gets whether there is a previous page to return to.
+    /// </summary>
     public bool CanGoBack => _back.Count > 0;
 
     /// <summary>
@@ -46,10 +52,19 @@ public sealed class NavigationService : INavigationService
     public IReadOnlyList<string> SidebarTags =>
         _nav?.MenuItems.OfType<NavigationViewItem>().Select(i => (string)i.Tag).ToList() ?? [];
 
+    /// <summary>
+    /// Shows the main window, optionally navigating to a page.
+    /// </summary>
     public void ShowWindow(string? key = null) => _show?.Invoke(key);
 
+    /// <summary>
+    /// Exits the application.
+    /// </summary>
     public void Quit() => _quit?.Invoke();
 
+    /// <summary>
+    /// Navigates to the page with the given key.
+    /// </summary>
     public void Go(string key)
     {
         var dest = NavMap.Find(key);
@@ -72,6 +87,9 @@ public sealed class NavigationService : INavigationService
         SelectTag(dest.NavTag);
     }
 
+    /// <summary>
+    /// Navigates back to the previous page.
+    /// </summary>
     public void GoBack()
     {
         if (_back.Count == 0)

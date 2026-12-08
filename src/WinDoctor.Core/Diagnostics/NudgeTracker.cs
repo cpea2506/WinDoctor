@@ -1,5 +1,11 @@
 namespace WinDoctor.Core.Diagnostics;
 
+/// <summary>
+/// A notification worth showing to the user.
+/// </summary>
+/// <param name="Key">Identifies the problem, so the same one is not repeated.</param>
+/// <param name="Title">The notification title.</param>
+/// <param name="Message">The notification text.</param>
 public sealed record Nudge(string Key, string Title, string Message);
 
 /// <summary>
@@ -8,13 +14,27 @@ public sealed record Nudge(string Key, string Title, string Message);
 /// </summary>
 public sealed class NudgeTracker
 {
+    /// <summary>
+    /// How long a problem must last before it is reported.
+    /// </summary>
     public static readonly TimeSpan Sustain = TimeSpan.FromSeconds(120);
+
+    /// <summary>
+    /// How long before the same problem is reported again.
+    /// </summary>
     public static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(30);
+
+    /// <summary>
+    /// CPU use in percent that counts as a problem.
+    /// </summary>
     public const double CpuThreshold = 90;
 
     private readonly Dictionary<string, DateTime> _since = new();
     private readonly Dictionary<string, DateTime> _lastFired = new();
 
+    /// <summary>
+    /// Takes a reading and returns any notifications that should be shown now.
+    /// </summary>
     public IReadOnlyList<Nudge> Observe(HealthSnapshot s, DateTime now)
     {
         var active = new Dictionary<string, (string Title, string Message)>();

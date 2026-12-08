@@ -4,14 +4,26 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace WinDoctor.Features.Startup;
 
+/// <summary>
+/// Lists the programs that start with Windows.
+/// </summary>
 public sealed partial class StartupPage : Page
 {
     private readonly IShellActions _shell = App.GetService<IShellActions>();
 
+    /// <summary>
+    /// The view model behind the page.
+    /// </summary>
     public StartupViewModel Vm { get; } = App.GetService<StartupViewModel>();
 
+    /// <summary>
+    /// Creates the page.
+    /// </summary>
     public StartupPage() => InitializeComponent();
 
+    /// <summary>
+    /// Reloads the startup list when the page is opened.
+    /// </summary>
     protected override async void OnNavigatedTo(NavigationEventArgs e) => await Vm.RefreshAsync();
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => Vm.RefreshCommand.Execute(null);

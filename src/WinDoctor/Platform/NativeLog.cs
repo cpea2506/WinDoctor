@@ -8,6 +8,9 @@ public static class NativeLog
     private static readonly string FilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinDoctor", "native.log");
 
+    /// <summary>
+    /// Appends a line to the log; never throws.
+    /// </summary>
     public static void Write(string what, Exception? ex = null)
     {
         try

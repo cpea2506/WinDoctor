@@ -8,6 +8,9 @@ namespace WinDoctor.Platform;
 /// </summary>
 public static class JumpTasks
 {
+    /// <summary>
+    /// The app user model id.
+    /// </summary>
     public const string AppId = "WinDoctor";
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
@@ -27,6 +30,9 @@ public static class JumpTasks
         }
     }
 
+    /// <summary>
+    /// Registers the jump list tasks.
+    /// </summary>
     public static async Task RegisterAsync()
     {
         try

@@ -2,8 +2,37 @@ using Microsoft.Win32;
 
 namespace WinDoctor.Core.Startup;
 
-public enum StartupScope { User, Machine }
-public enum StartupSource { Registry, Folder }
+/// <summary>
+/// Whose startup list an item belongs to.
+/// </summary>
+public enum StartupScope
+{
+    /// <summary>
+    /// The current user only.
+    /// </summary>
+    User,
+
+    /// <summary>
+    /// All users of the PC.
+    /// </summary>
+    Machine,
+}
+
+/// <summary>
+/// Where a startup item is registered.
+/// </summary>
+public enum StartupSource
+{
+    /// <summary>
+    /// A Run key in the registry.
+    /// </summary>
+    Registry,
+
+    /// <summary>
+    /// A shortcut in a Startup folder.
+    /// </summary>
+    Folder,
+}
 
 /// <summary>
 /// One program that starts with Windows. Enabled state follows Task Manager's StartupApproved keys.
@@ -19,16 +48,29 @@ public sealed record StartupItem(
     string RunKeyPath,
     string ApprovedKeyPath)
 {
+    /// <summary>
+    /// Whether the item can be turned on or off without administrator rights.
+    /// </summary>
     public bool CanToggle => Scope == StartupScope.User;
+
+    /// <summary>
+    /// Whether the item is a broken per-user Run entry that can be deleted.
+    /// </summary>
     public bool CanRemove => Scope == StartupScope.User && Source == StartupSource.Registry && ProgramMissing;
 }
 
+/// <summary>
+/// Lists and changes the programs that start with Windows.
+/// </summary>
 public static class StartupScanner
 {
     private const string RunPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string Wow64RunPath = @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run";
     private const string Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
 
+    /// <summary>
+    /// Lists every startup item, per-user ones first.
+    /// </summary>
     public static IReadOnlyList<StartupItem> Scan()
     {
         var list = new List<StartupItem>();
@@ -94,6 +136,9 @@ public static class StartupScanner
 
     // ---- pure helpers (unit tested) ----
 
+    /// <summary>
+    /// Builds the StartupApproved value that turns an item on or off.
+    /// </summary>
     public static byte[] ApprovalBytes(bool enable, DateTime nowUtc)
     {
         var b = new byte[12];
@@ -111,6 +156,9 @@ public static class StartupScanner
     /// </summary>
     public static bool IsEnabled(byte[]? approval) => approval is not { Length: > 0 } || (approval[0] & 1) == 0;
 
+    /// <summary>
+    /// Extracts the program path from a startup command line.
+    /// </summary>
     public static string? ParseExecutable(string command)
     {
         var c = command.Trim();

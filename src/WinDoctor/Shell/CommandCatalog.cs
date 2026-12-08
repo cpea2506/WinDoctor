@@ -5,6 +5,9 @@ namespace WinDoctor.Shell;
 /// </summary>
 public sealed class CommandCatalog(INavigationService nav, NavigationService sidebar, IThemeService theme, SystemModel system)
 {
+    /// <summary>
+    /// Builds the full list of commands for the search box.
+    /// </summary>
     public List<PaletteCommand> Build(Func<Task> exportReport)
     {
         var commands = new List<PaletteCommand>();

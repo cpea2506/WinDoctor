@@ -5,7 +5,14 @@ namespace WinDoctor.Core.Settings;
 /// </summary>
 public static class SettingChoices
 {
+    /// <summary>
+    /// The theme choices.
+    /// </summary>
     public static readonly IReadOnlyList<string> Themes = ["System", "Light", "Dark"];
+
+    /// <summary>
+    /// The scan schedule choices.
+    /// </summary>
     public static readonly IReadOnlyList<string> Schedules = ["Off", "Daily", "Weekly"];
 
     /// <summary>
@@ -24,6 +31,9 @@ public static class SettingChoices
         return 0;
     }
 
+    /// <summary>
+    /// Returns the choice at an index, or a default when the index is out of range.
+    /// </summary>
     public static string At(IReadOnlyList<string> choices, int index) =>
         index >= 0 && index < choices.Count ? choices[index] : choices[0];
 }

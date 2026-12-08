@@ -17,6 +17,9 @@ public sealed partial class MainWindow : Window
     private readonly SystemModel _system;
     private bool _quitting;
 
+    /// <summary>
+    /// Creates the main window and wires up its services.
+    /// </summary>
     public MainWindow(
         NavigationService nav, DialogService dialogs, IThemeService theme, IUpdateService updates, ScanScheduler scheduler,
         WindowBoundsService bounds, CommandCatalog catalog, TrayController tray, SystemModel system)

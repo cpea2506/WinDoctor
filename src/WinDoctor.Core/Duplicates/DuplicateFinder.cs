@@ -4,6 +4,12 @@ using WinDoctor.Core.Cleaning;
 
 namespace WinDoctor.Core.Duplicates;
 
+/// <summary>
+/// One file inside a set of duplicates.
+/// </summary>
+/// <param name="Path">The full file path.</param>
+/// <param name="Bytes">The file size in bytes.</param>
+/// <param name="ModifiedUtc">When the file was last modified, in UTC.</param>
 public sealed record DuplicateFile(string Path, long Bytes, DateTime ModifiedUtc);
 
 /// <summary>
@@ -11,11 +17,27 @@ public sealed record DuplicateFile(string Path, long Bytes, DateTime ModifiedUtc
 /// </summary>
 public sealed record DuplicateSet(string Hash, long Bytes, IReadOnlyList<DuplicateFile> Files)
 {
+    /// <summary>
+    /// The oldest file, which is the one to keep.
+    /// </summary>
     public DuplicateFile Keeper => Files[0];
+
+    /// <summary>
+    /// The other files, which could be removed.
+    /// </summary>
     public IEnumerable<DuplicateFile> Extras => Files.Skip(1);
+
+    /// <summary>
+    /// The space freed by removing every extra copy.
+    /// </summary>
     public long ReclaimableBytes => Bytes * (Files.Count - 1);
 }
 
+/// <summary>
+/// The result of a duplicate scan.
+/// </summary>
+/// <param name="Sets">The groups of identical files found.</param>
+/// <param name="FilesExamined">How many files were compared.</param>
 public sealed record DuplicateScan(IReadOnlyList<DuplicateSet> Sets, int FilesExamined);
 
 /// <summary>
@@ -23,9 +45,15 @@ public sealed record DuplicateScan(IReadOnlyList<DuplicateSet> Sets, int FilesEx
 /// </summary>
 public static class DuplicateFinder
 {
+    /// <summary>
+    /// Files smaller than this are ignored by default.
+    /// </summary>
     public const long DefaultMinBytes = 256 * 1024;
     private const int PartialBytes = 64 * 1024;
 
+    /// <summary>
+    /// Finds sets of identical files under the given folders.
+    /// </summary>
     public static DuplicateScan Find(IEnumerable<string> roots, long minBytes = DefaultMinBytes,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {

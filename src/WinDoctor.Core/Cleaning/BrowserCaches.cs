@@ -19,6 +19,9 @@ public static class BrowserCaches
         ("Brave", @"BraveSoftware\Brave-Browser\User Data", "brave"),
     ];
 
+    /// <summary>
+    /// Finds the browser profiles under the given app data folders.
+    /// </summary>
     public static IReadOnlyList<BrowserProfile> FindProfiles(string localAppData, string roamingAppData)
     {
         var list = new List<BrowserProfile>();
@@ -53,6 +56,9 @@ public static class BrowserCaches
         return list;
     }
 
+    /// <summary>
+    /// Returns the process name of a browser.
+    /// </summary>
     public static string ProcessNameFor(string browser) =>
         Chromium.FirstOrDefault(c => c.Browser == browser).Process ?? "firefox";
 

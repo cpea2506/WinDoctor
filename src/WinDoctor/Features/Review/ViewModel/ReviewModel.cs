@@ -17,6 +17,9 @@ public sealed partial class ReviewModel : ObservableObject
     private readonly ITaskbarService _taskbar;
     private CancellationTokenSource? _cts;
 
+    /// <summary>
+    /// Creates the model for a review source.
+    /// </summary>
     public ReviewModel(IReviewSource source, IDialogService dialogs, ITaskbarService taskbar)
     {
         _source = source;
@@ -48,15 +51,54 @@ public sealed partial class ReviewModel : ObservableObject
         };
     }
 
+    /// <summary>
+    /// The page title.
+    /// </summary>
     public string Title => _source.Title;
+
+    /// <summary>
+    /// The page description.
+    /// </summary>
     public string Description => _source.Description;
+
+    /// <summary>
+    /// The text of the main action button.
+    /// </summary>
     public string ActionText => _source.ActionText;
+
+    /// <summary>
+    /// The text of the secondary action button, or empty when there is none.
+    /// </summary>
     public string SecondaryText => _source is ISecondaryActionSource secondary ? secondary.SecondaryText : "";
+
+    /// <summary>
+    /// Whether a secondary action is offered.
+    /// </summary>
     public bool HasSecondary => SecondaryText.Length > 0;
+
+    /// <summary>
+    /// The title shown when nothing was found.
+    /// </summary>
     public string EmptyTitle => _source.EmptyTitle;
+
+    /// <summary>
+    /// The message shown when nothing was found.
+    /// </summary>
     public string EmptyMessage => _source.EmptyMessage;
+
+    /// <summary>
+    /// Whether folders can be dropped onto the page.
+    /// </summary>
     public bool AcceptsDrops => _source is IDropTargetSource;
+
+    /// <summary>
+    /// A hint about dropping folders, or empty when drops are not accepted.
+    /// </summary>
     public string DropHint => AcceptsDrops ? Strings.Get("Drop_hint", "Tip: drag a folder onto this page to include it in the scan.") : "";
+
+    /// <summary>
+    /// The rows found by the last scan.
+    /// </summary>
     public BulkCollection<ReviewRow> Rows { get; } = [];
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
@@ -71,7 +113,14 @@ public sealed partial class ReviewModel : ObservableObject
     [ObservableProperty] public partial NoticeLevel ResultSeverity { get; set; } = NoticeLevel.Success;
     [ObservableProperty] public partial bool HasResult { get; set; }
 
+    /// <summary>
+    /// The total size of the selected rows.
+    /// </summary>
     public long SelectedBytes => Rows.Where(r => r.IsSelected).Sum(r => r.Bytes);
+
+    /// <summary>
+    /// The number of selected rows.
+    /// </summary>
     public int SelectedCount => Rows.Count(r => r.IsSelected);
 
     private void OnRowChanged(object? s, PropertyChangedEventArgs e)
@@ -99,6 +148,9 @@ public sealed partial class ReviewModel : ObservableObject
 
     // ---- scanning ----
 
+    /// <summary>
+    /// Scans for items to review.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanScan))]
     public async Task ScanAsync()
     {
@@ -147,9 +199,15 @@ public sealed partial class ReviewModel : ObservableObject
 
     private bool CanScan() => !IsBusy;
 
+    /// <summary>
+    /// Cancels a scan in progress.
+    /// </summary>
     [RelayCommand]
     public void StopScan() => _cts?.Cancel();
 
+    /// <summary>
+    /// Cancels a scan in progress.
+    /// </summary>
     public void CancelScan() => _cts?.Cancel();
 
     /// <summary>
@@ -199,6 +257,9 @@ public sealed partial class ReviewModel : ObservableObject
 
     private bool CanAct() => HasSelection && !IsBusy;
 
+    /// <summary>
+    /// Selects or clears every row.
+    /// </summary>
     public void SelectAll(bool on)
     {
         foreach (var r in Rows.Where(r => r.IsEnabled))

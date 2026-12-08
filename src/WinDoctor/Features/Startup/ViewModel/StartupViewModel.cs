@@ -10,6 +10,9 @@ namespace WinDoctor.Features.Startup;
 /// </summary>
 public sealed partial class StartupViewModel(IDialogService dialogs) : ObservableObject
 {
+    /// <summary>
+    /// The startup items shown.
+    /// </summary>
     public BulkCollection<StartupRow> Rows { get; } = [];
 
     [ObservableProperty] public partial string Status { get; set; } = "";
@@ -18,6 +21,9 @@ public sealed partial class StartupViewModel(IDialogService dialogs) : Observabl
     [ObservableProperty] public partial string ResultMessage { get; set; } = "";
     [ObservableProperty] public partial NoticeLevel ResultLevel { get; set; } = NoticeLevel.Info;
 
+    /// <summary>
+    /// Scans the startup items again and replaces the rows.
+    /// </summary>
     [RelayCommand]
     public async Task RefreshAsync()
     {

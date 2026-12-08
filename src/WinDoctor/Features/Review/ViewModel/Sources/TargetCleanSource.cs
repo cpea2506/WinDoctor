@@ -2,13 +2,33 @@ using WinDoctor.Core.Cleaning;
 
 namespace WinDoctor.Features.Review;
 
-public enum TargetFlavor { Clean, Developer, Browsers }
+/// <summary>
+/// Which group of cache locations a clean source covers.
+/// </summary>
+public enum TargetFlavor
+{
+    /// <summary>
+    /// Temporary files and system caches.
+    /// </summary>
+    Clean,
+
+    /// <summary>
+    /// Package and build caches.
+    /// </summary>
+    Developer,
+
+    /// <summary>
+    /// Web browser caches.
+    /// </summary>
+    Browsers,
+}
 
 /// <summary>
 /// Cache locations that apps rebuild (temp files, developer caches, browser caches). Removal deletes permanently, one guarded entry at a time.
 /// </summary>
 public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
 {
+    /// <inheritdoc/>
     public string Title => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_eb5c1e6a20", "Developer data"),
@@ -16,6 +36,7 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
         _ => Strings.Get("S_fa893d87e1", "Clean"),
     };
 
+    /// <inheritdoc/>
     public string Description => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_05c6be1f56", "Package and build caches (NuGet, npm, pip, Gradle, Cargo, VS Code). Tools download them again when needed, so the next build is slower. Deleted permanently."),
@@ -23,8 +44,10 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
         _ => Strings.Get("S_26410f9182", "Temporary files and caches that Windows and your apps rebuild when needed. These are deleted permanently."),
     };
 
+    /// <inheritdoc/>
     public string ActionText => Strings.Get("S_43d8dd528e", "Clean selected");
 
+    /// <inheritdoc/>
     public string EmptyTitle => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_22496df956", "No developer caches found"),
@@ -32,6 +55,7 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
         _ => Strings.Get("S_9012295c16", "Nothing to clean"),
     };
 
+    /// <inheritdoc/>
     public string EmptyMessage => flavor switch
     {
         TargetFlavor.Developer => Strings.Get("S_85d79165b3", "None of the supported tools has a cache here, or they are already empty."),
@@ -39,6 +63,7 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
         _ => Strings.Get("S_461b8cd5d0", "Temporary files and caches are already small. Scan again later."),
     };
 
+    /// <inheritdoc/>
     public Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct) => Task.Run(() =>
     {
         var profiles = flavor == TargetFlavor.Browsers
@@ -81,12 +106,16 @@ public sealed class TargetCleanSource(TargetFlavor flavor) : IReviewSource
             : "";
     }
 
+    /// <inheritdoc/>
     public string Summarize(ReviewScan scan) => ReviewTexts.SpaceSummary(scan);
 
+    /// <inheritdoc/>
     public string ConfirmBody(int count, long bytes) => ReviewTexts.RecycleConfirm(count, bytes, permanent: true);
 
+    /// <inheritdoc/>
     public bool ShowsSize => true;
 
+    /// <inheritdoc/>
     public async Task<ReviewResult> RemoveAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct) =>
         Removal.Describe(Title, await Cleaner.CleanAsync(chosen.Select(r => (CleanCandidate)r.Payload!), ct), permanent: true);
 }

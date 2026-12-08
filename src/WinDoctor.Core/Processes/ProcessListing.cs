@@ -1,6 +1,30 @@
 namespace WinDoctor.Core.Processes;
 
-public enum ProcessSortKey { Cpu, Memory, Name, Handles }
+/// <summary>
+/// The column a process list is sorted by.
+/// </summary>
+public enum ProcessSortKey
+{
+    /// <summary>
+    /// Highest CPU use first.
+    /// </summary>
+    Cpu,
+
+    /// <summary>
+    /// Largest working set first.
+    /// </summary>
+    Memory,
+
+    /// <summary>
+    /// Alphabetical by name.
+    /// </summary>
+    Name,
+
+    /// <summary>
+    /// Most handles first.
+    /// </summary>
+    Handles,
+}
 
 /// <summary>
 /// Search and ordering for the process list. Pure, so the rules are tested rather than hidden in a view model.
@@ -23,6 +47,9 @@ public static class ProcessListing
             || (p.Path ?? "").Contains(q, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Filters processes by a search query and sorts them.
+    /// </summary>
     public static IReadOnlyList<ProcessInfo> Filter(IEnumerable<ProcessInfo> all, string query, ProcessSortKey sort)
     {
         ArgumentNullException.ThrowIfNull(all);
@@ -31,6 +58,9 @@ public static class ProcessListing
         return Sort(all.Where(p => Matches(p, query)), sort).ToList();
     }
 
+    /// <summary>
+    /// Sorts processes by the key.
+    /// </summary>
     public static IEnumerable<ProcessInfo> Sort(IEnumerable<ProcessInfo> items, ProcessSortKey key) => key switch
     {
         ProcessSortKey.Memory => items.OrderByDescending(p => p.WorkingSetBytes),

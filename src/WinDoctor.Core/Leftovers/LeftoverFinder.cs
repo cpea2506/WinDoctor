@@ -4,6 +4,13 @@ using WinDoctor.Core.Cleaning;
 
 namespace WinDoctor.Core.Leftovers;
 
+/// <summary>
+/// An app data folder that looks like it belongs to an app that is no longer installed.
+/// </summary>
+/// <param name="Path">The full folder path.</param>
+/// <param name="Name">The folder name.</param>
+/// <param name="Bytes">The folder size in bytes.</param>
+/// <param name="LastWriteUtc">When the folder was last written to, in UTC.</param>
 public sealed record LeftoverFolder(string Path, string Name, long Bytes, DateTime LastWriteUtc);
 
 /// <summary>
@@ -12,6 +19,9 @@ public sealed record LeftoverFolder(string Path, string Name, long Bytes, DateTi
 /// </summary>
 public static class LeftoverFinder
 {
+    /// <summary>
+    /// Folders newer than this many days are never reported.
+    /// </summary>
     public const int MinAgeDays = 90;
 
     private static readonly HashSet<string> ProtectedNames = new(StringComparer.Ordinal)
@@ -28,6 +38,9 @@ public static class LeftoverFinder
         "npmcache", "npm", "yarn", "pnpm", "pnpmstate", "pip", "nuget", "gradle", "cargo", "node", "python", "go",
     };
 
+    /// <summary>
+    /// Returns the app data folders that are searched.
+    /// </summary>
     public static IReadOnlyList<string> Roots() =>
     [
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -35,9 +48,15 @@ public static class LeftoverFinder
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
     ];
 
+    /// <summary>
+    /// Lowercases a name and keeps only its letters and digits, so names compare loosely.
+    /// </summary>
     public static string Normalize(string s) =>
         new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
+    /// <summary>
+    /// True when a folder name belongs to Windows or a shared component and must never be reported.
+    /// </summary>
     public static bool IsProtected(string folderName)
     {
         var n = Normalize(folderName);
@@ -71,6 +90,9 @@ public static class LeftoverFinder
         return false;
     }
 
+    /// <summary>
+    /// Returns the normalized names of installed apps, publishers, tools and running processes.
+    /// </summary>
     public static IReadOnlySet<string> InstalledNames()
     {
         var set = new HashSet<string>();
@@ -161,6 +183,9 @@ public static class LeftoverFinder
         return set;
     }
 
+    /// <summary>
+    /// Returns the folders that look abandoned.
+    /// </summary>
     public static IReadOnlyList<LeftoverFolder> Scan(DateTime? nowUtc = null, IEnumerable<string>? roots = null,
         IReadOnlyCollection<string>? installed = null, CancellationToken ct = default)
     {

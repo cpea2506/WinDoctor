@@ -1,14 +1,44 @@
 namespace WinDoctor.Core.Formatting;
 
-public enum RelativeUnit { JustNow, Minutes, Hours, Days }
+/// <summary>
+/// The unit of a relative time.
+/// </summary>
+public enum RelativeUnit
+{
+    /// <summary>
+    /// Less than a minute.
+    /// </summary>
+    JustNow,
+
+    /// <summary>
+    /// A number of minutes.
+    /// </summary>
+    Minutes,
+
+    /// <summary>
+    /// A number of hours.
+    /// </summary>
+    Hours,
+
+    /// <summary>
+    /// A number of days.
+    /// </summary>
+    Days,
+}
 
 /// <summary>
 /// How long ago something was, as a unit and a count. The UI turns this into a translated sentence.
 /// </summary>
 public readonly record struct RelativeAmount(RelativeUnit Unit, int Count);
 
+/// <summary>
+/// Describes how long ago something happened.
+/// </summary>
 public static class RelativeTime
 {
+    /// <summary>
+    /// Converts an elapsed time to a unit and an amount.
+    /// </summary>
     public static RelativeAmount Ago(TimeSpan d) =>
         d.TotalMinutes < 1 ? new(RelativeUnit.JustNow, 0)
         : d.TotalHours < 1 ? new(RelativeUnit.Minutes, (int)d.TotalMinutes)

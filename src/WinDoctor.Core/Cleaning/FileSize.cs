@@ -1,7 +1,13 @@
 namespace WinDoctor.Core.Cleaning;
 
+/// <summary>
+/// Measures and formats file and folder sizes.
+/// </summary>
 public static class FileSize
 {
+    /// <summary>
+    /// Enumeration options that include subfolders and skip links and inaccessible entries.
+    /// </summary>
     public static readonly EnumerationOptions Recursive = new()
     {
         RecurseSubdirectories = true,
@@ -95,6 +101,9 @@ public static class FileSize
     /// </summary>
     public static string Memory(long bytes) => bytes >= 1L << 30 ? Gigabytes(bytes) : $"{bytes / (double)(1L << 20):0} MB";
 
+    /// <summary>
+    /// Formats a byte count as a short size such as "1.5 GB".
+    /// </summary>
     public static string Format(long bytes) => bytes switch
     {
         >= 1L << 30 => $"{bytes / (double)(1L << 30):0.0} GB",

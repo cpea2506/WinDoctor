@@ -19,14 +19,29 @@ public sealed record ReviewResult(string Message, NoticeLevel Level, bool Rescan
 /// </summary>
 public interface IReviewSource
 {
+    /// <summary>
+    /// The page title.
+    /// </summary>
     string Title { get; }
 
+    /// <summary>
+    /// The text under the page title.
+    /// </summary>
     string Description { get; }
 
+    /// <summary>
+    /// The label of the primary action button.
+    /// </summary>
     string ActionText { get; }
 
+    /// <summary>
+    /// The headline shown when a scan finds nothing.
+    /// </summary>
     string EmptyTitle { get; }
 
+    /// <summary>
+    /// The explanation shown when a scan finds nothing.
+    /// </summary>
     string EmptyMessage { get; }
 
     /// <summary>
@@ -34,6 +49,9 @@ public interface IReviewSource
     /// </summary>
     bool ShowsSize { get; }
 
+    /// <summary>
+    /// Looks for rows to review.
+    /// </summary>
     Task<ReviewScan> ScanAsync(IProgress<string> progress, CancellationToken ct);
 
     /// <summary>
@@ -68,8 +86,14 @@ public interface IDropTargetSource
 /// </summary>
 public interface ISecondaryActionSource
 {
+    /// <summary>
+    /// The label of the secondary button.
+    /// </summary>
     string SecondaryText { get; }
 
+    /// <summary>
+    /// The secondary action on the ticked rows.
+    /// </summary>
     Task<ReviewResult> SecondaryAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct);
 }
 
@@ -97,6 +121,9 @@ public static class ReviewTexts
         return Strings.F("S_cc632a80bd", "{0} can be freed across {1} item(s).", WinDoctor.Core.Cleaning.FileSize.Format(total), rows.Count(r => r.IsEnabled));
     }
 
+    /// <summary>
+    /// The line shown when there is nothing to review.
+    /// </summary>
     public static string AllClear() => Strings.Get("S_ba3d48080c", "Nothing to review. All clear.");
 
     /// <summary>

@@ -8,10 +8,24 @@ namespace WinDoctor.Core.Checks;
 /// </summary>
 public sealed class SearchServiceCheck : IDoctorCheck
 {
+    /// <summary>
+    /// The check's identifier.
+    /// </summary>
     public string Id => "search-service";
+
+    /// <summary>
+    /// The check's display name.
+    /// </summary>
     public string Title => "Windows Search";
+
+    /// <summary>
+    /// Whether the check takes long to run.
+    /// </summary>
     public bool IsSlow => false;
 
+    /// <summary>
+    /// Runs the check.
+    /// </summary>
     public Task<CheckResult> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         try
@@ -26,6 +40,9 @@ public sealed class SearchServiceCheck : IDoctorCheck
         }
     }, ct);
 
+    /// <summary>
+    /// Rates the service from its status and start mode.
+    /// </summary>
     public CheckResult Evaluate(ServiceControllerStatus status, ServiceStartMode start)
     {
         var detail = $"Status: {status}, startup: {start}";

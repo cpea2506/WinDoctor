@@ -5,11 +5,29 @@ namespace WinDoctor.Core.Settings;
 /// </summary>
 public sealed record WindowBounds(int X, int Y, int Width, int Height, bool Maximized);
 
+/// <summary>
+/// The usable area of a monitor, in physical pixels.
+/// </summary>
+/// <param name="X">The left edge.</param>
+/// <param name="Y">The top edge.</param>
+/// <param name="Width">The width.</param>
+/// <param name="Height">The height.</param>
 public readonly record struct WorkArea(int X, int Y, int Width, int Height);
 
+/// <summary>
+/// Rules for restoring the window to a sensible position.
+/// </summary>
 public static class WindowPlacement
 {
-    public const int MinWidth = 640, MinHeight = 480;
+    /// <summary>
+    /// The smallest window width.
+    /// </summary>
+    public const int MinWidth = 640;
+
+    /// <summary>
+    /// The smallest window height.
+    /// </summary>
+    public const int MinHeight = 480;
 
     /// <summary>
     /// The saved bounds, pulled fully onto a monitor that still exists, or null when nothing sensible can be restored

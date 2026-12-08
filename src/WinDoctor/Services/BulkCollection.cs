@@ -8,6 +8,9 @@ namespace WinDoctor.Services;
 /// </summary>
 public sealed class BulkCollection<T> : ObservableCollection<T>
 {
+    /// <summary>
+    /// Replaces the whole content with the given items and raises a single change notification.
+    /// </summary>
     public void ReplaceAll(IEnumerable<T> items)
     {
         Items.Clear();

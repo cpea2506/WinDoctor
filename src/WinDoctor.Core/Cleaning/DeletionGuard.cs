@@ -118,6 +118,9 @@ public static class DeletionGuard
         return IsLink(full) ? "Links are never followed or deleted." : null;
     }
 
+    /// <summary>
+    /// Returns whether the path is a link such as a junction or symlink.
+    /// </summary>
     public static bool IsLink(string path)
     {
         try

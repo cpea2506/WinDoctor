@@ -9,18 +9,50 @@ using WinDoctor.Core.Reports;
 
 namespace WinDoctor.Features.Overview;
 
+/// <summary>
+/// A slowness cause shaped for display in the overview list.
+/// </summary>
 public sealed class CauseItem(SlownessCause c)
 {
+    /// <summary>
+    /// The short name of the cause.
+    /// </summary>
     public string Title { get; } = c.Title;
+
+    /// <summary>
+    /// The explanation shown under the title.
+    /// </summary>
     public string Detail { get; } = c.Detail;
+
+    /// <summary>
+    /// The confidence level as display text.
+    /// </summary>
     public string ConfidenceText { get; } = Strings.F("S_dffc69ed6b", "{0} confidence", c.Confidence);
 }
 
+/// <summary>
+/// A busy process shaped for display in the overview list.
+/// </summary>
 public sealed class ProcessItem(ProcessSample p)
 {
+    /// <summary>
+    /// The process name.
+    /// </summary>
     public string Name { get; } = p.Name;
+
+    /// <summary>
+    /// CPU use as a number from 0 to 100, for progress bars.
+    /// </summary>
     public double CpuValue { get; } = Math.Clamp(p.CpuPercent, 0, 100);
+
+    /// <summary>
+    /// CPU use as display text.
+    /// </summary>
     public string Cpu { get; } = $"{p.CpuPercent:0}%";
+
+    /// <summary>
+    /// Working-set memory as display text.
+    /// </summary>
     public string Memory { get; } = FileSize.Memory(p.WorkingSetBytes);
 }
 
@@ -29,6 +61,9 @@ public sealed class ProcessItem(ProcessSample p)
 /// </summary>
 public sealed partial class SystemModel : ObservableObject
 {
+    /// <summary>
+    /// How many CPU and memory samples are kept for the history charts.
+    /// </summary>
     public const int HistoryLength = 60;
     private static readonly TimeSpan PageInterval = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan BackgroundInterval = TimeSpan.FromSeconds(10);
@@ -43,6 +78,9 @@ public sealed partial class SystemModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly ITaskbarService _taskbar;
 
+    /// <summary>
+    /// Creates the model with its timer, settings and taskbar services.
+    /// </summary>
     public SystemModel(ITimerFactory timers, ISettingsService settings, ITaskbarService taskbar)
     {
         _settings = settings;
@@ -61,12 +99,39 @@ public sealed partial class SystemModel : ObservableObject
         _timer.Tick += async () => await SampleAsync();
     }
 
+    /// <summary>
+    /// The current likely causes of slowness.
+    /// </summary>
     public ObservableCollection<CauseItem> Causes { get; } = [];
+
+    /// <summary>
+    /// The busiest processes at the last sample.
+    /// </summary>
     public ObservableCollection<ProcessItem> TopProcesses { get; } = [];
+
+    /// <summary>
+    /// The health check rows.
+    /// </summary>
     public ObservableCollection<CheckItem> Checks { get; } = [];
+
+    /// <summary>
+    /// Recent CPU samples, oldest first.
+    /// </summary>
     public IReadOnlyList<double> CpuHistory => _cpuHistory;
+
+    /// <summary>
+    /// Recent memory samples, oldest first.
+    /// </summary>
     public IReadOnlyList<double> MemoryHistory => _memHistory;
+
+    /// <summary>
+    /// The results of the most recent check run.
+    /// </summary>
     public IReadOnlyList<WinDoctor.Core.Models.CheckResult> LastResults { get; private set; } = [];
+
+    /// <summary>
+    /// Raised when the CPU or memory history changes.
+    /// </summary>
     public event Action? HistoryChanged;
 
     /// <summary>
@@ -95,6 +160,10 @@ public sealed partial class SystemModel : ObservableObject
     /// Sample fast while a live page is visible.
     /// </summary>
     public void StartSampling() { _pageVisible = true; ApplyTimer(); }
+
+    /// <summary>
+    /// Stops fast sampling once the live page is no longer visible.
+    /// </summary>
     public void StopSampling() { _pageVisible = false; ApplyTimer(); }
 
     /// <summary>
@@ -177,6 +246,9 @@ public sealed partial class SystemModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Runs all health checks and updates the results and score.
+    /// </summary>
     public async Task RunChecksAsync()
     {
         if (IsRunningChecks)
@@ -255,6 +327,9 @@ public sealed partial class SystemModel : ObservableObject
         LastScanText = _settings.Current.LastScanUtc is { } t ? Strings.F("S_f8dc1218ef", "Last scan {0}", FormatAgo(DateTime.UtcNow - t)) : Strings.Get("S_d4543dd1a2", "Not scanned yet");
     }
 
+    /// <summary>
+    /// Formats an elapsed time as a short phrase such as "5 min ago".
+    /// </summary>
     public static string FormatAgo(TimeSpan d)
     {
         var a = RelativeTime.Ago(d);

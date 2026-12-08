@@ -3,9 +3,35 @@ using WinDoctor.Core.Platform;
 
 namespace WinDoctor.Core.Restore;
 
+/// <summary>
+/// One System Restore point.
+/// </summary>
+/// <param name="Sequence">The restore point sequence number.</param>
+/// <param name="Description">The description given when the point was created.</param>
+/// <param name="CreatedLocal">When the point was created, in local time.</param>
+/// <param name="Type">A readable name for the kind of restore point.</param>
 public sealed record RestorePointInfo(int Sequence, string Description, DateTime CreatedLocal, string Type);
 
-public enum RestoreStatus { Ok, Declined, Failed }
+/// <summary>
+/// How a restore point operation ended.
+/// </summary>
+public enum RestoreStatus
+{
+    /// <summary>
+    /// The operation completed.
+    /// </summary>
+    Ok,
+
+    /// <summary>
+    /// The user declined the administrator prompt.
+    /// </summary>
+    Declined,
+
+    /// <summary>
+    /// The operation did not complete.
+    /// </summary>
+    Failed,
+}
 
 /// <summary>
 /// The outcome of listing restore points. Made only through the factory methods.
@@ -19,19 +45,40 @@ public sealed record RestoreReadResult
         Message = message;
     }
 
+    /// <summary>
+    /// How the read ended.
+    /// </summary>
     public RestoreStatus Status { get; }
 
+    /// <summary>
+    /// The restore points found, newest first; empty unless the read succeeded.
+    /// </summary>
     public IReadOnlyList<RestorePointInfo> Points { get; }
 
+    /// <summary>
+    /// A message for the user; empty when the read succeeded.
+    /// </summary>
     public string Message { get; }
 
+    /// <summary>
+    /// Whether the read succeeded.
+    /// </summary>
     public bool IsSuccess => Status == RestoreStatus.Ok;
 
+    /// <summary>
+    /// A successful result carrying the restore points.
+    /// </summary>
     public static RestoreReadResult Read(IReadOnlyList<RestorePointInfo> points) => new(RestoreStatus.Ok, points, "");
 
+    /// <summary>
+    /// The result when the user declined the administrator prompt.
+    /// </summary>
     public static RestoreReadResult Declined() =>
         new(RestoreStatus.Declined, [], "Administrator approval was declined, so nothing was read.");
 
+    /// <summary>
+    /// The result when the read did not complete.
+    /// </summary>
     public static RestoreReadResult Failed(string message) => new(RestoreStatus.Failed, [], message);
 }
 
@@ -46,17 +93,35 @@ public sealed record RestoreCreateResult
         Message = message;
     }
 
+    /// <summary>
+    /// How the creation ended.
+    /// </summary>
     public RestoreStatus Status { get; }
 
+    /// <summary>
+    /// A message for the user about the outcome.
+    /// </summary>
     public string Message { get; }
 
+    /// <summary>
+    /// Whether the restore point was created.
+    /// </summary>
     public bool IsSuccess => Status == RestoreStatus.Ok;
 
+    /// <summary>
+    /// The result when the restore point was created.
+    /// </summary>
     public static RestoreCreateResult Created() => new(RestoreStatus.Ok, "Restore point created.");
 
+    /// <summary>
+    /// The result when the user declined the administrator prompt.
+    /// </summary>
     public static RestoreCreateResult Declined() =>
         new(RestoreStatus.Declined, "Administrator approval was declined, so no restore point was made.");
 
+    /// <summary>
+    /// The result when the restore point was not created.
+    /// </summary>
     public static RestoreCreateResult Failed(string message) => new(RestoreStatus.Failed, message);
 }
 
@@ -104,6 +169,9 @@ public static class RestorePoints
         return list.OrderByDescending(p => p.CreatedLocal).ToList();
     }
 
+    /// <summary>
+    /// Turns a Windows restore point type code into readable text.
+    /// </summary>
     public static string TypeText(string type) => type switch
     {
         "APPLICATION_INSTALL" => "App install",
@@ -114,6 +182,9 @@ public static class RestorePoints
         _ => type.Length > 0 ? type : "Restore point",
     };
 
+    /// <summary>
+    /// Lists the restore points, after one administrator prompt.
+    /// </summary>
     public static async Task<RestoreReadResult> ReadAsync(CancellationToken ct = default)
     {
         var file = Path.Combine(Path.GetTempPath(), "windoctor-rp-" + Guid.NewGuid().ToString("N") + ".json");
@@ -151,6 +222,9 @@ public static class RestorePoints
         }
     }
 
+    /// <summary>
+    /// Creates a restore point with the given description, after one administrator prompt.
+    /// </summary>
     public static async Task<RestoreCreateResult> CreateAsync(RestorePointDescription description, CancellationToken ct = default)
     {
 
