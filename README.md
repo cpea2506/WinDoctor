@@ -68,6 +68,7 @@ Press **Ctrl+K** at any time to search every page and action.
 | F5 or Ctrl+R | Rescan the current page |
 | Delete | Main action on review pages (asks first) |
 | Ctrl+A | Select all on review pages |
+| Space | Tick or untick the focused row on review pages |
 | Ctrl+, | Settings |
 | Alt+Left | Back |
 
