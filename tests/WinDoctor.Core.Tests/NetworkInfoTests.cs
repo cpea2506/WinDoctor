@@ -6,6 +6,23 @@ namespace WinDoctor.Core.Tests;
 
 public class NetworkInfoTests
 {
+    [Fact]
+    public void A_localized_windows_still_gives_ssid_and_signal()
+    {
+        var german = "    Name                   : WLAN\n    Zustand                : Verbunden\n    SSID                   : Heimnetz\n    BSSID                  : aa:bb:cc:dd:ee:ff\n    Signal                 : 83%\n";
+        var w = NetworkInfo.ParseWifi(german)!;
+
+        Assert.Equal("Heimnetz", w.Ssid);
+        Assert.Equal(83, w.SignalPercent);
+    }
+
+    [Fact]
+    public void A_localized_signal_label_is_found_by_its_percent_value()
+    {
+        var spanish = "    Estado                 : conectado\n    SSID                   : Casa\n    Se\u00f1al                  : 61%\n";
+
+        Assert.Equal(61, NetworkInfo.ParseWifi(spanish)!.SignalPercent);
+    }
     private const string Netsh = """
         There is 1 interface on the system:
 

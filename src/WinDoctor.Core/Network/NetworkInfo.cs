@@ -77,7 +77,7 @@ public static class NetworkInfo
     }
 
     /// <summary>
-    /// Parses "netsh wlan show interfaces" output (English labels). Returns null when not connected or the labels are not English.
+    /// Parses "netsh wlan show interfaces" output. Returns null when not connected. Works with localized Windows: the SSID key is the same in every language, and the signal is found by its percent value when its label is not English. The rate, radio and channel details are shown only when the labels are English.
     /// </summary>
     public static WifiInfo? ParseWifi(string netsh)
     {
@@ -102,17 +102,18 @@ public static class NetworkInfo
             }
         }
 
-        if (!map.TryGetValue("State", out var state) || !state.Equals("connected", StringComparison.OrdinalIgnoreCase))
+        if (map.TryGetValue("State", out var state) && state.StartsWith("disconnect", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        if (!map.TryGetValue("SSID", out var ssid))
+        if (!map.TryGetValue("SSID", out var ssid) || ssid.Length == 0)
         {
             return null;
         }
 
-        var signal = map.TryGetValue("Signal", out var sig) && int.TryParse(sig.TrimEnd('%'), out var s) ? s : -1;
+        var percent = map.TryGetValue("Signal", out var sig) ? sig : map.Values.FirstOrDefault(v => v.Length is >= 2 and <= 4 && v.EndsWith('%') && v[..^1].All(char.IsAsciiDigit));
+        var signal = percent is not null && int.TryParse(percent.TrimEnd('%'), out var s) ? s : -1;
 
         if (signal < 0)
         {
