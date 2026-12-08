@@ -15,6 +15,17 @@ public class RemovalBackupTests
         Assert.Equal("20261209-013852", RemovalBackup.FolderName(new DateTime(2026, 12, 9, 1, 38, 52, DateTimeKind.Utc)));
     }
 
+    [Theory]
+    [InlineData("20261209-013852", true)]
+    [InlineData("20261209-013852-2", true)]
+    [InlineData(@"..\x", false)]
+    [InlineData("20261209-013852\\..", false)]
+    [InlineData("", false)]
+    public void Only_batch_folder_names_are_accepted_from_the_undo_log(string name, bool ok)
+    {
+        Assert.Equal(ok, RemovalBackup.IsFolderName(name));
+    }
+
     [Fact]
     public void A_second_batch_in_the_same_second_gets_a_suffix()
     {

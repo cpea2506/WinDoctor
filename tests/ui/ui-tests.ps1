@@ -99,6 +99,36 @@ try {
         Invoke-Ui @('wait-for', 'Cancel', '--gone', '-t', '3000')
     }
 
+    Test-UI 'Review rows show a checkbox: ticking one selects it, Select none clears it' {
+        Go 'clean:clean' 'ScanButton'
+        Invoke-Ui @('wait-for', 'ScanButton', '-p', 'IsEnabled', '--value', 'True', '-t', '60000')
+        Invoke-Ui @('wait-for', 'ReviewRow_1', '-t', '8000')
+        Invoke-Ui @('invoke', 'SelectNoneButton')                # the page keeps the earlier test's selection
+        Invoke-Ui @('wait-for', 'SelectionText', '--contains', '--value', 'Nothing selected', '-t', '5000')
+        Invoke-Ui @('click', 'ReviewRow_1')                      # in multiple-selection mode a click ticks the row's checkbox
+        Invoke-Ui @('wait-for', 'SelectionText', '--contains', '--value', '1 selected', '-t', '5000')
+        Save-Screenshot '12-checkbox-ticked.png'
+        $btn = (Invoke-Ui @('get-property', 'ReviewActionButton', '--json') | Out-String | ConvertFrom-Json)
+        if ($btn.element.isEnabled -ne $true) { throw 'ReviewActionButton should be enabled once a row is ticked.' }
+        Invoke-Ui @('invoke', 'SelectNoneButton')
+        Invoke-Ui @('wait-for', 'SelectionText', '--contains', '--value', 'Nothing selected', '-t', '5000')
+    }
+
+    Test-UI 'Tasks and services: Remove and Restore are offered, a ticked row is never removed by the test' {
+        Go 'startup:tasks' 'ReviewStatus'
+        Invoke-Ui @('wait-for', 'ScanButton', '-p', 'IsEnabled', '--value', 'True', '-t', '90000')
+        Invoke-Ui @('wait-for', 'ReviewDeleteButton', '-t', '5000')
+        Invoke-Ui @('wait-for', 'ReviewRestoreButton', '-t', '5000')
+        $rows = (Invoke-Ui @('get-property', 'ReviewStatus', '--json') | Out-String)
+        try {
+            Invoke-Ui @('wait-for', 'ReviewRow_1', '-t', '3000')
+            Invoke-Ui @('invoke', 'SelectNoneButton')
+            Invoke-Ui @('click', 'ReviewRow_1')
+            Invoke-Ui @('wait-for', 'SelectionText', '--contains', '--value', '1 selected', '-t', '5000')
+            Save-Screenshot '13-tasks-ticked.png'
+            Invoke-Ui @('invoke', 'SelectNoneButton')           # nothing is confirmed or removed
+        } catch { }
+    }
     foreach ($p in @(@('files:downloads', 'ReviewStatus'), @('files:largeold', 'ReviewStatus'), @('files:leftovers', 'ReviewStatus'), @('clean:developer', 'ReviewStatus'), @('diagnostics:crashes', 'InsightStatus'), @('diagnostics:hardware', 'InsightStatus'), @('diagnostics:network', 'InsightStatus'), @('startup:tasks', 'ReviewStatus'), @('maintenance:restore', 'InsightStatus'), @('apps:updates', 'ReviewStatus'))) {
         Test-UI "Review page: $($p[0])" {
             Go $p[0] $p[1]

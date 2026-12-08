@@ -53,6 +53,17 @@ public static class RemovalBackup
     public static string FolderName(DateTime utc) => utc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
 
     /// <summary>
+    /// Returns whether the text is a batch folder name made by <see cref="FolderName"/> (with an optional numeric suffix).
+    /// Used before joining a name from the undo log to a path.
+    /// </summary>
+    public static bool IsFolderName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        return System.Text.RegularExpressions.Regex.IsMatch(name, @"^\d{8}-\d{6}(-\d{1,3})?$");
+    }
+
+    /// <summary>
     /// Picks the folder for a new batch under <paramref name="root"/>, adding a suffix when one already exists for that second.
     /// </summary>
     public static string NewFolder(string root, DateTime utc)

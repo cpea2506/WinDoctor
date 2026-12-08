@@ -87,6 +87,26 @@ public sealed partial class ReviewModel : ObservableObject
     public string EmptyMessage => _source.EmptyMessage;
 
     /// <summary>
+    /// Whether the list offers a delete action (removing entries for good, after a backup).
+    /// </summary>
+    public bool HasDelete => _source is IDeleteActionSource;
+
+    /// <summary>
+    /// The text of the delete button, or empty when there is none.
+    /// </summary>
+    public string DeleteText => _source is IDeleteActionSource d ? d.DeleteText : "";
+
+    /// <summary>
+    /// Whether the list offers to restore what was deleted.
+    /// </summary>
+    public bool HasRestore => _source is IRestoreActionSource;
+
+    /// <summary>
+    /// The text of the restore button, or empty when there is none.
+    /// </summary>
+    public string RestoreText => _source is IRestoreActionSource r ? r.RestoreText : "";
+
+    /// <summary>
     /// Whether folders can be dropped onto the page.
     /// </summary>
     public bool AcceptsDrops => _source is IDropTargetSource;
@@ -144,6 +164,8 @@ public sealed partial class ReviewModel : ObservableObject
         ScanCommand.NotifyCanExecuteChanged();
         RemoveCommand.NotifyCanExecuteChanged();
         SecondaryCommand.NotifyCanExecuteChanged();
+        DeleteCommand.NotifyCanExecuteChanged();
+        RestoreCommand.NotifyCanExecuteChanged();
     }
 
     // ---- scanning ----
@@ -169,6 +191,11 @@ public sealed partial class ReviewModel : ObservableObject
         {
             var progress = new Progress<string>(s => { if (IsBusy) { Status = s; } });
             var scan = await _source.ScanAsync(progress, ct);
+            for (var i = 0; i < scan.Rows.Count; i++)
+            {
+                scan.Rows[i].AutomationId = "ReviewRow_" + (i + 1);
+            }
+
             Rows.ReplaceAll(scan.Rows);
 
             foreach (var r in scan.Rows)
@@ -255,6 +282,51 @@ public sealed partial class ReviewModel : ObservableObject
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task DeleteAsync()
+    {
+        if (_source is not IDeleteActionSource source)
+        {
+            return;
+        }
+
+        var plan = source.PrepareDelete(Rows.Where(r => r.IsSelected).ToList());
+
+        if (plan.Refusal is not null)
+        {
+            ShowResult(new ReviewResult(plan.Refusal, NoticeLevel.Info, Rescan: false));
+
+            return;
+        }
+
+        var title = Strings.F("Dialog_question", "{0}?", source.DeleteText);
+
+        if (!await _dialogs.ConfirmAsync(title, plan.ConfirmBody, source.DeleteText))
+        {
+            return;
+        }
+
+        await RunWithRowsAsync(plan.Rows, source.DeleteAsync);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task RestoreAsync()
+    {
+        if (_source is not IRestoreActionSource source)
+        {
+            return;
+        }
+
+        var title = Strings.F("Dialog_question", "{0}?", source.RestoreText);
+
+        if (!await _dialogs.ConfirmAsync(title, source.RestoreConfirmBody(SelectedCount), source.RestoreText))
+        {
+            return;
+        }
+
+        await RunAsync(source.RestoreAsync);
+    }
+
     private bool CanAct() => HasSelection && !IsBusy;
 
     /// <summary>
@@ -268,7 +340,10 @@ public sealed partial class ReviewModel : ObservableObject
         }
     }
 
-    private async Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, CancellationToken, Task<ReviewResult>> action)
+    private Task RunAsync(Func<IReadOnlyList<ReviewRow>, IProgress<string>, CancellationToken, Task<ReviewResult>> action) =>
+        RunWithRowsAsync(Rows.Where(r => r.IsSelected).ToList(), action);
+
+    private async Task RunWithRowsAsync(IReadOnlyList<ReviewRow> chosen, Func<IReadOnlyList<ReviewRow>, IProgress<string>, CancellationToken, Task<ReviewResult>> action)
     {
         if (IsBusy || !HasSelection)
         {
@@ -282,7 +357,7 @@ public sealed partial class ReviewModel : ObservableObject
         {
             var progress = new Progress<string>(s => Status = s);
             // An action is not tied to page navigation: deleting must not stop half way because the user looked elsewhere.
-            result = await action(Rows.Where(r => r.IsSelected).ToList(), progress, CancellationToken.None);
+            result = await action(chosen, progress, CancellationToken.None);
         }
         catch (Exception ex)
         {

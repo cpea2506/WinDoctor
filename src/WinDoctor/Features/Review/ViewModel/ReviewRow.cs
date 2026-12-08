@@ -11,6 +11,11 @@ public sealed partial class ReviewRow : ObservableObject
     [ObservableProperty] public partial bool IsSelected { get; set; }
 
     /// <summary>
+    /// Gets or sets the id UI tests and screen readers use for the row ("ReviewRow_1" and so on). Assigned when a scan finishes.
+    /// </summary>
+    public string AutomationId { get; set; } = "";
+
+    /// <summary>
     /// Gets the main text of the row.
     /// </summary>
     public required string Title { get; init; }

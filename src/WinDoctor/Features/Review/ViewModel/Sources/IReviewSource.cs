@@ -98,6 +98,56 @@ public interface ISecondaryActionSource
 }
 
 /// <summary>
+/// What a delete action will do, worked out before the confirmation: the rows it is allowed to act on and what to tell the user.
+/// </summary>
+/// <param name="Rows">The ticked rows the action is allowed to delete.</param>
+/// <param name="ConfirmBody">The confirmation text, naming what will be deleted.</param>
+/// <param name="Refusal">Set when nothing can be deleted: the message to show instead of the confirmation.</param>
+public sealed record DeletePlan(IReadOnlyList<ReviewRow> Rows, string ConfirmBody, string? Refusal = null);
+
+/// <summary>
+/// A source that can delete rows for good (after a backup), beyond its primary action.
+/// </summary>
+public interface IDeleteActionSource
+{
+    /// <summary>
+    /// The label of the delete button.
+    /// </summary>
+    string DeleteText { get; }
+
+    /// <summary>
+    /// Works out which ticked rows may be deleted and what the confirmation says.
+    /// </summary>
+    DeletePlan PrepareDelete(IReadOnlyList<ReviewRow> chosen);
+
+    /// <summary>
+    /// Deletes the rows from the plan.
+    /// </summary>
+    Task<ReviewResult> DeleteAsync(IReadOnlyList<ReviewRow> rows, IProgress<string> progress, CancellationToken ct);
+}
+
+/// <summary>
+/// A source that can put back what an earlier delete removed.
+/// </summary>
+public interface IRestoreActionSource
+{
+    /// <summary>
+    /// The label of the restore button.
+    /// </summary>
+    string RestoreText { get; }
+
+    /// <summary>
+    /// What the confirmation says about restoring the ticked rows.
+    /// </summary>
+    string RestoreConfirmBody(int count);
+
+    /// <summary>
+    /// Restores the ticked rows that were removed earlier.
+    /// </summary>
+    Task<ReviewResult> RestoreAsync(IReadOnlyList<ReviewRow> chosen, IProgress<string> progress, CancellationToken ct);
+}
+
+/// <summary>
 /// Texts shared by several sources, kept as static helpers instead of inherited defaults.
 /// </summary>
 public static class ReviewTexts

@@ -66,7 +66,16 @@ public sealed partial class ReviewPage : Page
     private void SelectAll_Click(object sender, RoutedEventArgs e) => RowList.SelectAll();
     private void SelectNone_Click(object sender, RoutedEventArgs e) => RowList.SelectedItems.Clear();
 
-    // Extended selection (Ctrl and Shift, Ctrl+A) drives the rows' IsSelected, which the view model totals.
+    // Each row container gets its row's id so screen readers and UI tests can find and tick it.
+    private void RowList_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.Item is ReviewRow row)
+        {
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(args.ItemContainer, row.AutomationId);
+        }
+    }
+
+    // Multiple selection (a checkbox per row, Ctrl+A, Space) drives the rows' IsSelected, which the view model totals.
     private void RowList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_syncing)
