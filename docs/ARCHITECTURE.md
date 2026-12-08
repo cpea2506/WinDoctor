@@ -94,3 +94,10 @@ Rejected, and why:
 - `IAsyncEnumerable` for scans: scans report progress through `IProgress<string>` and are consumed as a whole list by the view models.
 - Immutable `ReviewRow`: it is an observable row whose selection changes while the user ticks it.
 - `Span<T>` in process sampling and file enumeration: no measured hot path there.
+
+## Removing tasks and services
+
+- `Core/Audit/RemovalGuard` decides, from the entry and a `PathProbe` of its program, whether Remove may be offered. Only non-Microsoft entries that are not running and either have a missing program or are already disabled pass; everything else is refused with a reason. `PathProbe` answers Missing only when Windows says so on a ready fixed drive, never because of an access error.
+- `RemovalBackup` names the batch folder (`removed-entries\<utc time>`), plans generated backup file names and reads and writes `manifest.json`. `RemovalScripts` builds the elevated PowerShell: every name is validated and single-quoted, file names are generated, and an entry is deleted only after its backup file exists and is not empty. A batch is capped at 8 entries to stay inside the command-line limit.
+- `AuditSource` re-checks the guard at removal time, runs one UAC prompt, re-reads Windows to see what really went away, and records each removal in the undo log (`UndoRecord.BackupFolder`). Removed entries stay listed until restored; Restore recreates tasks with `schtasks /create /xml` and services with `reg import`.
+- `ReviewModel` gains the optional `IDeleteActionSource` and `IRestoreActionSource` capabilities, the same way it already had `ISecondaryActionSource`. The review list uses `SelectionMode=Multiple`, so every row has a checkbox.

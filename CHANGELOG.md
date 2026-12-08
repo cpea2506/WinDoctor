@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Review lists show a checkbox on every row, so it is clear what is selected. Select all and none, Ctrl+A, Space and Delete work as before.
+- Tasks and services: Remove for non-Microsoft entries that are clearly unused (the program is gone, or the entry is already disabled). A guard refuses Microsoft and Windows entries, running or system-critical services and anything it cannot verify. Each removal is backed up first and can be undone with Restore removed entries.
+
 ## 0.1.0
 
 First release.

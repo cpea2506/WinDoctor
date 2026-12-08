@@ -40,7 +40,7 @@ Press **Ctrl+K** at any time to search every page and action.
 | **Clean** | Temp files and caches, browser caches (Edge, Chrome, Brave, Firefox; cookies and passwords are never touched), and developer caches such as NuGet, npm, pip, Gradle and Cargo. |
 | **Files** | Old Downloads, large and old files, duplicate files (always keeps one copy), and leftovers from uninstalled apps. Drag a folder onto the page to scan it. |
 | **Apps** | Installed apps by size with a button to open each app's own uninstaller, plus winget updates you can review and apply. |
-| **Startup and tasks** | Turn startup programs on or off, remove broken entries, and audit non-Microsoft scheduled tasks and services (with undo information). |
+| **Startup and tasks** | Turn startup programs on or off, remove broken entries, and audit non-Microsoft scheduled tasks and services: disable them (with undo information), or remove the clearly unused ones (program gone, or already disabled) after a backup you can restore from. |
 | **Permissions** | Which apps can use your camera, microphone and location. Read-only. |
 | **Maintenance** | System file check, DISM repair, Defender quick scan, search index rebuild, DNS flush, network reset, Windows Update reset, and restore points (list and create). |
 
@@ -78,6 +78,8 @@ Press **Ctrl+K** at any time to search every page and action.
 - Files go to the Recycle Bin unless they are caches that rebuild themselves.
 - Duplicates always keep one copy, and program and package folders are skipped.
 - Disabling a task or service saves undo information first. Nothing is deleted or stopped.
+- Removing a task or service is offered only for entries that are not from Microsoft or Windows and are clearly unused: their program no longer exists, or they are already disabled. Running or system-critical entries, and anything WinDoctor cannot verify, stay Disable-only. Each removal asks for administrator approval once, backs the entry up first (task XML, service definition and key export) to `%LOCALAPPDATA%\WinDoctor\removed-entries`, and can be undone with Restore removed entries.
+- Every row in a review list has a checkbox, so you see exactly what is ticked before anything happens.
 
 ## Privacy
 
